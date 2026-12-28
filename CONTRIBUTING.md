@@ -1,68 +1,69 @@
-# Guia de Contribuição e Diretrizes — Aion Classic 5.0 (Lost Academy Group)
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](./Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Documenta%C3%A7%C3%A3o/pt-BR/CONTRIBUTING.md)
+
+# Contribution Guide and Guidelines — Aion Classic 5.0 (Lost Academy Group)
 
 <p align="center">
-  <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/Idioma-Portugu%C3%AAs_(Padr%C3%A3o)-10b981?style=for-the-badge" alt="Português Padrão" /></a>
-  <a href="./CONTEXT.md"><img src="https://img.shields.io/badge/Arquitetura-CONTEXT.md-3b82f6?style=for-the-badge" alt="CONTEXT.md" /></a>
-  <a href="./SECURITY.md"><img src="https://img.shields.io/badge/Seguran%C3%A7a-SECURITY.md-ef4444?style=for-the-badge" alt="SECURITY.md" /></a>
+  <a href="./CONTEXT.md"><img src="https://img.shields.io/badge/Architecture-CONTEXT.md-3b82f6?style=for-the-badge" alt="CONTEXT.md" /></a>
+  <a href="./SECURITY.md"><img src="https://img.shields.io/badge/Security-SECURITY.md-ef4444?style=for-the-badge" alt="SECURITY.md" /></a>
 </p>
 
-Quer contribuir corrigindo uma palavra no `README.md`, atualizando guias, melhorando os plugins do Blender ou evoluindo o núcleo Java do emulador? Este repositório utiliza **regras proporcionais ao que foi alterado**: ninguém precisa rodar build Java 25 ou apresentar capturas binárias para enviar uma melhoria de documentação.
+Want to fix a word in `README.md`, update guides, improve the Blender plugins, or advance the emulator's Java core? This repository uses **requirements proportional to the change**: a documentation improvement does not require a Java 25 build or binary captures.
 
 ---
 
-## 1. Via Rápida vs. Validação Completa
+## 1. Fast Track vs. Full Validation
 
-| Tipo de Alteração | O que é exigido | O que é dispensado | Bot & Aprovação |
+| Change type | Required | Not required | Bot and approval |
 | :--- | :--- | :--- | :--- |
-| **Documentação (`docs-only`)**<br>Arquivos `.md`, `.txt`, imagens de docs | Apenas conteúdo limpo (sem tokens/caminhos locais) e sintaxe saudável | Build Maven/JDK 25, Ghidra/Wireshark e formato rígido de título | Recebe `documentation` + `docs-only`, título padronizado se precisar e **aprovação automática** |
-| **Ferramentas / Blender / CI**<br>Scripts Python, `.yml`, `Geo & Nav Builder` | Sintaxe válida (`.py`, `.json`, `.yml`, `.xml`) e zero dados pessoais vazados | Compilação Maven/JDK 25 | Recebe `area/*` + `size/*` e **aprovação automática** se os checks passarem |
-| **Backend Java**<br>Alterações em `Código Fonte - Emulador/` | Título Conventional Commit claro, build Maven JDK 25 verde e escopo GSID 1 | — | Só entra em **aprovação automática** após o `Build e Pacote GameForge GSID 1 (Java 25 LTS)` concluir com sucesso |
+| **Documentation (`docs-only`)**<br>`.md`, `.txt`, and documentation images | Clean content without tokens or local paths, and valid syntax | Maven/JDK 25 build, Ghidra/Wireshark, and strict title format | Receives `documentation` + `docs-only`, a standardized title if needed, and **automatic approval** |
+| **Tools / Blender / CI**<br>Python scripts, `.yml`, `Geo & Nav Builder` | Valid syntax (`.py`, `.json`, `.yml`, `.xml`) and no leaked personal data | Maven/JDK 25 build | Receives `area/*` + `size/*` and **automatic approval** if checks pass |
+| **Java backend**<br>Changes in `Código Fonte - Source Code/` | Clear Conventional Commit title, passing Maven JDK 25 build, and GSID 1 scope | — | Eligible for **automatic approval** only after `Build e Pacote GameForge GSID 1 (Java 25 LTS)` succeeds |
 
 > [!IMPORTANT]
-> **Diretrizes Essenciais do Projeto:**
-> 1. **Escopo do Backend:** Contribuições no servidor Java devem focar no **GameServer 1 — GameForge (`GSID 1`)** (`game-server-gameforge`, `commons`, `login-server`, `chat-server`), mantendo intactos os módulos auxiliares desabilitados (`game-server-remake` e `game-server-battleroyale`).
-> 2. **Idioma Padrão Português (PT-BR):** Não remova ou substitua o idioma padrão do projeto para inglês. Adições **multilíngues** com seleção de idioma são bem-vindas.
-> 3. **Higienização Obrigatória:** Nunca inclua credenciais reais, tokens, IPs privados ou caminhos fixos da sua máquina (`C:\Users\<seu_usuario>\...`). Em templates de configuração local, utilize sempre exemplos neutros (`127.0.0.1`, porta `3306`, usuário `LostAcademyGroup`, senha `LostAcademyGroup`).
+> **Essential project guidelines:**
+> 1. **Backend scope:** Java server contributions must focus on **GameServer 1 — GameForge (`GSID 1`)** (`game-server-gameforge`, `commons`, `login-server`, `chat-server`). Remake and Battle Royale implementations are maintained locally and their GitHub directories retain only READMEs.
+> 2. **Documentation and publication:** Primary documentation must be in English, with a prominent link to its Brazilian Portuguese translation. Only GameForge is published; Remake, Battle Royale, and Aion Emulator Generator remain local. **Multilingual** additions with language selection are welcome.
+> 3. **Mandatory sanitization:** Never include real credentials, tokens, private IPs, or absolute paths from your machine (`C:\Users\<your_user>\...`). For local configuration templates, always use neutral examples (`127.0.0.1`, port `3306`, user `LostAcademyGroup`, password `LostAcademyGroup`).
 
 ---
 
-## 2. Automação do Repositório (Bot Revisor, Labels e `/autofix`)
+## 2. Repository Automation (Review Bot, Labels, and `/autofix`)
 
-Todos os Pull Requests contam com uma suíte automática composta por três fluxos integrados:
+All pull requests use an automated suite of three integrated workflows:
 
-1. **Classificação e Labels Automáticas:**
-   - O bot aplica automaticamente labels por **tipo** (`documentation`, `docs-only`, `kind/bug`, `kind/feature`, `kind/perf`, `kind/security`, `kind/refactor`, `kind/deps`), **área** (`area/gameforge`, `area/blender-plugins`, `area/geo-nav`, `area/version-dll`, `area/tools`, `area/ci`, etc.) e **tamanho** (`size/XS` a `size/XL`), preservando qualquer label manual adicionada pela equipe.
-2. **Revisão e Aprovação Automática:**
-   - Ao final das verificações (`Revisão Automática e Qualidade do PR`, `Validar Titulo do PR / Commit` e, quando aplicável, `Build e Pacote GameForge GSID 1`), o bot publica um comentário único consolidado com o diagnóstico, adiciona `bot/approved` e envia `APPROVE` oficial quando tudo está saudável (ou `REQUEST_CHANGES` + `bot/needs-attention` indicando arquivo e linha exatos caso exista erro).
-   - Para PRs puramente de documentação (`docs-only`) abertos pela interface web do GitHub com títulos genéricos (como `Update README.md`), o próprio bot padroniza o título automaticamente (`docs: atualizar README.md`) em vez de bloquear a contribuição.
-3. **Comando `/autofix` no PR:**
-   - Se o bot sinalizar pequenos ajustes mecânicos (quebra `CRLF -> LF` em workflows, ausência de quebra de linha no fim do arquivo ou espaços sobrando ao fim de linhas de código), basta comentar `/autofix` no Pull Request (válido para branches do próprio repositório) para o bot corrigir e enviar o commit automaticamente.
+1. **Automatic classification and labels:**
+   - The bot automatically applies labels by **type** (`documentation`, `docs-only`, `kind/bug`, `kind/feature`, `kind/perf`, `kind/security`, `kind/refactor`, `kind/deps`), **area** (`area/gameforge`, `area/blender-plugins`, `area/geo-nav`, `area/version-dll`, `area/tools`, `area/ci`, etc.), and **size** (`size/XS` through `size/XL`), preserving manually added team labels.
+2. **Automated review and approval:**
+   - After the checks (`Revisão Automática e Qualidade do PR`, `Validar Titulo do PR / Commit`, and, where applicable, `Build e Pacote GameForge GSID 1`), the bot posts one consolidated diagnostic comment, adds `bot/approved`, and submits an official `APPROVE` when all checks pass; otherwise it requests changes with `REQUEST_CHANGES` and `bot/needs-attention`, identifying the exact file and line.
+   - For documentation-only pull requests (`docs-only`) opened in the GitHub web UI with generic titles such as `Update README.md`, the bot standardizes the title automatically (for example, `docs: atualizar README.md`) instead of blocking the contribution.
+3. **The `/autofix` pull request command:**
+   - For minor mechanical issues flagged by the bot, such as `CRLF -> LF` conversion in workflows, a missing final newline, or trailing whitespace in code, comment `/autofix` on a pull request from a repository branch and the bot will fix the issues and push a commit automatically.
 
 ---
 
-## 3. Padrão Recomendado de Títulos e Commits
+## 3. Recommended Title and Commit Format
 
-Para alterações de código, utilize o formato Conventional Commits com mensagens objetivas em Português (o escopo entre parênteses é opcional):
+For code changes, use Conventional Commits with concise messages; the parenthesized scope is optional:
 
 ```text
-fix(gameforge): corrigir dialogo e recompensa de quest em pandaemonium
-feat(l10n): adicionar selecao de idioma nas mensagens do servidor
-perf(blender): otimizar carregamento linear do importador de mapas
-docs: corrigir link e instrucoes de uso no README.md
+fix(gameforge): fix dialog and quest reward in pandaemonium
+feat(l10n): add language selection to server messages
+perf(blender): optimize linear map importer loading
+docs: fix README.md link and usage instructions
 ```
 
 ---
 
-## 4. Validação Local (Quando Alterar Código Java)
+## 4. Local Validation (When Changing Java Code)
 
-Se você editou arquivos dentro de `Código Fonte - Emulador/`, valide localmente com JDK 25 antes do envio:
+If you changed files under `Código Fonte - Source Code/`, validate locally with JDK 25 before submission:
 
 ```bash
-mvn clean package --file "Código Fonte - Emulador/pom.xml"
+mvn clean package --file "Código Fonte - Source Code/pom.xml"
 ```
 
 ---
 
-## 5. Formulário de Pull Request
+## 5. Pull Request Form
 
-Ao abrir um Pull Request, utilize o formulário [`.github/pull_request_template.md`](.github/pull_request_template.md) marcando apenas os itens aplicáveis ao tipo da sua mudança (para `docs-only`, os itens técnicos de Java são dispensados).
+When opening a pull request, use [`.github/pull_request_template.md`](.github/pull_request_template.md) and check only the items applicable to your change (Java-specific items are not required for `docs-only`).
