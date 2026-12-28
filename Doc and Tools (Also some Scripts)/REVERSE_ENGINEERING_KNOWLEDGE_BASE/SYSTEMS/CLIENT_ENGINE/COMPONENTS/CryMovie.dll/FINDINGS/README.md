@@ -1,3 +1,5 @@
-# Achados — CryMovie.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryMovie.dll/FINDINGS/README.md)
 
-- Limitação: Pseudocódigo disponível para 80 funções; não há prova de cobertura integral.
+# Findings — CryMovie.dll
+
+- Limitation: Pseudocode is available for 80 functions; there is no proof of complete coverage.

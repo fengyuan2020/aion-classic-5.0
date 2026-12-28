@@ -1,6 +1,8 @@
-# Arestas de chamada — CryPhysics.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryPhysics.dll/CALL_GRAPH.md)
 
-Somente arestas presentes no export Ghidra; não representa grafo completo.
+# Call edges — CryPhysics.dll
+
+Only edges present in the Ghidra export are shown; this is not a complete graph.
 
 - `CreatePhysicalWorld` (`180128b40`) → `thunk_FUN_18012a890` (`180129950`)
 - `CreatePhysicalWorld` (`180128b40`) → `thunk_FUN_180129fd0` (`180129940`)

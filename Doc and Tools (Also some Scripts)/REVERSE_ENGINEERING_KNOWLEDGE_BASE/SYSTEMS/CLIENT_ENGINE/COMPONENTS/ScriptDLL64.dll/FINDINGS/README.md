@@ -1,3 +1,5 @@
-# Achados — ScriptDLL64.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/ScriptDLL64.dll/FINDINGS/README.md)
 
-- Limitação: Ghidra não foi executado para este registro; a evidência contém apenas o escopo do scanner existente.
+# Findings — ScriptDLL64.dll
+
+- Limitation: Ghidra was not run for this record; the evidence covers only the existing scanner.

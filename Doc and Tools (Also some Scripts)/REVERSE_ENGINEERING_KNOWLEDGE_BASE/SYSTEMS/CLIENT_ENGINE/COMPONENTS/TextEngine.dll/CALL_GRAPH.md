@@ -1,6 +1,8 @@
-# Arestas de chamada — TextEngine.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/TextEngine.dll/CALL_GRAPH.md)
 
-Somente arestas presentes no export Ghidra; não representa grafo completo.
+# Call edges — TextEngine.dll
+
+Only edges present in the Ghidra export are shown; this is not a complete graph.
 
 - `vsnprintf` (`180009120`) → `__stdio_common_vsprintf` (`EXTERNAL:00000022`)
 - `vsnprintf` (`180009120`) → `thunk_FUN_180009110` (`1800013c0`)

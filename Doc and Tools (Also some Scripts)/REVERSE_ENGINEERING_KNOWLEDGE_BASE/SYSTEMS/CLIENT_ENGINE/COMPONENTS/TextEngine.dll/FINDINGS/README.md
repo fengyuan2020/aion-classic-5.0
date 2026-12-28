@@ -1,3 +1,5 @@
-# Achados — TextEngine.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/TextEngine.dll/FINDINGS/README.md)
 
-- Limitação: Pseudocódigo disponível para 30 funções; não há prova de cobertura integral.
+# Findings — TextEngine.dll
+
+- Limitation: Pseudocode is available for 30 functions; there is no proof of complete coverage.

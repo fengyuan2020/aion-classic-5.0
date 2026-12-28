@@ -1,3 +1,5 @@
-# Fluxo de dados — ScriptDLL64.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/ScriptDLL64.dll/DATA_FLOW.md)
 
-Foram exportadas 0 arestas de chamada e 0 funções decompiladas. Esses totais não provam cobertura de todos os fluxos.
+# Data flow — ScriptDLL64.dll
+
+0 call edges and 0 decompiled functions were exported. These totals do not establish coverage of all flows.
