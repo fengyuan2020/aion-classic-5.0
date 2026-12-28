@@ -1,16 +1,18 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/TextEngine.dll/FUNCTIONS/security_check_cookie_180009920.md)
+
 # __security_check_cookie
 
-- Endereço: `180009920`
-- Assinatura decompilada: `void __security_check_cookie(uintptr_t _StackCookie)`
-- Binário SHA-256: `c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8.json`
+- Address: `180009920`
+- Decompiled signature: `void __security_check_cookie(uintptr_t _StackCookie)`
+- Binary SHA-256: `c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
-- Nenhum caller listado.
+- No callers listed.
 - Callee: `__report_gsfailure`
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

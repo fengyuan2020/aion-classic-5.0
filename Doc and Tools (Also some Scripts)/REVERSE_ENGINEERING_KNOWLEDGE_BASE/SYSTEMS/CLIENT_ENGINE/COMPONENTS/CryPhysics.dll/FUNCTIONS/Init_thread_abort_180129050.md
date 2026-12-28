@@ -1,18 +1,20 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryPhysics.dll/FUNCTIONS/Init_thread_abort_180129050.md)
+
 # _Init_thread_abort
 
-- Endereço: `180129050`
-- Assinatura decompilada: `undefined _Init_thread_abort()`
-- Binário SHA-256: `e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0.json`
+- Address: `180129050`
+- Decompiled signature: `undefined _Init_thread_abort()`
+- Binary SHA-256: `e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
-- Nenhum caller listado.
+- No callers listed.
 - Callee: `EnterCriticalSection`
 - Callee: `LeaveCriticalSection`
 - Callee: `_Init_thread_notify`
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

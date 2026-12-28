@@ -1,16 +1,18 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryMovie.dll/FUNCTIONS/guard_check_icall_18009ff94.md)
+
 # _guard_check_icall
 
-- Endereço: `18009ff94`
-- Assinatura decompilada: `undefined _guard_check_icall(void)`
-- Binário SHA-256: `696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2.json`
+- Address: `18009ff94`
+- Decompiled signature: `undefined _guard_check_icall(void)`
+- Binary SHA-256: `696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
-- Nenhum caller listado.
-- Nenhum callee listado.
+- No callers listed.
+- No callees listed.
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

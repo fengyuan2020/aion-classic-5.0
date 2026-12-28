@@ -1,20 +1,22 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/TextEngine.dll/FUNCTIONS/scrt_dllmain_after_initialize_c_1800093a0.md)
+
 # __scrt_dllmain_after_initialize_c
 
-- Endereço: `1800093a0`
-- Assinatura decompilada: `undefined8 __scrt_dllmain_after_initialize_c(void)`
-- Binário SHA-256: `c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8.json`
+- Address: `1800093a0`
+- Decompiled signature: `undefined8 __scrt_dllmain_after_initialize_c(void)`
+- Binary SHA-256: `c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
-- Nenhum caller listado.
+- No callers listed.
 - Callee: `_configure_narrow_argv`
 - Callee: `__isa_available_init`
 - Callee: `thunk_FUN_180009f98`
 - Callee: `_initialize_narrow_environment`
 - Callee: `__scrt_is_ucrt_dll_in_use`
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

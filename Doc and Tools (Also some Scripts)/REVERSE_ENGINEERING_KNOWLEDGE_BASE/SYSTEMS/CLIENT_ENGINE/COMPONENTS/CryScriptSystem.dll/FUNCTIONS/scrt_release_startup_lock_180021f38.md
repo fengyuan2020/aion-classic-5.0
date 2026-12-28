@@ -1,11 +1,13 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryScriptSystem.dll/FUNCTIONS/scrt_release_startup_lock_180021f38.md)
+
 # __scrt_release_startup_lock
 
-- Endereço: `180021f38`
-- Assinatura decompilada: `undefined __scrt_release_startup_lock(char param_1)`
-- Binário SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59.json`
+- Address: `180021f38`
+- Decompiled signature: `undefined __scrt_release_startup_lock(char param_1)`
+- Binary SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
 - Caller: `FUN_180023392`
 - Caller: `FUN_180022754`
@@ -13,7 +15,7 @@
 - Caller: `FUN_180022638`
 - Callee: `__scrt_is_ucrt_dll_in_use`
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

@@ -1,18 +1,20 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryMovie.dll/FUNCTIONS/snprintf_18009f170.md)
+
 # snprintf
 
-- Endereço: `18009f170`
-- Assinatura decompilada: `int snprintf(undefined8 param_1, undefined8 param_2, undefined8 param_3, undefined8 param_4)`
-- Binário SHA-256: `696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2.json`
+- Address: `18009f170`
+- Decompiled signature: `int snprintf(undefined8 param_1, undefined8 param_2, undefined8 param_3, undefined8 param_4)`
+- Binary SHA-256: `696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
 - Caller: `FUN_18009cda0`
 - Caller: `FUN_18009d810`
 - Callee: `__stdio_common_vsprintf`
 - Callee: `FUN_180064200`
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

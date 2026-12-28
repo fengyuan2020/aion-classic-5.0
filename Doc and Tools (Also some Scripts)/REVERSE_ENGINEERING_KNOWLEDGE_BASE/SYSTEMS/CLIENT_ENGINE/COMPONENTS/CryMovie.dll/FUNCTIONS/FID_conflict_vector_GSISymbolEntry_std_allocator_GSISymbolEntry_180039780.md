@@ -1,18 +1,20 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryMovie.dll/FUNCTIONS/FID_conflict_vector_GSISymbolEntry_std_allocator_GSISymbolEntry_180039780.md)
+
 # FID_conflict:~vector<GSISymbolEntry,std::allocator<GSISymbolEntry>_>
 
-- Endereço: `180039780`
-- Assinatura decompilada: `undefined FID_conflict:~vector<GSISymbolEntry,std::allocator<GSISymbolEntry>_>(longlong * param_1)`
-- Binário SHA-256: `696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2.json`
+- Address: `180039780`
+- Decompiled signature: `undefined FID_conflict:~vector<GSISymbolEntry,std::allocator<GSISymbolEntry>_>(longlong * param_1)`
+- Binary SHA-256: `696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
 - Caller: `FUN_18003bdc0`
 - Caller: `FUN_18003b3f0`
 - Callee: `_invalid_parameter_noinfo_noreturn`
 - Callee: `FUN_18009f280`
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

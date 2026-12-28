@@ -1,11 +1,13 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryPhysics.dll/FUNCTIONS/alloca_probe_180129240.md)
+
 # _alloca_probe
 
-- Endereço: `180129240`
-- Assinatura decompilada: `undefined _alloca_probe()`
-- Binário SHA-256: `e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0.json`
+- Address: `180129240`
+- Decompiled signature: `undefined _alloca_probe()`
+- Binary SHA-256: `e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
 - Caller: `FUN_1800aa750`
 - Caller: `FUN_180088710`
@@ -15,9 +17,9 @@
 - Caller: `FUN_1800b39e0`
 - Caller: `FUN_180116c90`
 - Caller: `FUN_1800942c0`
-- Nenhum callee listado.
+- No callees listed.
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

@@ -1,17 +1,19 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryScriptSystem.dll/FUNCTIONS/Init_thread_wait_180022570.md)
+
 # _Init_thread_wait
 
-- Endereço: `180022570`
-- Assinatura decompilada: `undefined _Init_thread_wait(DWORD param_1)`
-- Binário SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59.json`
+- Address: `180022570`
+- Decompiled signature: `undefined _Init_thread_wait(DWORD param_1)`
+- Binary SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
 - Caller: `_Init_thread_header`
 - Callee: `WaitForSingleObjectEx`
 - Callee: `LeaveCriticalSection`
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

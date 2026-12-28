@@ -1,11 +1,13 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryEntitySystem.dll/FUNCTIONS/scrt_is_ucrt_dll_in_use_180056934.md)
+
 # __scrt_is_ucrt_dll_in_use
 
-- Endereço: `180056934`
-- Assinatura decompilada: `bool __scrt_is_ucrt_dll_in_use(void)`
-- Binário SHA-256: `a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22.json`
+- Address: `180056934`
+- Decompiled signature: `bool __scrt_is_ucrt_dll_in_use(void)`
+- Binary SHA-256: `a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
 - Caller: `__scrt_acquire_startup_lock`
 - Caller: `__scrt_dllmain_after_initialize_c`
@@ -13,9 +15,9 @@
 - Caller: `__scrt_release_startup_lock`
 - Caller: `__scrt_dllmain_exception_filter`
 - Caller: `FUN_180055bf8`
-- Nenhum callee listado.
+- No callees listed.
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 

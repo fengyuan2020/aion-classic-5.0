@@ -1,17 +1,19 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryEntitySystem.dll/FUNCTIONS/onexit_180055dbc.md)
+
 # _onexit
 
-- Endereço: `180055dbc`
-- Assinatura decompilada: `_onexit_t _onexit(_onexit_t _Func)`
-- Binário SHA-256: `a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22.json`
+- Address: `180055dbc`
+- Decompiled signature: `_onexit_t _onexit(_onexit_t _Func)`
+- Binary SHA-256: `a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/GHIDRA/EXPORTS/a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22.json`
 
-## Caller/callee observados
+## Observed callers and callees
 
 - Caller: `atexit`
 - Callee: `_crt_atexit`
 - Callee: `_register_onexit_function`
 
-## Pseudocódigo do Ghidra
+## Ghidra pseudocode
 
 ```c
 
