@@ -1,27 +1,29 @@
-# Políticas de evidência, cobertura e cache
+[🇧🇷 **Português**](../Documenta%C3%A7%C3%A3o/pt-BR/RE/ANALYSIS_POLICIES.md)
 
-## Estados de análise
+# Evidence, Coverage, and Cache Policies
 
-- `COMPLETE`: a operação solicitada está coberta pelo resultado armazenado e a identidade/configuração coincidem. O estado vale apenas para aquela operação/escopo.
-- `PARTIAL`: há dados reutilizáveis, mas faltam campos ou a fonte declara limites. Consulte `covered` e solicite somente `missing_operations`.
-- `PENDING`: não existe resultado compatível ainda.
-- `STALE`: o SHA-256 do artefato atual diverge do resultado anterior no mesmo caminho. Preserve o resultado antigo como histórico; gere evidência nova para o hash atual.
-- `FAILED`: a operação foi registrada como falha; não a trate como resultado vazio ou evidência negativa.
+## Analysis States
 
-## Identidade e fingerprint
+- `COMPLETE`: the stored result covers the requested operation and the identity/configuration match. This state applies only to that operation/scope.
+- `PARTIAL`: reusable data exists, but fields are missing or the source declares limitations. Check `covered` and request only `missing_operations`.
+- `PENDING`: no compatible result exists yet.
+- `STALE`: the current artifact's SHA-256 differs from a previous result at the same path. Preserve the old result as history; generate new evidence for the current hash.
+- `FAILED`: the operation was recorded as failed; do not treat it as an empty result or negative evidence.
 
-`cache-check` usa SHA-256 do arquivo mais identificador do programa/projeto, versão de Ghidra, provedor e versão, perfil/configuração, operação, alvo/endereço e parâmetros. O nome do arquivo não demonstra equivalência. Sem hash, o resultado pode ser pesquisado como histórico, mas não autoriza reutilização como se fosse o mesmo binário.
+## Identity and Fingerprint
 
-Uma mudança de hash invalida apenas as entradas ligadas ao caminho daquele binário; nenhum sistema ou componente não relacionado é invalidado. Resultados antigos não são apagados. Uma operação diferente cria outro fingerprint. `cache-record` acumula cobertura no mesmo fingerprint e não rebaixa um resultado completo já armazenado.
+`cache-check` uses the file's SHA-256 plus the program/project identifier, Ghidra version, provider and version, profile/configuration, operation, target/address, and parameters. A filename does not establish equivalence. Without a hash, a result may be searched as historical information but does not authorize reuse as the same binary.
 
-## Confiança e evidência
+A hash change invalidates only entries associated with that binary's path; no unrelated system or component is invalidated. Old results are not deleted. A different operation creates another fingerprint. `cache-record` accumulates coverage under the same fingerprint and does not downgrade an already stored complete result.
 
-Classifique cada conclusão como `CONFIRMED`, `STRONGLY_SUPPORTED`, `HYPOTHESIS`, `UNKNOWN` ou `INVALIDATED`. Preserve a referência ao Evidence original. Não transforme ausência de resultado em prova de ausência. Pseudocódigo do Ghidra é uma reconstrução do decompilador, não o código-fonte original. Inventário de PAK não equivale a extrair seus membros.
+## Confidence and Evidence
 
-## Índices
+Classify each conclusion as `CONFIRMED`, `STRONGLY_SUPPORTED`, `HYPOTHESIS`, `UNKNOWN`, or `INVALIDATED`. Preserve the reference to the original Evidence. Do not turn an absence of results into proof of absence. Ghidra pseudocode is a decompiler reconstruction, not the original source code. A PAK inventory is not equivalent to extracting its members.
 
-SQLite FTS5 atende busca textual e ranking lexical. Hashes, endereços e IDs são consultados por campos exatos, sem aproximação. A base não tem embeddings ou modelo vetorial configurado; consultas com termos diferentes devem usar aliases/descrições e combinar palavras-chave com o índice exato. Os arquivos globais JSON permanecem a fonte explícita dos índices regeneráveis.
+## Indexes
 
-## Backup e restauração Ghidra
+SQLite FTS5 provides text search and lexical ranking. Hashes, addresses, and IDs are queried through exact fields, without approximation. The knowledge base has no configured embeddings or vector model; queries using different terms should use aliases/descriptions and combine keywords with the exact index. The global JSON files remain the explicit source of the regenerable indexes.
 
-O backup grava um ZIP novo sob `Produto Compilado/runtime/backups/re_knowledge/ghidra/`, sem substituir arquivos existentes. O manifesto registra SHA-256 da árvore original e do ZIP. A restauração requer destino vazio e rejeita caminhos relativos inseguros. Mantenha o `.gpr` e `.rep` originais; valide hashes antes de restaurar.
+## Ghidra Backup and Restoration
+
+Backup writes a new ZIP under `Produto Compilado/runtime/backups/re_knowledge/ghidra/` without overwriting existing files. The manifest records SHA-256 hashes for the original tree and ZIP. Restoration requires an empty destination and rejects unsafe relative paths. Keep the original `.gpr` and `.rep` files; validate hashes before restoring.

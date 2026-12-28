@@ -1,37 +1,39 @@
-# Base de conhecimento de engenharia reversa
+[🇧🇷 **Português**](../Documenta%C3%A7%C3%A3o/pt-BR/RE/README.md)
 
-Esta pasta mantém evidências verificáveis e pesquisáveis de REA, Ghidra e da análise binária já existente no Aion Emulator Generator. O histórico da conversa não é uma fonte de persistência.
+# Reverse Engineering Knowledge Base
 
-## Antes de investigar
+This folder preserves verifiable, searchable evidence from REA, Ghidra, and existing binary analysis in the Aion Emulator Generator. Conversation history is not a source of persistence.
 
-1. Consulte [MASTER_INDEX.md](MASTER_INDEX.md) e [KNOWLEDGE_CATALOG.json](KNOWLEDGE_CATALOG.json).
-2. Procure por hash, sistema, nome/endereço de função, string e palavra-chave usando `tools/re_knowledge.py query`.
-3. Execute `cache-check` com a identidade e o perfil da operação pretendida. Reutilize evidência suficiente; quando for parcial, solicite somente o campo ausente.
-4. Leia a política de cobertura e as limitações da evidência citada.
-5. Só então use REA/Ghidra. Exporte o bundle REA e importe-o na base assim que a análise terminar.
+## Before Investigating
 
-## Comandos
+1. Consult [MASTER_INDEX.md](MASTER_INDEX.md) and [KNOWLEDGE_CATALOG.json](KNOWLEDGE_CATALOG.json).
+2. Search by hash, system, function name/address, string, and keyword using `tools/re_knowledge.py query`.
+3. Run `cache-check` with the identity and intended operation profile. Reuse sufficient evidence; when coverage is partial, request only the missing field.
+4. Read the coverage policy and the limitations of the cited evidence.
+5. Only then use REA/Ghidra. Export the REA bundle and import it into the knowledge base as soon as the analysis ends.
 
-Execute na raiz do repositório com Python 3.10 ou mais recente:
+## Commands
+
+Run from the repository root with Python 3.10 or newer:
 
 ```powershell
-python "Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" status
-python "Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" query "clima Oriel Poeta Inggison"
-python "Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" query --function FUN_180001000
-python "Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" ghidra-function --artifact "Ferramentas e Documentos/Patch final - Client 5.0/bin64/CryScriptSystem.dll" --address 180001000
-python "Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" ghidra-register-project --artifact "<binário>" --system GAME_SERVER --project-dir "<diretório .rep/.gpr>" --program-name "<nome do programa>"
+python "Doc and Tools (Also some Scripts)/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" status
+python "Doc and Tools (Also some Scripts)/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" query "clima Oriel Poeta Inggison"
+python "Doc and Tools (Also some Scripts)/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" query --function FUN_180001000
+python "Doc and Tools (Also some Scripts)/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" ghidra-function --artifact "Doc and Tools (Also some Scripts)/Patch final - Client 5.0/bin64/CryScriptSystem.dll" --address 180001000
+python "Doc and Tools (Also some Scripts)/REVERSE_ENGINEERING_KNOWLEDGE_BASE/tools/re_knowledge.py" ghidra-register-project --artifact "<binário>" --system GAME_SERVER --project-dir "<diretório .rep/.gpr>" --program-name "<nome do programa>"
 ```
 
-O SQLite FTS5 fornece busca textual local; as consultas exatas por SHA-256, endereço e nome complementam a busca textual. Membros de PAK e inventários de alta cardinalidade continuam disponíveis para consulta exata, sem duplicação no índice FTS. Não há embeddings configurados, então a busca semântica vetorial não é anunciada.
+SQLite FTS5 provides local text search; exact SHA-256, address, and name queries complement text search. PAK members and high-cardinality inventories remain available for exact lookup without duplication in the FTS index. No embeddings are configured, so vector semantic search is not advertised.
 
-## Conteúdo
+## Contents
 
-- `SYSTEMS/`: documentação separada por sistema e componente.
-- `BINARY_DATABASE/`: inventário, hashes e evidência original recuperada.
-- `GHIDRA/`: registro, exports consultáveis e referências aos projetos originais.
-- `REA/`: registros, evidências, bundles importados, procedimentos e histórico.
-- `CROSS_REFERENCES/`: índices globais consultáveis por entidade.
-- `SEARCH_INDEX.sqlite3`: índice textual/exato regenerável pela ferramenta.
-- `tools/re_knowledge.py`: migração, pesquisa, fingerprint/cache, importação REA e backup/restauração.
+- `SYSTEMS/`: documentation separated by system and component.
+- `BINARY_DATABASE/`: inventory, hashes, and recovered original evidence.
+- `GHIDRA/`: registry, searchable exports, and references to original projects.
+- `REA/`: records, evidence, imported bundles, procedures, and history.
+- `CROSS_REFERENCES/`: global indexes searchable by entity.
+- `SEARCH_INDEX.sqlite3`: text/exact index regenerable by the tool.
+- `tools/re_knowledge.py`: migration, search, fingerprint/cache, REA import, and backup/restoration.
 
-Os projetos Ghidra continuam no runtime existente do gerador, fora do Git; o catálogo registra ID, hash do conteúdo, caminho e backup. Os exports JSON e dossiers recuperáveis ficam versionados nesta base.
+The Ghidra projects remain in the existing generator runtime, outside Git; the catalog records ID, content hash, path, and backup. The recovered JSON exports and dossiers are versioned in this knowledge base.
