@@ -28,7 +28,7 @@ jobs:
       - name: Compilar Backend Java 25
         shell: pwsh
         run: |
-          mvn clean package --file "Código Fonte - Emulador/pom.xml" "-DskipTests=false" "-Dmaven.javadoc.skip=true"
+          mvn clean package --file "Código Fonte - Source Code/pom.xml" "-DskipTests=false" "-Dmaven.javadoc.skip=true"
 
       - name: Empacotar Release Bundle
         shell: pwsh
@@ -36,10 +36,10 @@ jobs:
           $ReleaseDir = "release-bundle"
           New-Item -ItemType Directory -Path $ReleaseDir -Force
 
-          Copy-Item "Código Fonte - Emulador/commons/target/commons-LostAcademyGroup.jar" -Destination $ReleaseDir
-          Copy-Item "Código Fonte - Emulador/login-server/target/login-server-LostAcademyGroup.jar" -Destination $ReleaseDir
-          Copy-Item "Código Fonte - Emulador/chat-server/target/chat-server-LostAcademyGroup.jar" -Destination $ReleaseDir
-          Copy-Item "Código Fonte - Emulador/game-server-gameforge/target/game-server-LostAcademyGroup.jar" -Destination $ReleaseDir
+          Copy-Item "Código Fonte - Source Code/commons/target/commons-LostAcademyGroup.jar" -Destination $ReleaseDir
+          Copy-Item "Código Fonte - Source Code/login-server/target/login-server-LostAcademyGroup.jar" -Destination $ReleaseDir
+          Copy-Item "Código Fonte - Source Code/chat-server/target/chat-server-LostAcademyGroup.jar" -Destination $ReleaseDir
+          Copy-Item "Código Fonte - Source Code/game-server-gameforge/target/game-server-LostAcademyGroup.jar" -Destination $ReleaseDir
 
           Compress-Archive -Path "$ReleaseDir/*" -DestinationPath "aion-classic-5.0-release-${{ github.ref_name }}.zip"
 

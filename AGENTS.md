@@ -1,11 +1,11 @@
 # Repository agent instructions
 
-[![Português (Brasil)](https://img.shields.io/badge/Documentação-Português%20(Brasil)-green)](./Ferramentas%20e%20Documentos/Documenta%C3%A7%C3%A3o/pt-BR/AGENTS.md)
+[![Português (Brasil)](https://img.shields.io/badge/Documentação-Português%20(Brasil)-green)](./Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Documenta%C3%A7%C3%A3o/pt-BR/AGENTS.md)
 
 
 For every request that may involve REA, Ghidra, binary inspection, decompilation, strings, procedures, cross-references, PAK extraction, or prior reverse-engineering conclusions:
 
-1. Read `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/MASTER_INDEX.md`, `KNOWLEDGE_CATALOG.json`, and `ANALYSIS_POLICIES.md` first.
+1. Read `Doc and Tools (Also some Scripts)/REVERSE_ENGINEERING_KNOWLEDGE_BASE/MASTER_INDEX.md`, `KNOWLEDGE_CATALOG.json`, and `ANALYSIS_POLICIES.md` first.
 2. Search the knowledge base with `tools/re_knowledge.py query` using system, hash, function/address, string, procedure, and task keywords as applicable.
 3. Run `cache-check` with the current artifact path and exact operation profile before asking REA/Ghidra to perform equivalent work. Reuse matching evidence and request only missing complementary operations.
 4. Never use a filename alone as binary identity. Check current SHA-256 and the relevant Ghidra/program, provider/tool version, configuration, function/address, and parameters.

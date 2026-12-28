@@ -299,7 +299,7 @@ def analyze_pr(
     doc_files = [f for f in filenames if _is_doc_or_doc_asset(f)]
     is_docs_only = bool(filenames) and len(doc_files) == len(filenames)
     needs_java_build = any(
-        f.startswith("Código Fonte - Emulador/") or f == ".github/workflows/ci-backend.yml"
+        f.startswith("Código Fonte - Source Code/") or f == ".github/workflows/ci-backend.yml"
         for f in filenames
     )
 

@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main" ]
     paths:
-      - 'Código Fonte - Emulador/**'
+      - 'Código Fonte - Source Code/**'
       - '.github/workflows/ci-backend.yml'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -42,7 +42,7 @@ jobs:
             });
             const needsBuild = files.some((f) => {
               const name = (f.filename || '').replace(/\\/g, '/');
-              return name.startsWith('Código Fonte - Emulador/') || name === '.github/workflows/ci-backend.yml';
+              return name.startsWith('Código Fonte - Source Code/') || name === '.github/workflows/ci-backend.yml';
             });
             core.setOutput('needs_java_build', needsBuild ? 'true' : 'false');
             core.info(`Arquivos no PR: ${files.length} | Requer Build Java: ${needsBuild}`);
@@ -50,7 +50,7 @@ jobs:
       - name: Via Rápida (Sem Alterações no Backend Java)
         if: steps.scope.outputs.needs_java_build != 'true'
         run: |
-          echo "Fast-Track aplicado: este PR não altera 'Código Fonte - Emulador/' nem o workflow Java."
+          echo "Fast-Track aplicado: este PR não altera 'Código Fonte - Source Code/' nem o workflow Java."
           echo "Compilação Maven JDK 25 dispensada proporcionalmente."
 
       - name: Checkout do Repositorio
@@ -70,7 +70,7 @@ jobs:
         id: maven_build
         continue-on-error: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == github.repository_owner }}
         run: |
-          mvn clean package --file "Código Fonte - Emulador/pom.xml" -DskipTests=false -Dmaven.javadoc.skip=true
+          mvn clean package --file "Código Fonte - Source Code/pom.xml" -DskipTests=false -Dmaven.javadoc.skip=true
 
       - name: Bypass de Validacao para o Proprietario
         if: steps.scope.outputs.needs_java_build == 'true' && steps.maven_build.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.user.login == github.repository_owner
@@ -83,8 +83,8 @@ jobs:
         with:
           name: aion-emulator-jars-LostAcademyGroup
           path: |
-            Código Fonte - Emulador/commons/target/commons-LostAcademyGroup.jar
-            Código Fonte - Emulador/login-server/target/login-server-LostAcademyGroup.jar
-            Código Fonte - Emulador/chat-server/target/chat-server-LostAcademyGroup.jar
-            Código Fonte - Emulador/game-server-gameforge/target/game-server-LostAcademyGroup.jar
+            Código Fonte - Source Code/commons/target/commons-LostAcademyGroup.jar
+            Código Fonte - Source Code/login-server/target/login-server-LostAcademyGroup.jar
+            Código Fonte - Source Code/chat-server/target/chat-server-LostAcademyGroup.jar
+            Código Fonte - Source Code/game-server-gameforge/target/game-server-LostAcademyGroup.jar
           retention-days: 7

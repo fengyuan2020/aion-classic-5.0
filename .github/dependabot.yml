@@ -2,7 +2,7 @@ version: 2
 updates:
   # Dependências Java Maven
   - package-ecosystem: "maven"
-    directory: "/Código Fonte - Emulador"
+    directory: "/Código Fonte - Source Code"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10

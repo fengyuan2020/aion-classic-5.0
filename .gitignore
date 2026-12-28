@@ -28,12 +28,12 @@ Release/
 **/Release/
 Debug/
 **/Debug/
-Ferramentas e Documentos/Códigos bin64/**/Release64/*.obj
-Ferramentas e Documentos/Códigos bin64/**/Release64/*.pch
-Ferramentas e Documentos/Códigos bin64/**/Release64/*.idb
-Ferramentas e Documentos/Códigos bin64/**/Release64/*.exp
-Ferramentas e Documentos/Códigos bin64/**/Release64/*.lib
-Ferramentas e Documentos/Códigos bin64/**/Release64/*.res
+Doc and Tools (Also some Scripts)/Bin64 Binaries (Source Codes)/**/Release64/*.obj
+Doc and Tools (Also some Scripts)/Bin64 Binaries (Source Codes)/**/Release64/*.pch
+Doc and Tools (Also some Scripts)/Bin64 Binaries (Source Codes)/**/Release64/*.idb
+Doc and Tools (Also some Scripts)/Bin64 Binaries (Source Codes)/**/Release64/*.exp
+Doc and Tools (Also some Scripts)/Bin64 Binaries (Source Codes)/**/Release64/*.lib
+Doc and Tools (Also some Scripts)/Bin64 Binaries (Source Codes)/**/Release64/*.res
 *.obj
 *.pch
 *.idb
@@ -47,8 +47,8 @@ Ferramentas e Documentos/Códigos bin64/**/Release64/*.res
 *.class
 scratch/
 **/scratch/
-!Ferramentas e Documentos/Ferramentas Python e PowerShell/scratch/
-!Ferramentas e Documentos/Ferramentas Python e PowerShell/scratch/**
+!Doc and Tools (Also some Scripts)/Ferramentas Python e PowerShell/scratch/
+!Doc and Tools (Also some Scripts)/Ferramentas Python e PowerShell/scratch/**
 *.pyc
 __pycache__/
 **/__pycache__/
@@ -95,7 +95,7 @@ cache/
 *.bik
 *.7z
 *.zip
-!Ferramentas e Documentos/Blender - Plugins/*.zip
+!Doc and Tools (Also some Scripts)/Blender - Plugins/*.zip
 *.rar
 *.bak*
 *.bundle
@@ -106,33 +106,33 @@ backup_*/
 **/Oficial_Live_Gameplay/**
 
 # 7. Pastas Locais de Coleta e Client Bruto (Excluídas do Git)
-Ferramentas e Documentos/Client e Coletas/
+Doc and Tools (Also some Scripts)/Client e Coletas/
 
 # 8. Proteção de Arquivos de Segredos e Configuração Local Privada
 .env
 *.env
 *.local.properties
-/Emulador - Produto Final/Config/config.json
+/Emulador Compilado - Compiled Emulator (For Use)/Config/config.json
 
 # 9. Patch Client - Mídias e Arquivos Binários Pesados (> 50MB)
-Ferramentas e Documentos/Patch final - Client 5.0/l10n/BRA/sounds/
-Ferramentas e Documentos/Patch final - Client 5.0/l10n/BRA/Textures/
-Ferramentas e Documentos/Patch final - Client 5.0/bin32/
-Ferramentas e Documentos/Patch final - Client 5.0/bin64/Aion.bin
-Ferramentas e Documentos/Patch final - Client 5.0/data/dump/
+Doc and Tools (Also some Scripts)/Patch final - Client 5.0/l10n/BRA/sounds/
+Doc and Tools (Also some Scripts)/Patch final - Client 5.0/l10n/BRA/Textures/
+Doc and Tools (Also some Scripts)/Patch final - Client 5.0/bin32/
+Doc and Tools (Also some Scripts)/Patch final - Client 5.0/bin64/Aion.bin
+Doc and Tools (Also some Scripts)/Patch final - Client 5.0/data/dump/
 *.dmp
 
 # 10. GameServer Battle Royale (Desenvolvimento Privado — apenas README.md público)
-/Código Fonte - Emulador/game-server-battleroyale/*
-!/Código Fonte - Emulador/game-server-battleroyale/README.md
-/Emulador - Produto Final/GameServer-BattleRoyale/*
-!/Emulador - Produto Final/GameServer-BattleRoyale/README.md
+/Código Fonte - Source Code/game-server-battleroyale/*
+!/Código Fonte - Source Code/game-server-battleroyale/README.md
+/Emulador Compilado - Compiled Emulator (For Use)/GameServer-BattleRoyale/*
+!/Emulador Compilado - Compiled Emulator (For Use)/GameServer-BattleRoyale/README.md
 
 # GameServer Remake: local development only; publish the notices only.
-/Código Fonte - Emulador/game-server-remake/*
-!/Código Fonte - Emulador/game-server-remake/README.md
-/Emulador - Produto Final/GameServer-Remake/*
-!/Emulador - Produto Final/GameServer-Remake/README.md
+/Código Fonte - Source Code/game-server-remake/*
+!/Código Fonte - Source Code/game-server-remake/README.md
+/Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/*
+!/Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/README.md
 
 # Renamed repository directories.
 /Código Fonte - Source Code/game-server-remake/*
@@ -141,5 +141,5 @@ Ferramentas e Documentos/Patch final - Client 5.0/data/dump/
 !/Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/README.md
 
 # Emulator Generator: local development only.
-/Ferramentas e Documentos/Aion Emulator Generator - Lost Academy Group/
+/Doc and Tools (Also some Scripts)/Aion Emulator Generator - Lost Academy Group/
 /Doc and Tools (Also some Scripts)/Aion Emulator Generator - Lost Academy Group/
