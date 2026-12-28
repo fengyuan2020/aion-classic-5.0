@@ -43,7 +43,7 @@ All pull requests use an automated suite of three integrated workflows:
 
 ## 3. Recommended Title and Commit Format
 
-For code changes, use Conventional Commits with concise messages; the parenthesized scope is optional:
+For code changes, use Conventional Commits with concise messages in Portuguese; the parenthesized scope is optional:
 
 ```text
 fix(gameforge): fix dialog and quest reward in pandaemonium
