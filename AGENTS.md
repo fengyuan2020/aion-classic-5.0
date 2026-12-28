@@ -1,5 +1,8 @@
 # Repository agent instructions
 
+[![Português (Brasil)](https://img.shields.io/badge/Documentação-Português%20(Brasil)-green)](./Ferramentas%20e%20Documentos/Documenta%C3%A7%C3%A3o/pt-BR/AGENTS.md)
+
+
 For every request that may involve REA, Ghidra, binary inspection, decompilation, strings, procedures, cross-references, PAK extraction, or prior reverse-engineering conclusions:
 
 1. Read `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/MASTER_INDEX.md`, `KNOWLEDGE_CATALOG.json`, and `ANALYSIS_POLICIES.md` first.
@@ -10,3 +13,9 @@ For every request that may involve REA, Ghidra, binary inspection, decompilation
 6. Retain original Ghidra projects and prior evidence. Mark changed hashes `STALE` at binary scope; do not erase old results or invalidate unrelated systems.
 
 Do not start a new binary investigation until these retrieval steps are complete. Source-only tasks that do not depend on shipped binaries can use normal repository analysis without invoking REA.
+
+## Documentation and publication policy
+
+Public Markdown documentation must be written in English and include a prominent link at the top to its Portuguese version, organized by module under `Doc and Tools (Also some Scripts)/Documentação/pt-BR/`. Preserve examples, evidence, references, and technical identifiers when translating. Keep both languages and their links current.
+
+Only the GameForge game server and necessary shared services are public on GitHub. GameServer Remake, Battle Royale, and Aion Emulator Generator are developed locally only; never add or publish their private files. The Remake and Battle Royale directories retain only their public README files. Ignore rules alone do not untrack already indexed files.
