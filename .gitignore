@@ -127,3 +127,19 @@ Ferramentas e Documentos/Patch final - Client 5.0/data/dump/
 !/Código Fonte - Emulador/game-server-battleroyale/README.md
 /Emulador - Produto Final/GameServer-BattleRoyale/*
 !/Emulador - Produto Final/GameServer-BattleRoyale/README.md
+
+# GameServer Remake: local development only; publish the notices only.
+/Código Fonte - Emulador/game-server-remake/*
+!/Código Fonte - Emulador/game-server-remake/README.md
+/Emulador - Produto Final/GameServer-Remake/*
+!/Emulador - Produto Final/GameServer-Remake/README.md
+
+# Renamed repository directories.
+/Código Fonte - Source Code/game-server-remake/*
+!/Código Fonte - Source Code/game-server-remake/README.md
+/Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/*
+!/Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/README.md
+
+# Emulator Generator: local development only.
+/Ferramentas e Documentos/Aion Emulator Generator - Lost Academy Group/
+/Doc and Tools (Also some Scripts)/Aion Emulator Generator - Lost Academy Group/
