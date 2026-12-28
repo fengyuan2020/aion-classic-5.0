@@ -1,7 +1,9 @@
-# Inventário binário migrado
+[🇧🇷 **Português**](../../Documenta%C3%A7%C3%A3o/pt-BR/RE/BINARY_DATABASE/BINARY_INVENTORY.md)
 
-- 9 SHA-256 distintos de DLLs analisadas.
-- 6581 arquivos físicos no snapshot de análise do cliente.
-- 29161 referências a membros de PAK.
+# Migrated Binary Inventory
 
-Entradas sem SHA-256 próprio são inventário histórico e não podem autorizar reutilização de análise. Consulte [hashes](FILE_HASHES.json) e [índice binário](../CROSS_REFERENCES/GLOBAL_BINARY_INDEX.json).
+- 9 distinct SHA-256 hashes of analyzed DLLs.
+- 6581 physical files in the client analysis snapshot.
+- 29161 references to PAK members.
+
+Entries without their own SHA-256 are historical inventory and cannot authorize reuse of analysis. See [hashes](FILE_HASHES.json) and the [binary index](../CROSS_REFERENCES/GLOBAL_BINARY_INDEX.json).

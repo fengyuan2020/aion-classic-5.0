@@ -1,5 +1,7 @@
-# Projetos Ghidra existentes
+[🇧🇷 **Português**](../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/GHIDRA/PROJECTS/README.md)
 
-Os bancos originais não foram movidos, recriados nem adicionados ao Git. Eles permanecem sob `Ferramentas e Documentos/Aion Emulator Generator - Lost Academy Group/Produto Compilado/runtime/ghidra_projects/<id>/`. Na validação, o projeto CryScriptSystem existente foi aberto com `-noanalysis` para exportar duas funções/endereço de forma direcionada. Cada `<id>.manifest.json` registra o caminho, identidade SHA-256 do binário, SHA-256 da árvore do projeto, arquivos, export e backup ZIP; o comando salva um novo backup antes e depois de uma abertura que altere o banco.
+# Existing Ghidra Projects
 
-Os backups ficam no diretório ignorado `Produto Compilado/runtime/backups/re_knowledge/ghidra/`. Para cadastrar outro projeto já existente sem analisá-lo, use `tools/re_knowledge.py ghidra-register-project`; para verificar ou restaurar, consulte [ANALYSIS_POLICIES.md](../../ANALYSIS_POLICIES.md) e use `backup-ghidra` / `restore-ghidra`.
+The original databases were not moved, recreated, or added to Git. They remain under `Doc and Tools (Also some Scripts)/Aion Emulator Generator - Lost Academy Group/Produto Compilado/runtime/ghidra_projects/<id>/`. During validation, the existing CryScriptSystem project was opened with `-noanalysis` to export two functions/addresses in a targeted operation. Each `<id>.manifest.json` records the path, binary SHA-256 identity, project-tree SHA-256, files, export, and ZIP backup; the command saves a new backup before and after an opening that changes the database.
+
+Backups are in the ignored `Produto Compilado/runtime/backups/re_knowledge/ghidra/` directory. To register another existing project without analyzing it, use `tools/re_knowledge.py ghidra-register-project`; to verify or restore, consult [ANALYSIS_POLICIES.md](../../ANALYSIS_POLICIES.md) and use `backup-ghidra` / `restore-ghidra`.

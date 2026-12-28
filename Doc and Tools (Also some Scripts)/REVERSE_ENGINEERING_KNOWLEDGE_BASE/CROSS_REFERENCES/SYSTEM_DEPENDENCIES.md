@@ -1,3 +1,5 @@
-# Dependências entre sistemas
+[🇧🇷 **Português**](../../Documenta%C3%A7%C3%A3o/pt-BR/RE/CROSS_REFERENCES/SYSTEM_DEPENDENCIES.md)
 
-Só há arestas de chamadas intra-binário exportadas para cinco DLLs. Relações entre DLLs e sistemas permanecem `UNKNOWN`; não foram inferidas pelo nome ou diretório.
+# System Dependencies
+
+Only intra-binary call edges were exported for five DLLs. Relationships between DLLs and systems remain `UNKNOWN`; they were not inferred from names or directories.
