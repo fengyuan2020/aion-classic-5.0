@@ -1,41 +1,44 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](./Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Documenta%C3%A7%C3%A3o/pt-BR/README.md)
+
 # Aion Classic 5.0 — Lost Academy Group
 
 <div align="center">
 
-<img src="Ferramentas%20e%20Documentos/Banner/logo-512x512.png" alt="Aion Classic 5.0" width="180" height="180" />
+<img src="Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Banner/logo-512x512.png" alt="Aion Classic 5.0" width="180" height="180" />
 
 </div>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Aion_Classic-5.0_EU-0ea5e9?style=for-the-badge" alt="Aion Classic 5.0" />
   <img src="https://img.shields.io/badge/Java-25_LTS-f97316?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 25 LTS" />
-  <img src="https://img.shields.io/badge/Idioma_Padr%C3%A3o-Portugu%C3%AAs_(PT--BR)-10b981?style=for-the-badge" alt="Português Padrão" />
-  <img src="https://img.shields.io/badge/Refer%C3%AAncia-GameForge_GSID_1-3b82f6?style=for-the-badge" alt="GameForge GSID 1" />
+  <img src="https://img.shields.io/badge/Documentation-English-10b981?style=for-the-badge" alt="Documentation in English" />
+  <img src="https://img.shields.io/badge/Reference-GameForge_GSID_1-3b82f6?style=for-the-badge" alt="GameForge GSID 1" />
 </p>
 
-Emulador independente de **Aion Classic 5.0**, mantido em código aberto pela equipe **Lost Academy Group** para pesquisa, preservação técnica e reprodução fiel da versão oficial europeia publicada pela Gameforge.
+An independent **Aion Classic 5.0** emulator maintained as open source by the **Lost Academy Group** for research, technical preservation, and faithful reproduction of the official European version published by Gameforge.
 
 > [!NOTE]
-> Este repositório adota **Português (PT-BR)** como idioma padrão de desenvolvimento e documentação. Consulte [`CONTRIBUTING.md`](./CONTRIBUTING.md), [`SUPPORT.md`](./SUPPORT.md) e [`CONTEXT.md`](./CONTEXT.md) antes de utilizar ou contribuir.
+> This repository maintains its primary documentation in **English**, with **Brazilian Portuguese (PT-BR)** translations organized in the documentation tree. Only the GameForge game server is published on GitHub; Remake, Battle Royale, and Aion Emulator Generator remain under local development only. Read [`CONTRIBUTING.md`](./CONTRIBUTING.md), [`SUPPORT.md`](./SUPPORT.md), and [`CONTEXT.md`](./CONTEXT.md) before using or contributing to the project.
+
+> [!IMPORTANT]
+> **The project's client patch and `version.dll` are required for full compatibility with the emulator.** Install both following the [client patch guide](./Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Patch%20final%20-%20Client%205.0/README.md) before connecting the official client.
 
 ---
 
-## Estado Atual do Desenvolvimento
+## Current Development Status
 
-Os indicadores abaixo refletem o estágio atual conhecido do emulador em relação aos seus principais blocos funcionais:
+The indicators below reflect the known development stage of the emulator's main functional areas:
 
-| Frente de Desenvolvimento | Progresso Atual | Observações |
+| Development area | Current progress | Notes |
 | :--- | :---: | :--- |
-| **PvE** | **95% concluído** | Mapas, missões, sistemas, npcs, habilidades, objetivos, aion look, siel envil, auction house, wardrobe, daeva pass, Siege e todos demais. |
-| **Full PvP** | **100% concluído** | Mecânicas e fluxos PvP operacionais dentro da arquitetura do servidor. |
-| **Classe Bard** | **99.3% concluído** | A classe está completamente implementada e funcional, faltando apenas a checagem em PvP real. |
+| **PvE** | **95% complete** | Maps, quests, systems, NPCs, skills, objectives, Aion Look, Siel's Anvil, Auction House, Wardrobe, Daeva Pass, Siege, and other features. |
+| **Full PvP** | **100% complete** | PvP mechanics and flows operate within the server architecture. |
+| **Bard class** | **99.3% complete** | The class is fully implemented and functional; only real PvP testing remains. |
 
 > [!WARNING]
-> Esses percentuais representam **indicadores gerais do estado atual do projeto** e **não constituem garantia** de que todas as funcionalidades individuais estejam livres de bugs ou divergências.
+> These percentages are **general indicators of the project's current status** and **do not guarantee** that every individual feature is free from bugs or discrepancies.
 
-
-**Imagens do jogo em execução pelo emulador:**
-
+**Screenshots of the game running through the emulator:**
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/17be89b1-0cbe-4f20-840b-b765b522f3c9" width="49%" />
@@ -64,203 +67,211 @@ Os indicadores abaixo refletem o estágio atual conhecido do emulador em relaç�
 
 ---
 
-## Objetivo Principal
+## Primary Objective
 
-O objetivo principal deste projeto é alcançar **100% de fidelidade PvE ao Aion Classic 5.0 Oficial EU, publicado pela Gameforge**.
+The primary objective of this project is to achieve **100% PvE fidelity to the official Aion Classic 5.0 EU published by Gameforge**.
 
-O único servidor de referência adotado para o desenvolvimento Open Source é exclusivamente:
+The sole reference server used for open-source development is:
 
-**GameServer 1 — GameForge (`GSID 1`)** (`Código Fonte - Emulador/game-server-gameforge`).
+**GameServer 1 — GameForge (`GSID 1`)** (`Código Fonte - Source Code/game-server-gameforge`).
 
-Toda implementação deve ser **idêntica à referência oficial Gameforge**, sendo aceita alteração superior apenas quando se tratar de correção de bug comprovadamente existente no servidor oficial.
+Every implementation must be **identical to the official Gameforge reference**; improvements are accepted only to fix a bug demonstrably present on the official server.
 
 ---
 
-## Estrutura do Projeto e Módulos
+## Project Structure and Modules
 
 ```text
 .
-├── .github/                              # Templates de Issues/PRs, CODEOWNERS e pipelines CI
-├── Código Fonte - Emulador/              # Projeto Maven Java 25 LTS
-│   ├── commons/                          # Núcleo NIO, pools HikariCP, criptografia, GeoIP e utilitários
-│   ├── login-server/                     # Servidor de autenticação (porta 2106) e gestão de contas
-│   ├── chat-server/                      # Servidor de chat em tempo real (porta 10241)
-│   ├── game-server-gameforge/            # GameServer 1 (GameForge GSID 1 | porta 7777) — ATIVO POR PADRÃO
-│   ├── game-server-remake/               # Módulo auxiliar isolado (DESABILITADO por padrão no Open Source)
-│   └── game-server-battleroyale/         # Módulo auxiliar isolado em perfil opcional (DESABILITADO por padrão)
-├── Emulador - Produto Final/             # Distribuição pronta com configs locais de exemplo e libs sincronizadas
-├── Ferramentas e Documentos/
-│   ├── Auditorias e Relatórios/              # Relatórios e matrizes técnicas de auditoria
-│   ├── Blender - Plugins/                    # Plugins de mapas e modelos 3D para Blender (pastas e .zip)
-│   ├── Códigos bin64/                        # Módulos nativos C/C++ (incluindo version.dll e estudos RTTI)
-│   ├── Geo and Nav Builder - Official Client/# Gerador nativo Java de Geodata (.geo/.mesh/.png) e Navegação BANV v2 (.nav) sem Blender
-│   ├── Opcodes Oficiais - Classic 5.0/        # Referências de opcodes do cliente oficial 5.0
-│   ├── Patch final - Client 5.0/             # Patch do cliente e guia de versões em README.md
-│   └── docs/                                 # Relatórios de auditoria, PRs, vulnerabilidades e validação final
+├── .github/                                      # Issue/PR templates, CODEOWNERS, and CI pipelines
+├── Código Fonte - Source Code/                   # Java 25 LTS Maven project
+│   ├── commons/                                  # NIO core, HikariCP pools, cryptography, GeoIP, and utilities
+│   ├── login-server/                             # Authentication server (port 2106) and account management
+│   ├── chat-server/                              # Real-time chat server (port 10241)
+│   ├── game-server-gameforge/                    # GameServer 1 (GameForge GSID 1 | port 7777), enabled by default
+│   ├── game-server-remake/                       # README only on GitHub; implementation maintained locally
+│   └── game-server-battleroyale/                 # README only on GitHub; implementation maintained locally
+├── Emulador Compilado - Compiled Emulator (For Use)/ # Distribution with example local configs and synchronized libraries
+├── Doc and Tools (Also some Scripts)/
+│   ├── Auditorias e Relatórios/                  # Technical audit reports and matrices
+│   ├── Blender - Plugins/                        # Blender map and 3D model plugins (folders and ZIP files)
+│   ├── Bin64 Binaries (Source Codes)/            # Native C/C++ modules, including version.dll and RTTI research
+│   ├── Documentação/                             # Modular Portuguese documentation
+│   ├── Geo and Nav Builder - Official Client/    # Java geodata (.geo/.mesh/.png) and BANV v2 navigation (.nav) generator
+│   ├── Opcodes Oficiais - Classic 5.0/           # Official 5.0 client opcode references
+│   ├── Patch final - Client 5.0/                 # Client patch and version guide in README.md
+│   └── docs/                                     # Audit, PR, vulnerability, and final validation reports
 ```
 
-Por padrão de distribuição e inicialização (`Emulador - Produto Final/Config/config-example.json`), **apenas o GameServer GameForge (`GSID 1`)** permanece habilitado em conjunto com `ChatServer` e `LoginServer`.
+By default, the distribution and launcher configuration (`Emulador Compilado - Compiled Emulator (For Use)/Config/config-example.json`) enables **only GameServer GameForge (`GSID 1`)** together with `ChatServer` and `LoginServer`.
 
 ---
 
-## Requisitos, Configuração de Banco de Dados e Compilação
+## Requirements, Database Configuration, and Building
 
-### Pré-requisitos
-- **Java Development Kit (JDK) 25 LTS** (compilação configurada com `<maven.compiler.release>25</maven.compiler.release>`).
+### Prerequisites
+
+- **Java Development Kit (JDK) 25 LTS** (the build sets `<maven.compiler.release>25</maven.compiler.release>`).
 - **Apache Maven 3.9+**.
-- **MySQL 8.x** ou **MariaDB 10.x** em execução local ou na rede configurada.
+- **MySQL 8.x** or **MariaDB 10.x** running locally or on the configured network.
 
-### Arquitetura de Configuração do Banco de Dados e Fallback Automático
+### Database Configuration and Automatic Fallback
 
-Todos os servidores Java (`ChatServer`, `LoginServer`, `GameServer-GameForge`, `GameServer-Remake` e `GameServer-BattleRoyale`) e o launcher desktop em Rust (`Aion Classic - EMULADOR.exe`) utilizam uma estratégia unificada com **duas fontes de configuração**, sempre respeitando rigorosamente esta ordem de prioridade:
+The Java servers (`ChatServer`, `LoginServer`, `GameServer-GameForge`, `GameServer-Remake`, and `GameServer-BattleRoyale`) and the Rust desktop launcher (`Aion Classic - EMULADOR.exe`) use a unified strategy with **two configuration sources**, strictly in this order:
 
-1. **Primeira tentativa (fonte primária):** `config/network/database.properties` de cada servidor.
-   - Os arquivos `database.properties` distribuídos no repositório permanecem versionados exclusivamente com credenciais genéricas de referência (`127.0.0.1:3306`, usuário `LostAcademyGroup`, senha `LostAcademyGroup`, preservando o schema de cada servidor: `aionclassic_cs`, `aionclassic_ls`, `aionclassic_gs`, `aionclassic_gs2`, `aionclassic_gs3`).
-2. **Segunda tentativa (fallback automático):** `Emulador - Produto Final/Config/config.json`.
-   - Arquivo estritamente **local e privado** (ignorado pelo `.gitignore`, jamais versionado no GitHub).
-   - Acionado automaticamente durante a inicialização do pool HikariCP (`DatabaseFactory`) sempre que `database.properties` estiver ausente, vazio, incompleto ou falhar na conexão/autenticação com o MySQL.
-   - As credenciais da fonte de fallback são utilizadas integralmente e de forma isolada, sem jamais misturar usuário de uma fonte com senha de outra e sem manter dois pools simultâneos.
+1. **First attempt (primary source):** each server's `config/network/database.properties`.
+   - Repository copies of `database.properties` contain generic reference credentials only (`127.0.0.1:3306`, user `LostAcademyGroup`, password `LostAcademyGroup`), preserving each server's schema: `aionclassic_cs`, `aionclassic_ls`, `aionclassic_gs`, `aionclassic_gs2`, and `aionclassic_gs3`.
+2. **Second attempt (automatic fallback):** `Emulador Compilado - Compiled Emulator (For Use)/Config/config.json`.
+   - This file is strictly **local and private** (ignored by `.gitignore` and never tracked on GitHub).
+   - HikariCP initialization (`DatabaseFactory`) falls back automatically when `database.properties` is missing, empty, incomplete, or fails to connect or authenticate with MySQL.
+   - Fallback credentials are used together and in isolation: the system never mixes a username from one source with a password from another or maintains two simultaneous pools.
 
-### Instalação e Configuração das Credenciais Locais (Obrigatório)
+### Installing and Configuring Local Credentials (Required)
 
-Antes de iniciar o emulador com suas próprias credenciais MySQL:
+Before starting the emulator with your own MySQL credentials:
 
-1. Acesse a pasta:
+1. Open:
    ```text
-   Emulador - Produto Final/Config/
+   Emulador Compilado - Compiled Emulator (For Use)/Config/
    ```
-2. Renomeie (ou copie, mantendo `config-example.json` intacto para futuras atualizações do repositório) o arquivo:
+2. Rename the file, or copy it while keeping `config-example.json` intact for future repository updates:
    ```text
    config-example.json  --->  config.json
    ```
-3. Abra `Emulador - Produto Final/Config/config.json` e configure suas credenciais MySQL (`url`, `host`, `port`, `user`, `password`) nos blocos `database` e `databases`.
-4. **Nunca publique ou adicione `Config/config.json` ao controle de versão.** O arquivo já está protegido pelo `.gitignore` raiz, enquanto `config-example.json` permanece intacto como modelo público.
+3. Open `Emulador Compilado - Compiled Emulator (For Use)/Config/config.json` and set your MySQL credentials (`url`, `host`, `port`, `user`, `password`) in the `database` and `databases` blocks.
+4. **Never publish or commit `Config/config.json`.** The root `.gitignore` protects this file; `config-example.json` remains available as a public template.
 
 > [!IMPORTANT]
-> As credenciais genéricas presentes em `database.properties` e `config-example.json` (`127.0.0.1:3306`, usuário `LostAcademyGroup`, senha `LostAcademyGroup`) destinam-se **unicamente a ambiente local de exemplo e desenvolvimento** — nunca utilize credenciais padrão em ambientes expostos em rede ou produção.
+> The generic credentials in `database.properties` and `config-example.json` (`127.0.0.1:3306`, user `LostAcademyGroup`, password `LostAcademyGroup`) are **for local examples and development only**. Never use default credentials in network-exposed or production environments.
 
-### Como Iniciar os Servidores e Comportamento do Launcher Rust
+### Starting Servers and Rust Launcher Behavior
 
-- **Via Launcher Desktop (`Emulador - Produto Final/Aion Classic - EMULADOR.exe`):**
-  - O executável Rust lê `Config/config.json` automaticamente com inicialização assíncrona de alta performance (sem bloqueio de abertura por MySQL ou varredura síncrona de processos) e perfil persistente do WebView2. Caso `Config/config.json` ainda não exista, carrega `Config/config-example.json` apenas em modo leitura (sem criar ou sobrescrever arquivos `database.properties`) e exibe aviso orientando a renomeação para `config.json`.
-  - O controle de quais GameServers permanecem ativos é feito **exclusivamente** pela propriedade `"enabled": true` / `false` no bloco `servers` de `Config/config.json` (editável diretamente no arquivo ou pela aba **Arquitetura & Portas** do painel, com recarregamento em tempo real). Ao habilitar 1, 2 ou mais GameServers, o orquestrador prepara automaticamente os bancos/migrations e registra os respectivos GSIDs no `LoginServer`, sem nenhuma etapa manual adicional.
-  - Na verificação de banco e na orquestração prévia de schemas/migrations, o launcher aplica exatamente a mesma prioridade dos servidores Java (`database.properties` -> fallback `Config/config.json`).
-  - A ordem de inicialização automática é: `ChatServer` (`10241`) -> `LoginServer` (`2106`) -> GameServers habilitados em ordem de GSID (padrão Open Source: `GameServer-GameForge` na porta `7777`).
-- **Via Linha de Comando (Individual):**
-  - Execute cada servidor a partir do respectivo diretório em `Emulador - Produto Final/<Servidor>` utilizando o runtime em `../Config/java-deployment/bin/java.exe` e classpath `./libs/*`. Cada instância resolve automaticamente `../Config/config.json` caso a tentativa primária em `database.properties` falhe.
+- **Desktop launcher (`Emulador Compilado - Compiled Emulator (For Use)/Aion Classic - EMULADOR.exe`):**
+  - The Rust executable reads `Config/config.json` automatically, using high-performance asynchronous startup without blocking the window on MySQL or synchronous process scanning, and a persistent WebView2 profile. If `Config/config.json` does not exist, it loads `Config/config-example.json` in read-only mode, without creating or overwriting `database.properties`, and asks the user to rename it to `config.json`.
+  - Enabled game servers are controlled **exclusively** by the `"enabled": true` / `false` property in the `servers` block of `Config/config.json`, editable directly or through the panel's **Architecture & Ports** tab with live reload. When one or more game servers are enabled, the orchestrator prepares their databases and migrations and registers their GSIDs with `LoginServer` automatically, without additional manual steps.
+  - Database checks and schema/migration preparation use the same priority as the Java servers (`database.properties` -> fallback `Config/config.json`).
+  - Automatic startup order is `ChatServer` (`10241`) -> `LoginServer` (`2106`) -> enabled game servers in GSID order (open-source default: `GameServer-GameForge` on port `7777`).
+- **Command line (individual servers):**
+  - Run each server from its directory under `Emulador Compilado - Compiled Emulator (For Use)/<Server>` using the runtime in `../Config/java-deployment/bin/java.exe` and classpath `./libs/*`. Each instance automatically resolves `../Config/config.json` if the primary `database.properties` attempt fails.
 
-### Diagnóstico de Falhas de Conexão
+### Troubleshooting Connection Failures
 
-- Os logs de inicialização dos servidores Java e do launcher Rust informam explicitamente qual fonte conectou (`database.properties` ou `Config/config.json`) e o alvo JDBC sanitizado, **nunca exibindo senhas ou tokens**.
-- Caso ambas as tentativas falhem, o sistema registra uma mensagem unificada de erro identificando separadamente a causa da **Tentativa 1 (`database.properties`)** e da **Tentativa 2 (`Config/config.json`)** (incluindo orientação caso `Config/config.json` ainda não tenha sido criado a partir de `config-example.json`).
+- Java server and Rust launcher startup logs identify which source connected (`database.properties` or `Config/config.json`) and the sanitized JDBC target, **never displaying passwords or tokens**.
+- If both attempts fail, the system logs a unified error separately identifying the cause of **Attempt 1 (`database.properties`)** and **Attempt 2 (`Config/config.json`)**, including guidance when `Config/config.json` has not yet been created from `config-example.json`.
 
-### Compilação Maven
-Defina `JAVA_HOME` apontando para o JDK 25 antes de executar o Maven:
+### Maven Build
+
+Set `JAVA_HOME` to JDK 25 before running Maven:
 
 ```bash
-mvn clean package --file "Código Fonte - Emulador/pom.xml"
+mvn clean package --file "Código Fonte - Source Code/pom.xml"
 ```
 
-Os artefatos principais gerados seguem a padronização `LostAcademyGroup`:
+The main generated artifacts use the `LostAcademyGroup` naming convention:
+
 - `commons-LostAcademyGroup.jar`
 - `login-server-LostAcademyGroup.jar`
 - `chat-server-LostAcademyGroup.jar`
 - `game-server-LostAcademyGroup.jar`
 
-### Módulos OBRIGATÓRIOS para que o Cliente oficial funcione:
-- A conexão do cliente ao emulador é feita de forma autônoma pela proxy `version.dll` localizada em [`Ferramentas e Documentos/Códigos bin64/Código Fonte - Version.dll/`](./Ferramentas%20e%20Documentos/C%C3%B3digos%20bin64/C%C3%B3digo%20Fonte%20-%20Version.dll/README.md).
-- O pacote do Patch Client 5.0 e seu histórico de versões estão documentados em [`Ferramentas e Documentos/Patch final - Client 5.0/README.md`](./Ferramentas%20e%20Documentos/Patch%20final%20-%20Client%205.0/README.md).
+### Modules Required for the Official Client
 
-Observação: Baixe o cliente oficial pelo site [https://gameforge.com/en-GB/play/aion_classic](https://gameforge.com/en-GB/play/aion_classic), depois acesse o Link do Patch acima e baixe-o também, depois COPIE TODAS PASTAS E ARQUIVOS PRA DENTRO DO CLIENT OFICIAL e SUBSTITUA.
+- The project's **client patch and `version.dll` are both required for full emulator compatibility**. The `version.dll` proxy connects the client to the emulator; its source is documented in [`Version.dll`](./Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Bin64%20Binaries%20%28Source%20Codes%29/Version.dll/README.md).
+- The client patch package and its version history are documented in the [Client 5.0 patch guide](./Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Patch%20final%20-%20Client%205.0/README.md).
 
-Ainda está com problema ? Tente solicitar ajuda para algum modelo de IA (Por exemplo: Gemini, GPT ou Claude)
+Download the official client from [Gameforge](https://gameforge.com/en-GB/play/aion_classic), download the patch from the guide above, then **copy all patch folders and files into the official client directory and replace the existing files**.
 
----
-
-## Política de Pull Requests
-
-**Somente serão aceitos Pull Requests que contribuam diretamente para o objetivo principal do projeto.**
-
-Toda contribuição deve ser direcionada exclusivamente ao **GameServer 1 — GameForge (`GSID 1`)**, aos serviços compartilhados indispensáveis para sua operação (`commons`, `login-server`, `chat-server`, `version.dll`) ou à implementação de suporte multilíngue.
-
-### Contribuições que NÃO serão aceitas
-Pull Requests serão recusados caso:
-- Alterem o escopo para outros GameServers;
-- Introduzam ou mencionem referências ao **GSID 2**;
-- Introduzam ou mencionem referências ao **GSID 3**;
-- Modifiquem o comportamento de servidores secundários;
-- Desviem da compatibilidade com o **GameForge GSID 1**;
-- Alterem o idioma padrão do projeto para inglês;
-- Introduzam funcionalidades incompatíveis com a proposta do projeto ou dependam de caminhos locais/credenciais privadas.
-
-### Regra de Idioma e Multilínguas
-- O projeto continuará sendo desenvolvido e documentado em **Português (PT-BR)**.
-- **Única exceção referente a idioma:** serão aceitas contribuições relacionadas à implementação ou melhoria de um **sistema multilínguas**, permitindo ao usuário final escolher o idioma desejado sem alterar o idioma padrão existente.
-
-Para detalhes completos sobre evidências exigidas, padrão de commits e critérios de revisão, leia [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+If you still have problems, consider asking an AI model such as Gemini, GPT, or Claude for help.
 
 ---
 
-## Suporte e Governança
+## Pull Request Policy
 
-Este projeto é distribuído no modelo **AS-IS (como está)**, conforme os termos em [`LICENSE`](./LICENSE) e [`SUPPORT.md`](./SUPPORT.md). **Não há prestação de suporte técnico individual** para instalação, configuração de MySQL, obtenção de cliente ou ajustes personalizados.
+**Only pull requests that directly contribute to the project's primary objective will be accepted.**
 
-Consulte também:
-- [`CONTEXT.md`](./CONTEXT.md) — arquitetura técnica e fluxos principais;
-- [`SECURITY.md`](./SECURITY.md) — modelo de segurança e divulgação responsável;
-- [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — código de conduta da comunidade.
+Contributions must target **GameServer 1 — GameForge (`GSID 1`)**, the shared services essential to its operation (`commons`, `login-server`, `chat-server`, `version.dll`), or multilingual support.
+
+### Contributions That Will Not Be Accepted
+
+Pull requests will be rejected if they:
+
+- Change the scope to other game servers;
+- Introduce or mention references to **GSID 2** or **GSID 3**;
+- Change the behavior of secondary servers;
+- Depart from **GameForge GSID 1** compatibility;
+- Introduce features incompatible with the project's purpose or depend on local paths or private credentials.
+
+### Documentation Language and Multilingual Support
+
+- Primary documentation on GitHub is written in **English**, with a styled link at the top to its **Brazilian Portuguese (PT-BR)** translation in the modular documentation tree.
+- Only **GameForge** is published on GitHub. Remake, Battle Royale, and Aion Emulator Generator code and artifacts are maintained locally only; the game server directories may retain a public README.
+- Improvements to multilingual support that let users choose their preferred language are welcome.
+
+For the full evidence requirements, commit standards, and review criteria, read [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ---
 
-## Website Aion Remake
+## Support and Governance
+
+This project is distributed **AS IS**, under the terms of [`LICENSE`](./LICENSE) and [`SUPPORT.md`](./SUPPORT.md). **Individual technical support is not provided** for installation, MySQL configuration, obtaining a client, or custom adjustments.
+
+See also:
+
+- [`CONTEXT.md`](./CONTEXT.md) — technical architecture and main flows;
+- [`SECURITY.md`](./SECURITY.md) — security model and responsible disclosure;
+- [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — community code of conduct.
+
+---
+
+## Aion Remake Website
 
 **Website:** [https://aionlostacademy.com/](https://aionlostacademy.com/)
 
-O **Aion Remake** é um projeto independente em desenvolvimento pela equipe **Lost Academy Group**.
+**Aion Remake** is a separate project under development by the **Lost Academy Group**.
 
-Ele representa a junção de **Aion Retail** com **Aion Classic 5.0**, tendo recebido modificações e reestruturações para se tornar uma nova experiência de jogo, que será disponibilizada futuramente para que a comunidade possa conhecer e jogar.
+It combines **Aion Retail** and **Aion Classic 5.0**, with modifications and restructuring intended to create a new game experience that will be made available for the community to explore and play in the future.
 
 > [!NOTE]
-> O **Aion Remake é um projeto separado** deste repositório Open Source (**Aion Classic 5.0 — Lost Academy Group**). Pull Requests neste repositório devem permanecer exclusivamente alinhados ao objetivo oficial PvE do **GameServer 1 (GameForge GSID 1)**.
+> **Aion Remake is separate** from this open-source repository (**Aion Classic 5.0 — Lost Academy Group**). Pull requests here must remain aligned with the official PvE objective of **GameServer 1 (GameForge GSID 1)**.
 
 ---
 
-
-## Origem e Créditos
+## Origins and Credits
 
 **POC Variant:** [https://github.com/acottis/aion](https://github.com/acottis/aion)
+
 **Beyond Aion:** [https://github.com/beyond-aion/aion-server](https://github.com/beyond-aion/aion-server)
 
-Este emulador possui origem técnica direta no código **PoC Variant** com integração da base **Beyond Aion Emulator**, conforme o fluxo de evolução abaixo:
+This emulator originated directly from **PoC Variant**, integrated with the **Beyond Aion Emulator** codebase, through the following evolution:
 
 ```text
-Nascimento da primeira versão 3.0, "PoC Rust Emulator".
+Creation of the first 3.0 version, "PoC Rust Emulator".
 ↓
-Atualização e adaptação para o primeiro emulador em Rust funcional 4.5
+Update and adaptation into the first functional Rust 4.5 emulator.
 ↓
-Emulador estável em Rust na 4.5 EU GameForge, parcialmente jogável.
+Stable, partially playable Rust emulator for 4.5 EU GameForge.
 ↓
-Atualização do Emulador em Rust para versão 5.0 EU GameForge, parcialmente jogável.
+Update of the Rust emulator to the partially playable 5.0 EU GameForge version.
 ↓
-Estabilização de OPCODES e OFFSETS, marcando emulador Rust totalmente compatível com o CLIENT 5.0 Oficial
-↓ 
-Portabilidade completa do emulador RUST 5.0 para dentro do JAVA Retail 4.8 da Beyond Aion
+Stabilization of OPCODES and OFFSETS, making the Rust emulator compatible with the official 5.0 client.
 ↓
-Reestruturação da arquitetura de Chat e Login para corresponder ao funcionamento do Classic
+Complete port of the Rust 5.0 emulator into Beyond Aion's Java Retail 4.8 codebase.
 ↓
-Correção Pacote por Pacote em todos Servidores, garantindo pareamento 1:1 entre jogo e servidor.
+Restructuring of chat and login architecture to match Classic behavior.
 ↓
-Integração de todas funcionalidades e serviços do Classic 5.0
+Packet-by-packet corrections across all servers to establish 1:1 client/server matching.
 ↓
-Aion Classic 5.0 — Lost Academy Group (Java 25 LTS)
+Integration of all Classic 5.0 features and services.
 ↓
-[PENDENTE] -> Conversão para Release atualizada de Rust, eliminando 100% de códigos Java, tornando-o novamente emulador 100% em Rust para sua versão finalizada do desenvolvimento. 
+Aion Classic 5.0 — Lost Academy Group (Java 25 LTS).
+↓
+[PENDING] -> Conversion to a current Rust release, removing all Java code and returning the finished emulator to 100% Rust.
 ```
 
-O projeto nasceu a partir da POC escrita em Rust, foi onde nós adaptamos e corrigimos para ficar compatível inicialmente com a versão 4.5 Classic, conseguimos desenvolver toda base inicial de login, criação de personagens, entrar no jogo e conseguir executar funções básicas, em sequência a GameForge atualizou para 5.0, foi quando nós também atualizamos nosso emulador Rust para 5.0, realizamos toda adaptação necessária de protocolos, roteamento e funcionalidades, depois nós baixamos o emulador base Retail 4.8 da Beyond Aion e portamos o emulador Rust para dentro dele, realizando modificações profundas principalmente no Chat-Server e Login-Server, onde a estrutura muda radicalmente, no Game-server muitos comportamentos do jogo se mantiveram integros durante todos esses anos, sem grandes alterações comportamentais, porém toda relação de pacotes CM e SM precisou ser auditada e testada 1 a 1, garantindo que nada ficasse para trás e fora do escopo de pacotes do 5.0 EU, hoje podemos dizer que esse emulador é um verdadeiro AION CLASSIC 5.0 com uma estrutura sólida e otimizada, contudo, a versão final do emulador será totalmente finalizada em Rust, sendo assim, a versão em Java será apenas para facilitar seu desenvolvimento até que esteja totalmente desenvolvido, nesse ponto, ocorrerá a conversão completa classe por classe para Rust novamente.
+The project began as a Rust proof of concept, which we adapted and corrected for Classic 4.5. We developed the initial foundation for login, character creation, entering the game, and basic functions. When Gameforge updated to 5.0, we updated our Rust emulator as well, adapting protocols, routing, and features. We then downloaded Beyond Aion's Retail 4.8 emulator and ported the Rust emulator into it, making substantial changes, particularly to the radically different ChatServer and LoginServer structures. Many game-server behaviors had remained intact over the years, but every CM and SM packet relationship required individual auditing and testing against the EU 5.0 packet scope. The project now provides an Aion Classic 5.0 emulator with a solid, optimized structure. The planned final version will be entirely in Rust; Java is used to facilitate development until completion, when the code will be converted back to Rust class by class.
 
+### Credits and Legal Notices
 
-### Créditos e Avisos Legais
-- Créditos preservados aos autores originais da base **Rust POC - Acottis** e **Beyond Aion** e colaboradores da comunidade de emulação Aion (`LICENSE`).
-- **Desenvolvimento Aion Classic 5.0:** Lost Academy Group.
-- **Aviso de não afiliação:** Este projeto Open Source independente **não possui qualquer afiliação, endosso ou vínculo oficial com a Gameforge 4D GmbH, NCSOFT Corporation ou Beyond Aion**. Todas as marcas pertencem aos seus respectivos proprietários.
+- Credit is retained for the original authors of **Rust POC - Acottis** and **Beyond Aion**, and contributors from the Aion emulation community (`LICENSE`).
+- **Aion Classic 5.0 development:** Lost Academy Group.
+- **Non-affiliation notice:** This independent open-source project **is not affiliated with, endorsed by, or officially connected to Gameforge 4D GmbH, NCSOFT Corporation, or Beyond Aion**. All trademarks belong to their respective owners.
