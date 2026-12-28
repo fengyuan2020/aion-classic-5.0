@@ -70,6 +70,51 @@ def rel(path: Path) -> str:
         return str(path.resolve())
 
 
+LEGACY_TOP_LEVEL = {
+    "Ferramentas e Documentos": "Doc and Tools (Also some Scripts)",
+    "Código Fonte - Emulador": "Código Fonte - Source Code",
+    "Emulador - Produto Final": "Emulador Compilado - Compiled Emulator (For Use)",
+}
+
+
+def recorded_path(value: str | Path) -> Path:
+    """Resolve moved workspace paths without rewriting recorded provenance."""
+    path = Path(value)
+    if path.is_absolute():
+        try:
+            parts = list(path.relative_to(ROOT).parts)
+        except ValueError:
+            return path
+    else:
+        parts = list(path.parts)
+    if parts and parts[0] in LEGACY_TOP_LEVEL:
+        parts[0] = LEGACY_TOP_LEVEL[parts[0]]
+    if len(parts) > 1 and parts[0] == LEGACY_TOP_LEVEL["Ferramentas e Documentos"]:
+        if parts[1] == "Códigos bin64":
+            parts[1] = "Bin64 Binaries (Source Codes)"
+        if len(parts) > 2 and parts[1] == "Bin64 Binaries (Source Codes)" and parts[2].startswith("Código Fonte - "):
+            parts[2] = parts[2].removeprefix("Código Fonte - ")
+            if parts[2] == "Game.dll (INCOMPLETO - 3%)":
+                parts[2] = "Game.dll"
+    return ROOT.joinpath(*parts)
+
+
+def recorded_path_aliases(path: Path) -> tuple[str, ...]:
+    """Return current and former normalized paths for path-scoped cache lookups."""
+    current = recorded_path(path)
+    try:
+        parts = list(current.relative_to(ROOT).parts)
+    except ValueError:
+        return (norm(current),)
+    if parts and parts[0] == LEGACY_TOP_LEVEL["Ferramentas e Documentos"] and len(parts) > 1 and parts[1] == "Bin64 Binaries (Source Codes)":
+        parts[1] = "Códigos bin64"
+        if len(parts) > 2:
+            parts[2] = "Código Fonte - " + ("Game.dll (INCOMPLETO - 3%)" if parts[2] == "Game.dll" else parts[2])
+    if parts:
+        parts[0] = {new: old for old, new in LEGACY_TOP_LEVEL.items()}.get(parts[0], parts[0])
+    return tuple(dict.fromkeys((norm(current), norm(ROOT.joinpath(*parts)))))
+
+
 def norm(path: Path) -> str:
     return os.path.normcase(os.path.abspath(str(path)))
 
@@ -252,7 +297,9 @@ def cmd_cache_check(a: argparse.Namespace) -> int:
         decision = "reuse" if reuse and row["state"] == "COMPLETE" else ("reuse-partial-coverage" if reuse else ("run-complementary-operations" if missing else "no-reuse"))
         result = {"fingerprint": key, "binary_sha256": binary_hash, "state": row["state"], "decision": decision, "covered": sorted(covered), "missing_operations": missing, "evidence": json.loads(row["evidence_json"]), "rationale": row["rationale"], "profile_digest": record["profile_digest"]}
     else:
-        prior = c.execute("SELECT fingerprint,binary_sha256,state,target_id,operation FROM analysis_cache WHERE artifact_path=? ORDER BY updated_at DESC", (norm(artifact),)).fetchall()
+        aliases = recorded_path_aliases(artifact)
+        placeholders = ",".join("?" for _ in aliases)
+        prior = c.execute(f"SELECT fingerprint,binary_sha256,state,target_id,operation FROM analysis_cache WHERE artifact_path IN ({placeholders}) ORDER BY updated_at DESC", aliases).fetchall()
         changed = [dict(r) for r in prior if r["binary_sha256"] != binary_hash]
         result = {"fingerprint": key, "binary_sha256": binary_hash, "state": "STALE" if changed else "PENDING", "decision": "no-reuse", "reason": "this binary path has analyses for different SHA-256 values" if changed else "no exact fingerprint", "stale_records": changed, "required_operations": sorted(required)}
     c.close()
@@ -268,7 +315,9 @@ def cmd_cache_record(a: argparse.Namespace) -> int:
     evidence = [str(Path(x).resolve()) if Path(x).exists() else x for x in a.evidence]
     c = connect()
     stamp = now()
-    c.execute("UPDATE analysis_cache SET state='STALE',updated_at=?,rationale='SHA-256 mudou neste binário; invalidação limitada a este caminho.' WHERE artifact_path=? AND binary_sha256<>? AND state IN ('COMPLETE','PARTIAL','PENDING')", (stamp, norm(artifact), binary_hash))
+    aliases = recorded_path_aliases(artifact)
+    placeholders = ",".join("?" for _ in aliases)
+    c.execute(f"UPDATE analysis_cache SET state='STALE',updated_at=?,rationale='SHA-256 mudou neste binário; invalidação limitada a este caminho.' WHERE artifact_path IN ({placeholders}) AND binary_sha256<>? AND state IN ('COMPLETE','PARTIAL','PENDING')", (stamp, *aliases, binary_hash))
     old = c.execute("SELECT * FROM analysis_cache WHERE fingerprint=?", (key,)).fetchone()
     if old:
         covered.update(json.loads(old["covered_json"]))
@@ -564,7 +613,7 @@ def migrate(make_backups: bool=True) -> dict[str, Any]:
         for x in exp.get("strings",[]): strings.append({"system":"CLIENT_ENGINE","binary_name":b.get("name"),"binary_sha256":h,"program_id":pid,**x,"evidence_path":ev})
         for x in exp.get("symbols",[]): symbols.append({"system":"CLIENT_ENGINE","binary_name":b.get("name"),"binary_sha256":h,"program_id":pid,**x,"evidence_path":ev})
         for x in exp.get("call_edges",[]): edges.append({"system":"CLIENT_ENGINE","binary_name":b.get("name"),"binary_sha256":h,"program_id":pid,**x,"evidence_path":ev})
-        artifact=ROOT/b["workspace_path"] if b.get("workspace_path") else None
+        artifact=recorded_path(b["workspace_path"]) if b.get("workspace_path") else None
         if artifact and artifact.is_file():
             config={"source":"persisted-ghidra-export","schema_version":2}
             tool_version="12.1.4-export-schema2"
@@ -821,7 +870,7 @@ def cmd_ghidra_function(a: argparse.Namespace) -> int:
     if old:
         old_covered=set(json.loads(old["covered_json"]));old_evidence=json.loads(old["evidence_json"])
         try:
-            export_path=ROOT/next(x for x in old_evidence if x.endswith(".json"))
+            export_path=recorded_path(next(x for x in old_evidence if x.endswith(".json")))
             export=read_json(export_path,{})
             prior=next((x for x in export.get("decompiled_functions",[]) if str(x.get("address","" )).lower().removeprefix("0x")==address),None)
         except Exception:
@@ -829,8 +878,8 @@ def cmd_ghidra_function(a: argparse.Namespace) -> int:
         if old["state"] in ("COMPLETE","PARTIAL") and required.issubset(old_covered) and prior and prior.get("c_pseudocode"):
             conn.close()
             print(json.dumps({"state":"COMPLETE","decision":"reuse","binary_sha256":binary_hash,"address":address,"name":prior.get("name"),"pseudocode":prior.get("c_pseudocode"),"evidence":old_evidence,"reason":"export existente cobre os campos solicitados; Ghidra não foi iniciado"},ensure_ascii=False,indent=2)); return 0
-    project_dir=ROOT/project["project_directory"]
-    gpr=ROOT/project["project_file"]
+    project_dir=recorded_path(project["project_directory"])
+    gpr=recorded_path(project["project_file"])
     if not project_dir.is_dir() or not gpr.is_file():
         conn.close(); print(json.dumps({"state":"STALE","decision":"no-reuse","reason":"projeto Ghidra catalogado está ausente"},ensure_ascii=False,indent=2)); return 2
     before_hash,before_files=tree_hash(project_dir)
@@ -852,9 +901,9 @@ def cmd_ghidra_function(a: argparse.Namespace) -> int:
     cached_evidence=json.loads(cached["evidence_json"]) if cached else []
     saved=None
     if cached:
-        cached_file=next((ROOT/x for x in cached_evidence if isinstance(x,str) and "/REA/EVIDENCE/ghidra_" in x.replace("\\","/") and x.endswith(".json")),None)
+        cached_file=next((recorded_path(x) for x in cached_evidence if isinstance(x,str) and "/REA/EVIDENCE/ghidra_" in x.replace("\\","/") and x.endswith(".json")),None)
         if cached_file is None:
-            cached_file=next((ROOT/x for x in cached_evidence if isinstance(x,str) and x.endswith(".json")),None)
+            cached_file=next((recorded_path(x) for x in cached_evidence if isinstance(x,str) and x.endswith(".json")),None)
         saved=read_json(cached_file,{}) if cached_file and cached_file.is_file() else None
     available=old_covered|cached_covered
     if cached and cached["state"] in ("COMPLETE","PARTIAL") and required.issubset(available) and saved:
@@ -963,7 +1012,7 @@ def cmd_ghidra_function(a: argparse.Namespace) -> int:
     targets.append({"binary_sha256":binary_hash,"address":address,"name":function_name,"covered":sorted(collected),"state":state,"evidence":rel(evidence_file)})
     manifest["targeted_functions"]=targets;manifest["targeted_function_count"]=len(targets)
     manifest["targeted_pseudocode_count"]=sum("pseudocode" in x.get("covered",[]) for x in targets)
-    manifest["targeted_reference_record_count"]=sum(len(m.read_json(ROOT/x.get("evidence",""),{}).get("incoming_references",[]))+len(m.read_json(ROOT/x.get("evidence",""),{}).get("outgoing_references",[])) for x in targets if x.get("evidence"))
+    manifest["targeted_reference_record_count"]=sum(len(read_json(recorded_path(x.get("evidence","")),{}).get("incoming_references",[]))+len(read_json(recorded_path(x.get("evidence","")),{}).get("outgoing_references",[])) for x in targets if x.get("evidence"))
     manifest["knowledge_state"]="RECOVERED_AND_INDEXED";manifest["updated_at"]=now()
     if manifest.get("state")=="PENDING": manifest["state"]="PARTIAL"
     write_json(system_dir/"manifest.json",manifest)
@@ -976,7 +1025,7 @@ def cmd_ghidra_function(a: argparse.Namespace) -> int:
     component_targets.append({"address":address,"name":function_name,"covered":sorted(collected),"state":state,"evidence":rel(evidence_file)})
     component_manifest["targeted_functions"]=component_targets;component_manifest["targeted_function_count"]=len(component_targets)
     component_manifest["targeted_pseudocode_count"]=sum("pseudocode" in x.get("covered",[]) for x in component_targets)
-    component_manifest["targeted_xref_count"]=sum(len(m.read_json(path,{}).get("items",[])) for path in (component/"XREFS").glob("*.json"))
+    component_manifest["targeted_xref_count"]=sum(len(read_json(path,{}).get("items",[])) for path in (component/"XREFS").glob("*.json"))
     component_manifest["updated_at"]=now();write_json(component/"manifest.json",component_manifest)
     save_catalog(catalog)
     with (BASE/"SESSIONS"/"ANALYSIS_HISTORY.md").open("a",encoding="utf-8") as out: out.write(f"\n## Ghidra função {now()}\n\n- Sistema: `{system_id}`\n- Binário SHA-256: `{binary_hash}`\n- Função/endereço: `{function_name}` / `{address}`\n- Projeto persistente: `{project_id}`\n- Estado: `{state}`\n- Campos coletados: `{', '.join(sorted(fields_to_collect))}`\n- Campos reutilizados: `{', '.join(sorted(available))}`\n- Evidência: `{rel(evidence_file)}`\n")
