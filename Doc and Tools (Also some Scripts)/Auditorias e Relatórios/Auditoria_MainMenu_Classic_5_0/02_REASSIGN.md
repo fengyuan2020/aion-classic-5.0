@@ -1,56 +1,62 @@
-# Auditoria Técnica Classic 5.0 — Função 02: Reassign
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Auditorias%20e%20Relat%C3%B3rios/Auditoria_MainMenu_Classic_5_0/02_REASSIGN.md)
 
-## 1. Identificação da Função
+# Classic 5.0 Technical Audit — Function 02: Reassign
 
-- **Função no Main Menu:** `Reassign`
-- **Categoria UI:** `Character`
-- **Widget Oficial (`game_menu_dialog.xml`):** `item_skill_enchant`
-- **Status Final:** **100% Auditado, Corrigido, Validado e Sincronizado (Classic 5.0)**
+This page records the conclusions and validation reported by the historical audit.
 
-## 2. Evidência Oficial do Cliente & Engenharia Reversa (REA / Ghidra)
+## 1. Function Identification
+
+- **Main Menu function:** `Reassign`
+- **UI category:** `Character`
+- **Official widget (`game_menu_dialog.xml`):** `item_skill_enchant`
+- **Final status:** **100% audited, corrected, validated, and synchronized (Classic 5.0)**
+
+## 2. Official Client Evidence and Reverse Engineering (REA / Ghidra)
 
 - **REA Evidence ID:** `ev_e62f8d763fdb70cdf1711e3f91454ec8f7d8ac5b0272d19e37ed8e0c6ec5cea9`
-- **Binário Analisado:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
-- **Arquivos BXML Oficiais do Cliente 5.0:**
+- **Analyzed binary:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
+- **Official 5.0 client BXML files:**
   - `items/client_item_skill_enchant.xml`
   - `items/client_item_skill_enchant_cost.xml`
-- **Endereços Virtuais (VAs) e Contratos Verificados no `Game.dll`:**
-  - **C_ITEM_SKILL_ENCHANT (0x0107):** Solicitação de retune/reassign de skill de equipamento consumindo Kinah ou Quna (SM_QUNA code 0x15C)
-  - **S_QUNA (0x011B):** Sincronização imediata de saldo Quna após reassign sem mensagem duplicada 1401574
+- **Virtual addresses (VAs) and contracts verified in `Game.dll`:**
+  - **C_ITEM_SKILL_ENCHANT (0x0107):** Request to retune/reassign an equipment skill, consuming Kinah or Quna (SM_QUNA code 0x15C)
+  - **S_QUNA (0x011B):** Immediate Quna balance synchronization after reassignment without duplicate message 1401574
 
-## 3. Protocolo de Rede (CM / SM)
+## 3. Network Protocol (CM / SM)
 
-| Pacote | Opcode | Tamanho Wire | Descrição |
+| Packet | Opcode | Wire size | Description |
 | :--- | :--- | :--- | :--- |
-| `CM_ITEM_SKILL_REASSIGN` | `C 0x0107` | `Variável` | Solicita troca/re-sorteio da skill vinculada ao equipamento |
-| `SM_UPDATE_PLAYER_ITEM` | `S 0x001D` | `Variável` | Atualiza `item_skill_id` e contagem de reassign no item |
-| `SM_QUNA` | `S 0x011B` | `10 bytes` | Atualiza saldo Quna (`CODE_ITEM_SKILL_REASSIGN = 0x15C`) |
+| `CM_ITEM_SKILL_REASSIGN` | `C 0x0107` | Variable | Requests replacement or rerolling of the skill bound to the equipment |
+| `SM_UPDATE_PLAYER_ITEM` | `S 0x001D` | Variable | Updates `item_skill_id` and the item's reassignment count |
+| `SM_QUNA` | `S 0x011B` | `10 bytes` | Updates the Quna balance (`CODE_ITEM_SKILL_REASSIGN = 0x15C`) |
 
-## 4. Arquitetura no Emulador (Código, XML/XSD e SQL)
+## 4. Emulator Architecture (Code, XML/XSD, and SQL)
 
-### Arquivos Principais (GameForge — Referência)
+### Main Files (GameForge — Reference)
+
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/services/item/ItemSkillService.java`
 
-### Dados Estáticos e Persistência (MySQL + SQLite HA)
-- data/static_data/items/item_skill_enchant.xml e item_skill_enchant.xsd
-- Colunas de skill de item em `inventory` e tabela `account_quna`
+### Static Data and Persistence (MySQL + SQLite HA)
 
-## 5. Divergências Identificadas na Auditoria (incluindo EGM)
+- data/static_data/items/item_skill_enchant.xml and item_skill_enchant.xsd
+- Item-skill columns in `inventory` and the `account_quna` table
 
-- **Remoção indevida de `buffSkill` ao desequipar item duplicado:** Ao desequipar um equipamento que concedia `buffSkill`, o serviço removia o efeito mesmo quando outro equipamento equipado ainda concedia a mesma skill.
-- **Falta de trava de estado e concorrência no Reassign:** Faltavam verificações centralizadas `canReassign` (bloqueando jogador morto, em trade, loja privada ou durante shutdown) e sincronização `synchronized (player)` contra race condition de cliques rápidos.
+## 5. Discrepancies Identified During the Audit (including EGM)
 
-## 6. Correções Implementadas
+- **Incorrect removal of `buffSkill` when unequipping a duplicate item:** When equipment that granted `buffSkill` was unequipped, the service removed the effect even if another equipped item still granted the same skill.
+- **Missing state and concurrency guards in Reassign:** Centralized `canReassign` checks were absent (blocking dead players and players trading, running a private store, or affected by shutdown), as was `synchronized (player)` protection against rapid-click race conditions.
 
-- Corrigido `ItemSkillService.onUnequip` para checar se outro equipamento equipado ainda concede o mesmo `buffSkill` antes de remover o efeito ativo.
-- Adicionado `canReassign(Player)` (online, spawned, vivo, sem trade, sem loja privada, sem shutdown iminente) e exclusão mútua `synchronized (player)` no fluxo de Reassign.
+## 6. Corrections Implemented
 
-## 7. Propagação nos 3 Game Servers
+- Corrected `ItemSkillService.onUnequip` to check whether another equipped item still grants the same `buffSkill` before removing the active effect.
+- Added `canReassign(Player)` (online, spawned, alive, no trade, no private store, and no imminent shutdown) and `synchronized (player)` mutual exclusion to the Reassign flow.
 
-- **Fase 1 — GameForge (Referência):** 100% aplicado, compilado e validado na suíte GameForge.
-- **Fase 2 — Remake:** 100% propagado (0 divergências) e validado na suíte Remake.
-- **Fase 3 — Battle Royale (Privado / Gitignored):** 100% propagado (`ItemSkillService.java`) e validado no build Battle Royale.
+## 7. Propagation Across the Three Game Servers
 
-## 8. Validação Automatizada
+- **Phase 1 — GameForge (reference):** 100% applied, compiled, and validated in the GameForge suite.
+- **Phase 2 — Remake:** 100% propagated (0 discrepancies) and validated in the Remake suite.
+- **Phase 3 — Battle Royale (private / Gitignored):** 100% propagated (`ItemSkillService.java`) and validated in the Battle Royale build.
 
-- Suíte completa GameForge (251/251), Remake (247/247) e Battle Royale validando compilação e regressão de `ItemSkillService`.
+## 8. Automated Validation
+
+- Complete GameForge suite (251/251), Remake suite (247/247), and Battle Royale build validated compilation and `ItemSkillService` regression checks.
