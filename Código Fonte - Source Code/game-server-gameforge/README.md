@@ -1,84 +1,95 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Documenta%C3%A7%C3%A3o/pt-BR/C%C3%B3digo%20Fonte%20-%20Source%20Code/game-server-gameforge/README.md)
+
 # GameServer GameForge (GSID 1) — Aion Classic 5.0 EU
 
-Este diretório contém o código-fonte Java 25 LTS do **GameServer GameForge**, responsável pela modalidade que reproduz com fidelidade 1:1 a **experiência oficial do Aion Classic 5.0 europeu (Gameforge)**.
+This directory contains the Java 25 LTS source code for **GameServer GameForge**, the mode intended to reproduce the **official European Aion Classic 5.0 experience (Gameforge)** with 1:1 fidelity.
+
+> [!NOTE]
+> The implementation details, reverse-engineering conclusions, audit results, and test results below are historical records. This document alone does not establish their current status.
 
 ---
 
-## 1. Identificação e Parâmetros de Execução
+## 1. Identification and Runtime Parameters
 
-| Parâmetro | Valor Configurado |
+| Parameter | Configured value |
 | :--- | :--- |
-| **Identificador (GSID)** | `1` |
-| **Porta de Jogo (TCP)** | `7777` |
-| **Porta de Telemetria / Gestão** | `2130` |
-| **Schema de Banco de Dados** | `aionclassic_gs` (`60` tabelas base em `sql/aion_gs.sql` + tabelas auxiliares de `daeva_pass.sql`, `aionlook_shop.sql` e `DatabaseSchemaService`) |
-| **Diretório de Distribuição** | `Emulador Compilado - Compiled Emulator (For Use)/GameServer-GameForge` |
-| **Alocação de Memória JVM** | `-Xms1G -Xmx4G` |
+| **Identifier (GSID)** | `1` |
+| **Game port (TCP)** | `7777` |
+| **Telemetry / management port** | `2130` |
+| **Database schema** | `aionclassic_gs` (`60` base tables in `sql/aion_gs.sql` plus auxiliary tables from `daeva_pass.sql`, `aionlook_shop.sql`, and `DatabaseSchemaService`) |
+| **Distribution directory** | `Emulador Compilado - Compiled Emulator (For Use)/GameServer-GameForge` |
+| **JVM memory allocation** | `-Xms1G -Xmx4G` |
 
 ---
 
-## 2. Regras Inegociáveis de Isolamento Arquitetural
+## 2. Non-Negotiable Architectural Isolation Rules
 
 > [!CAUTION]
-> **REGRAS OBRIGATÓRIAS E INEGOCIÁVEIS:**
-> 1. **Isolamento Absoluto:** Este GameServer é um servidor 100% autônomo e independente do `game-server-remake` e do `game-server-battleroyale`.
-> 2. **Validação Prévia Obrigatória:** Antes de qualquer alteração ou leitura de código neste diretório, deve-se validar explicitamente se a intervenção solicitada é para o servidor GameForge.
-> 3. **Proibição de Consulta Cruzada:** NUNCA tente resolver um problema neste GameServer consultando arquivos de outros GameServers, exceto quando solicitado expressamente pelo usuário.
-> 4. **Consulta ao Usuário:** Se houver dúvida ou se o usuário não tiver especificado o servidor alvo, pergunte SEMPRE antes de ler ou alterar qualquer arquivo.
-> 5. **Auditoria de Conclusão:** Ao finalizar uma tarefa, confirme se não alterou ou excluiu arquivos de outros GameServers sem autorização.
-> 6. **Fidelidade 1:1 ao Oficial:** Toda correção ou implementação nesta instância deve ser validada contra o **servidor oficial Gameforge**, trazendo comprovação via **Ghidra** (binários x64 em `bin64`), **Wireshark** (capturas oficiais `.pcap`) e capturas de tela in-game.
+> **MANDATORY AND NON-NEGOTIABLE RULES:**
+> 1. **Absolute isolation:** This GameServer is 100% autonomous and independent of `game-server-remake` and `game-server-battleroyale`.
+> 2. **Mandatory prior validation:** Before changing or reading code in this directory, explicitly verify that the requested intervention concerns the GameForge server.
+> 3. **No cross-reference:** NEVER try to solve a problem in this GameServer by consulting other GameServers' files unless the user expressly requests it.
+> 4. **Ask the user:** If in doubt or if the user has not specified the target server, ALWAYS ask before reading or changing any file.
+> 5. **Completion audit:** At the end of a task, confirm that you did not change or delete files from other GameServers without authorization.
+> 6. **1:1 official fidelity:** Every fix or implementation for this instance must be validated against the **official Gameforge server**, with evidence from **Ghidra** (x64 binaries in `bin64`), **Wireshark** (official `.pcap` captures), and in-game screenshots.
 
 ---
 
-## 3. Sistemas Implementados e Atualizações Recentes
+## 3. Implemented Systems and Recent Updates
 
 ### 3.1. Fast Login (~30s Freeze Fix)
-- Carregamento paralelo dos DAOs em `PlayerService.getPlayer()` e consulta única em lote (`InventoryDAO.loadAllPlayerStorages`) para todos os storages do personagem.
-- Inicialização e persistência em lote do Daeva Pass (`PlayerBattlePassDAO` batch JDBC, `<15 ms`), eliminando o congelamento de ~30s ao clicar em **Start**.
 
-### 3.2. Limpeza Automática de Contas Inativas & Proteção Anti-Abuso
-- `InactiveAccountCleaner`: agenda diariamente a remoção automática de contas inativas há mais de **30 dias** (`config/main/cleaning.properties`: `gameserver.cleaning.min_account_inactivity = 30`, `max_level = 80`).
-- `AccountCreationGuard` + `HardwareTelemetryServer` no `LoginServer` compartilhado: limita o auto-create a **3 contas/dia** por IP, MAC, serial de disco e MachineID.
+- Parallel DAO loading in `PlayerService.getPlayer()` and a single batch query (`InventoryDAO.loadAllPlayerStorages`) for all character storage locations.
+- Batched Daeva Pass initialization and persistence (`PlayerBattlePassDAO` JDBC batch, `<15 ms`), eliminating the approximately 30-second freeze after clicking **Start**.
 
-### 3.3. FreeFly Global, Saldo Inicial & Edição de Aparência/Gênero
-- **FreeFly** habilitado globalmente (`config/main/custom.properties`: `gameserver.freefly.enable = true`).
-- **Saldo Inicial** em `data/static_data/player_initial_data.xml`: **10.000.000 Kinah** (`182400001`) + **1.000 Quna** (`<initial_quna>1000</initial_quna>`).
-- **Edição Gratuita de Aparência e Gênero** com cooldown persistido em banco de dados de **5 horas** (`AppearanceCooldownDAO`, `gameserver.appearance.free_edit.enable = true`, `gameserver.appearance.cooldown_hours = 5`).
+### 3.2. Automatic Inactive Account Cleanup and Anti-Abuse Protection
 
-### 3.4. Localização Dinâmica (`-lang:ENG` / `-lang:BRA`) & Correção de `SpawnsData`
-- `ClientL10n` + `ClientTemplateSyncService` (`CM_BR_CLIENT_INFO` / `SM_BR_TEMPLATE_SYNC`): respeita automaticamente o idioma ativo no cliente (`ENG` ou `BRA`) para exibição de nomes de itens e NPCs.
-- `SpawnsData`: correção definitiva da pasta `spawns/Npcs/New/` gravando sempre nomes canônicos ASCII em inglês (`WorldMap.getNameEn()`), com fallback por prefixo `<mapId>_*.xml` e ordenação determinística na carga.
+- `InactiveAccountCleaner`: schedules daily automatic removal of accounts inactive for more than **30 days** (`config/main/cleaning.properties`: `gameserver.cleaning.min_account_inactivity = 30`, `max_level = 80`).
+- `AccountCreationGuard` + `HardwareTelemetryServer` in the shared `LoginServer`: limits automatic account creation to **3 accounts/day** per IP, MAC, disk serial number, and MachineID.
 
-### 3.5. AION Look DB Shop Unificado & Remoção do AION Today
-- `AionLookShopService` (`sql/aionlook_shop.sql`, **1.640 itens** limpos e 100% verificados contra `Data/Items/items.pak` em 5 abas: Skins, Stigmas, Candies, Pets, Foods & Scrolls) com rotação automática a cada **12h** (`15` skins, `15` candies, `15` pets por ciclo), entrega unitária (`item_count = 1`), filtragem estrita de raça/gênero (`race_permitted` + `gender_permitted` do cliente) e exclusão total de itens contendo `test`, `teste`, `event`, `evento`, `special`, `especial` ou restrições de legião/NPC.
-- Botões **Modify Appearance** e **Change Gender** liberados em qualquer mapa/local (sem exigência de estar em Sanctum/Pandaemonium), aba `HOME` e botão `AION Shop` ocultos imediatamente na abertura, e contagem regressiva ao vivo da rotação de 12h exibida por extenso (ENG/BRA).
-- `LocalWebServer` retorna **HTTP 204** para `/today` (AION Today removido permanentemente no cliente e servidor).
+### 3.3. Global FreeFly, Initial Balance, and Appearance/Gender Editing
 
-### 3.6. Daeva Pass 100% Orientado a Banco de Dados (Desbloqueado desde o Nível 1)
-- Esquema completo em `sql/daeva_pass.sql` (`daeva_pass_seasons`, `daeva_pass_missions`, `daeva_pass_rewards`): **3 passes ativos** (`2027` 40 níveis, `42004` 35 níveis, `32002` 45 níveis), **45 missões** (**5 Diárias + 5 Semanais + 5 Mensais/Temporada** por passe, incluindo objetivos em Reshanta, Tiamaranta Mesa, Silentera, Inggison, Gelkmaros, Apheta Beluslan e Teva) e **120 níveis de recompensa** escalonadas em **Kinah + Quna**.
-- Registro definitivo de `CM_BATTLE_PASS_REWARD` (`0x018F`) em `AionPacketHandlerFactory` e sincronização bilíngue particionada abaixo de **6 KB/pacote** via `SM_DAEVAPASS_SYNC` (`0x1E5` / wire `0x27D`) e `S_CREATE_ACHIEVEMENT_EVENT` (evitando estouro do buffer de 8192 bytes do cliente).
-- Rastreamento ao vivo integrado a `NpcController` (abate de monstros e fast-kills), `PlayerController` (abate de jogadores, kill streaks e janelas de tempo), `Storage` (gasto de Kinah), `QunaService` (gasto de Quna) e ticker de tempo online (`ONLINE_MINUTES`).
+- **FreeFly** enabled globally (`config/main/custom.properties`: `gameserver.freefly.enable = true`).
+- **Initial balance** in `data/static_data/player_initial_data.xml`: **10,000,000 Kinah** (`182400001`) + **1,000 Quna** (`<initial_quna>1000</initial_quna>`).
+- **Free appearance and gender editing** with a **five-hour** cooldown persisted in the database (`AppearanceCooldownDAO`, `gameserver.appearance.free_edit.enable = true`, `gameserver.appearance.cooldown_hours = 5`).
 
-### 3.7. Remoção Completa de `AccountPassport` & Hardening de `onEnterWorld` / `onLeaveWorld`
-- Remoção total do sistema legado 4.8 `AccountPassport` / `AtreianPassport` (`AccountPassportsDAO`, `AtreianPassportService`, `AtreianPassportData`, `Passport`, `PassportsList`, `AttendType`, `CM_ATREIAN_PASSPORT`, `SM_ATREIAN_PASSPORT`, `login_events.xml`/`xsd` e tabelas `account_passports`/`account_stamps`).
-- **Proteção de Tamanho de Pacote Pré-Criptografia (`AionServerPacket.writeSafe` + `AionConnection.writeData`)**: descarta com segurança qualquer pacote que ultrapasse `MAX_CLIENT_SUPPORTED_PACKET_SIZE` (8192 bytes) antes de avançar a chave de criptografia, além de limites reduzidos em `SM_DAEVAPASS_SYNC`, `S_CREATE_ACHIEVEMENT_EVENT`, `SM_AIONLOOK_SHOP_LIST` e `SM_BR_TEMPLATE_SYNC`.
-- **Ciclo de Vida Thread-Safe e Null-Safe**: lock por `objectId` compartilhado entre `PlayerEnterWorldService` e `PlayerLeaveWorldService`, idempotência atômica (`Player.markLeaveWorldStarted()`), campo `clientConnection` `volatile`, inicialização de controladores antes das cargas paralelas em `PlayerService.getPlayer()` e isolamento por etapa em `PlayerService.storePlayer()` e `PlayerLeaveWorldService.leaveWorld()`.
+### 3.4. Dynamic Localization (`-lang:ENG` / `-lang:BRA`) and `SpawnsData` Fix
 
-### 3.8. Auditoria e Remoção Integral de Sistemas Legados Exclusivos do Retail 4.8
-- **Housing e Vilas (Oriel/Pernon)**: remoção integral de serviços, DAOs, modelos, controladores, packets, handlers, templates XML/XSD, configurações (`housing.properties`), comandos (`house`, `auction`), mapas (`ORIEL`, `PERNON`, `HOUSING_*`), armários (`StorageType.HOUSE_STORAGE_*` / `Player.cabinets`) e tabelas SQL (`houses`, `house_bids`, `house_scripts`, `house_object_cooldowns`, `player_registered_items`, `towns`).
-- **Montarias e Resíduos de RideRobot**: remoção de `RideController`, `MountAction`, `RideInfo`, `SM_RIDE`, `SM_RIDE_ROBOT`, `RideRobotEffect`, `RideRobotCondition`, `START_SPRINT`/`END_SPRINT`, atributo XML `ride_usable`, flag de mapa `RIDE` e zona `RIDE`/`FLY_RIDE` (preservando integralmente **Toy Pets**, `MovementMask.VEHICLE` e `FLY_SPRINT`/`FLY_SPRINT_END` do Quick Glide 5.0).
-- **Shugo Arcade (`UpgradeArcadeService`)**: remoção integral de `UpgradeArcadeService`, `UpgradeArcadeData`, `ArcadeProgress`, `CM_UPGRADE_ARCADE`, `SM_UPGRADE_ARCADE`, `arcadelist.xml`/`xsd` e `gameserver.event.arcade.*`.
-- **Legion Dominion & Challenge Tasks**: remoção de `LegionDominionService`, `ChallengeTaskService`, `StonespearReach` (`301500000`), packets/DAOs/configs exclusivos e tabelas/colunas SQL (`legion_dominion_locations`, `legion_dominion_participants`, `challenge_tasks`, `legions.*_legion_dominion`, `legion_members.challenge_score`), preservando integralmente Legiões Clássicas e sistemas 5.0 (`LegionApplicant`, `LegionDonation`, `LegionCraft`, `LegionMission`, `LegionGrowth`, `S_GUILD_OPENED_BUFF_TREE_INFO`, `S_RANKING_BADGE_LIST`).
-- **Serviços Obrigatórios Removidos**: remoção integral de `AntiHackService` (mantendo leitura de `CM_GAMEGUARD`), pacote `services/reward` (`AdventService`, `StarterKitService`, `VeteranRewardService`, `WebRewardService`), `BonusPackService` e `FactionPackService`, incluindo DAOs, configs (`gameserver.web_rewards.enable`, `security.properties`, `custom.properties`, `logback.xml`) e tabelas SQL (`advent`, `bonus_packs`, `faction_packs`, `player_veteran_rewards`, `player_web_rewards`).
-- **KillBountyData / Headhunting & Runtime Zero-WARN**: remoção integral de `KillBountyData`, `model/templates/bounty/*`, `HeadhuntingDAO`, `Headhunter`, `bounties/kill_bounties.{xml,xsd}`, `HTML/headhunting.xhtml`, evento em `custom_events.xml`, comando `headhunting`, referências em `PvpService` e tabela SQL `headhunting`; correção de 29 rotas de patrulha desalinhadas/com `pool` divergente em `spawns/Npcs/*.xml` e `npc_walker.xml` e ajuste do nível de log `INFO` no fallback esperado de `DatabaseFactory`, garantindo inicialização ao vivo com **0 `ERROR` e 0 `WARN`**.
+- `ClientL10n` + `ClientTemplateSyncService` (`CM_BR_CLIENT_INFO` / `SM_BR_TEMPLATE_SYNC`): automatically respects the active client language (`ENG` or `BRA`) when displaying item and NPC names.
+- `SpawnsData`: fixes the `spawns/Npcs/New/` directory by always writing canonical English ASCII names (`WorldMap.getNameEn()`), with a `<mapId>_*.xml` prefix fallback and deterministic load order.
 
-### 3.9. Auditoria Integral Classic 5.0 (NPCs, Spawns/Rotas/Geo, Lojas, Diálogos, 6.124 Quests, Instâncias e Grupo/Aliança/Liga)
-- **NPCs, IA e Atributos (`npc_templates.xml`)**: cobertura de 100% dos 40.723 NPCs do client oficial (+1.762 templates adicionados), calibração de 431 mobs/bosses Lv1 placeholder do Classic 5.0, correção de 20 IAs inválidas de housing, 32 IAs de combate e 22 tribos hostis, além de 91 `title_id`, 620 velocidades, 95 `arange`, 3.416 `hpgauge` e 154 `talk_info is_dialog="true"`.
-- **Spawns, Rotas e Colisão `.geo`**: remoção de 27 arquivos de spawn duplicados/obsoletos (17 instâncias duplicadas, 3 gather vazios, 6 mapas legados 4.8 e duplicata de `800090000`), deduplicação de 733 pontos `< 2.0m` preservando 100% dos `walker_id`, sincronização de 3.312 rotas (64.087 pontos) em `npc_walker.xml` com `waypoint.csv`, atribuição de `walker_id` a 130 NPCs estacionários e ajuste de Z em 233 pontos enterrados via raycast 3D nas malhas `.geo`.
-- **Lojas, Diálogos, Teleportes e Portais**: paridade 100% de lojas (`1.015/1.015` trade lists, 0 ausentes/divergentes, `166/166` trade-in, `13/13` purchase) e remoção integral de referências quebradas a mapas removidos em `teleport_location.xml`, `npc_teleporter.xml`, `portal_loc.xml` e `portal_template2.xml`.
-- **Missões (6.124 Quests Classic 5.0)**: sincronização de níveis/repetições/AP/recompensas/coletas em `quest_data.xml`, reparo de 23 referências 4.8 em Aturam/Rentus e 512 referências em `work_order.xml`, adição de 32 missões Returning Daeva (`returning_daeva.xml`) + 4 eventos, implementação de 15 novos handlers Java (Returning Daeva, troca de armaduras Memories e `9615`) e correção dos 7 stubs de Steel Rake (`registerOnGetItem`).
-- **Instâncias Classic 5.0**: reconstrução de `instance_cooltimes.xml` com as 94 entradas oficiais EU GameForge (removendo 32 legados 4.8 e corrigindo 38 IDs deslocados/ausentes), saneamento de `instance_exit.xml` (corrigidos `300540000` e `300800000` + 57 saídas adicionadas), sincronização de `world_maps.xml`/`auto_group.xml` (`TIARKH_LAB` sem colisão), null-safety em `SM_INSTANCE_INFO`/`InstanceCooltimeData` e **+32 novos handlers `@InstanceID`** (`83` handlers registrados, 0 duplicatas).
-- **Grupo, Aliança e Liga (Validado contra PCAP Oficial 5.0)**: correção da corrupção de +43 bytes em `SM_ALLIANCE_MEMBER_INFO` (`JOIN` e `ENTER_OFFLINE`), adição do 7º grau `Divinity` + `0x00` no bloco de Liga de `SM_ALLIANCE_INFO`, sincronização completa de HP/MP/FP/MaxStats em `PlayerLifeStats`, autorização e null-safety em comandos/eventos/reconexão/saída e suíte JUnit 5 `GroupAllianceLeagueWireTest` (205/205 testes ativos aprovados; boot frio em 33s com **0 `ERROR` e 0 `WARN`**).
+### 3.5. Unified AION Look DB Shop and AION Today Removal
 
+- `AionLookShopService` (`sql/aionlook_shop.sql`, **1,640 items** cleaned and reported as 100% verified against `Data/Items/items.pak` in five tabs: Skins, Stigmas, Candies, Pets, Foods & Scrolls), with automatic rotation every **12h** (`15` skins, `15` candies, `15` pets per cycle), single-item delivery (`item_count = 1`), strict race/gender filtering (`race_permitted` + `gender_permitted` from the client), and exclusion of items containing `test`, `teste`, `event`, `evento`, `special`, or `especial`, or with legion/NPC restrictions.
+- **Modify Appearance** and **Change Gender** buttons enabled on any map or location (no Sanctum/Pandaemonium requirement), the `HOME` tab and `AION Shop` button hidden immediately on opening, and a live 12-hour rotation countdown displayed in full (ENG/BRA).
+- `LocalWebServer` returns **HTTP 204** for `/today` (AION Today permanently removed from client and server).
 
+### 3.6. Fully Database-Driven Daeva Pass (Unlocked from Level 1)
 
+- Full schema in `sql/daeva_pass.sql` (`daeva_pass_seasons`, `daeva_pass_missions`, `daeva_pass_rewards`): **3 active passes** (`2027` with 40 levels, `42004` with 35 levels, `32002` with 45 levels), **45 missions** (**5 daily + 5 weekly + 5 monthly/seasonal** per pass, including objectives in Reshanta, Tiamaranta Mesa, Silentera, Inggison, Gelkmaros, Apheta Beluslan, and Teva), and **120 reward levels** scaled in **Kinah + Quna**.
+- Definitive registration of `CM_BATTLE_PASS_REWARD` (`0x018F`) in `AionPacketHandlerFactory` and chunked bilingual synchronization below **6 KB/packet** via `SM_DAEVAPASS_SYNC` (`0x1E5` / wire `0x27D`) and `S_CREATE_ACHIEVEMENT_EVENT`, avoiding overflow of the client's 8192-byte buffer.
+- Live tracking integrated into `NpcController` (monster kills and fast kills), `PlayerController` (player kills, kill streaks, and time windows), `Storage` (Kinah spending), `QunaService` (Quna spending), and an online-time ticker (`ONLINE_MINUTES`).
+
+### 3.7. Complete `AccountPassport` Removal and `onEnterWorld` / `onLeaveWorld` Hardening
+
+- Complete removal of the legacy 4.8 `AccountPassport` / `AtreianPassport` system (`AccountPassportsDAO`, `AtreianPassportService`, `AtreianPassportData`, `Passport`, `PassportsList`, `AttendType`, `CM_ATREIAN_PASSPORT`, `SM_ATREIAN_PASSPORT`, `login_events.xml`/`xsd`, and `account_passports`/`account_stamps` tables).
+- **Pre-encryption packet-size protection (`AionServerPacket.writeSafe` + `AionConnection.writeData`):** safely discards packets exceeding `MAX_CLIENT_SUPPORTED_PACKET_SIZE` (8192 bytes) before advancing the encryption key; limits were also reduced in `SM_DAEVAPASS_SYNC`, `S_CREATE_ACHIEVEMENT_EVENT`, `SM_AIONLOOK_SHOP_LIST`, and `SM_BR_TEMPLATE_SYNC`.
+- **Thread-safe and null-safe lifecycle:** an `objectId` lock shared by `PlayerEnterWorldService` and `PlayerLeaveWorldService`, atomic idempotence (`Player.markLeaveWorldStarted()`), `volatile` `clientConnection`, controller initialization before parallel loading in `PlayerService.getPlayer()`, and per-stage isolation in `PlayerService.storePlayer()` and `PlayerLeaveWorldService.leaveWorld()`.
+
+### 3.8. Audit and Complete Removal of Retail 4.8-Only Legacy Systems
+
+- **Housing and villages (Oriel/Pernon):** complete removal of services, DAOs, models, controllers, packets, handlers, XML/XSD templates, configuration (`housing.properties`), commands (`house`, `auction`), maps (`ORIEL`, `PERNON`, `HOUSING_*`), cabinets (`StorageType.HOUSE_STORAGE_*` / `Player.cabinets`), and SQL tables (`houses`, `house_bids`, `house_scripts`, `house_object_cooldowns`, `player_registered_items`, `towns`).
+- **Mounts and RideRobot remnants:** removal of `RideController`, `MountAction`, `RideInfo`, `SM_RIDE`, `SM_RIDE_ROBOT`, `RideRobotEffect`, `RideRobotCondition`, `START_SPRINT`/`END_SPRINT`, XML attribute `ride_usable`, `RIDE` map flag, and `RIDE`/`FLY_RIDE` zone, while fully preserving **Toy Pets**, `MovementMask.VEHICLE`, and Classic 5.0 Quick Glide `FLY_SPRINT`/`FLY_SPRINT_END`.
+- **Shugo Arcade (`UpgradeArcadeService`):** complete removal of `UpgradeArcadeService`, `UpgradeArcadeData`, `ArcadeProgress`, `CM_UPGRADE_ARCADE`, `SM_UPGRADE_ARCADE`, `arcadelist.xml`/`xsd`, and `gameserver.event.arcade.*`.
+- **Legion Dominion & Challenge Tasks:** removal of `LegionDominionService`, `ChallengeTaskService`, `StonespearReach` (`301500000`), dedicated packets/DAOs/configs, and SQL tables/columns (`legion_dominion_locations`, `legion_dominion_participants`, `challenge_tasks`, `legions.*_legion_dominion`, `legion_members.challenge_score`), while fully preserving Classic Legions and 5.0 systems (`LegionApplicant`, `LegionDonation`, `LegionCraft`, `LegionMission`, `LegionGrowth`, `S_GUILD_OPENED_BUFF_TREE_INFO`, `S_RANKING_BADGE_LIST`).
+- **Mandatory services removed:** complete removal of `AntiHackService` (while retaining `CM_GAMEGUARD` reading), the `services/reward` package (`AdventService`, `StarterKitService`, `VeteranRewardService`, `WebRewardService`), `BonusPackService`, and `FactionPackService`, including DAOs, configuration (`gameserver.web_rewards.enable`, `security.properties`, `custom.properties`, `logback.xml`), and SQL tables (`advent`, `bonus_packs`, `faction_packs`, `player_veteran_rewards`, `player_web_rewards`).
+- **KillBountyData / Headhunting and zero-WARN runtime:** complete removal of `KillBountyData`, `model/templates/bounty/*`, `HeadhuntingDAO`, `Headhunter`, `bounties/kill_bounties.{xml,xsd}`, `HTML/headhunting.xhtml`, the event in `custom_events.xml`, the `headhunting` command, references in `PvpService`, and SQL table `headhunting`; correction of 29 misaligned patrol routes or routes with mismatched `pool` in `spawns/Npcs/*.xml` and `npc_walker.xml`; and adjustment to `INFO` logging for expected `DatabaseFactory` fallback, with a reported live startup of **0 `ERROR` and 0 `WARN`**.
+
+### 3.9. Complete Classic 5.0 Audit (NPCs, Spawns/Routes/Geo, Shops, Dialogs, 6,124 Quests, Instances, and Group/Alliance/League)
+
+- **NPCs, AI, and attributes (`npc_templates.xml`):** reported 100% coverage of 40,723 official client NPCs (+1,762 added templates), calibration of 431 Classic 5.0 Lv1 placeholder mobs/bosses, correction of 20 invalid housing AIs, 32 combat AIs, and 22 hostile tribes, plus 91 `title_id`, 620 speeds, 95 `arange`, 3,416 `hpgauge`, and 154 `talk_info is_dialog="true"`.
+- **Spawns, routes, and `.geo` collision:** removal of 27 duplicate or obsolete spawn files (17 duplicate instances, 3 empty gather files, 6 legacy 4.8 maps, and a duplicate `800090000`), deduplication of 733 points `< 2.0m` while preserving 100% of `walker_id` values, synchronization of 3,312 routes (64,087 points) in `npc_walker.xml` with `waypoint.csv`, `walker_id` assignment to 130 stationary NPCs, and Z adjustment of 233 buried points using 3D raycasts against `.geo` meshes.
+- **Shops, dialogs, teleports, and portals:** reported 100% shop parity (`1,015/1,015` trade lists, 0 missing/divergent, `166/166` trade-in, `13/13` purchase) and complete removal of broken references to deleted maps in `teleport_location.xml`, `npc_teleporter.xml`, `portal_loc.xml`, and `portal_template2.xml`.
+- **Quests (6,124 Classic 5.0 quests):** synchronization of levels/repeats/AP/rewards/gathering in `quest_data.xml`, repair of 23 4.8 references in Aturam/Rentus and 512 references in `work_order.xml`, addition of 32 Returning Daeva quests (`returning_daeva.xml`) + 4 events, implementation of 15 new Java handlers (Returning Daeva, Memories armor exchange, and `9615`), and correction of the 7 Steel Rake stubs (`registerOnGetItem`).
+- **Classic 5.0 instances:** reconstruction of `instance_cooltimes.xml` with the 94 official EU GameForge entries (removing 32 legacy 4.8 entries and correcting 38 shifted/missing IDs), cleanup of `instance_exit.xml` (fixes for `300540000` and `300800000` + 57 exits added), synchronization of `world_maps.xml`/`auto_group.xml` (`TIARKH_LAB` without collisions), null safety in `SM_INSTANCE_INFO`/`InstanceCooltimeData`, and **32 new `@InstanceID` handlers** (`83` registered handlers, 0 duplicates).
+- **Group, Alliance, and League (reported validation against official 5.0 PCAP):** fix for corruption of +43 bytes in `SM_ALLIANCE_MEMBER_INFO` (`JOIN` and `ENTER_OFFLINE`), addition of the 7th `Divinity` rank + `0x00` in the `SM_ALLIANCE_INFO` League block, complete HP/MP/FP/MaxStats synchronization in `PlayerLifeStats`, authorization and null safety in commands/events/reconnection/exit, and the JUnit 5 `GroupAllianceLeagueWireTest` suite (205/205 active tests passed; 33-second cold boot with **0 `ERROR` and 0 `WARN`**).

@@ -1,102 +1,104 @@
-# Spawn Parser (Refatorado & Otimizado)
+[🇧🇷 **Português**](../../../Documenta%C3%A7%C3%A3o/pt-BR/Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Programas%20e%20Automa%C3%A7%C3%B5es/parsersXML/Vers%C3%A3o%20legada/README.md)
 
-Este pacote contém o **código-fonte completo em C#** e o **executável pronto para uso** do aplicativo **Spawn Parser**, utilizado para ler e extrair pontos de spawn de NPCs, Monstros e Recursos de Coleta (*Gather*) a partir dos arquivos de dados XML de servidores de jogos (como Aion / Lineage 2 / CryEngine).
+# Spawn Parser (Refactored & Optimized)
+
+This package contains the **complete C# source code** and a **ready-to-use executable** for **Spawn Parser**, an application used to read and extract NPC, monster, and gather resource spawn points from game-server XML data files (such as Aion / Lineage 2 / CryEngine).
 
 ---
 
-## 📁 Estrutura deste Pacote
+## 📁 Package Structure
 
 ```text
 SpawnParser_Entrega/
 ├── Executavel/
-│   ├── spawn_parser_upd.exe      # Executável compilado (.NET 8 Windows Desktop)
-│   └── app.ico                   # Ícone da aplicação
+│   ├── spawn_parser_upd.exe      # Compiled executable (.NET 8 Windows Desktop)
+│   └── app.ico                   # Application icon
 │
 ├── CodigoFonte/
-│   ├── spawn_parser.csproj       # Arquivo de projeto C# (.NET SDK moderno)
-│   ├── app.ico                   # Ícone embutido do projeto
-│   ├── Program.cs                # Ponto de entrada (Main)
-│   ├── FormMain.cs               # Interface gráfica (WinForms, logs fluidos e controles)
-│   ├── Parser.cs                 # Motor de alta performance de leitura e exportação
-│   ├── helper.cs                 # Conversão matemática segura de rotação/heading (h)
-│   ├── save.cs                   # Utilitário de persistência atômica em UTF-8
-│   ├── general.cs                # Estrutura de estados e parâmetros globais
+│   ├── spawn_parser.csproj       # C# project file (modern .NET SDK)
+│   ├── app.ico                   # Embedded project icon
+│   ├── Program.cs                # Entry point (Main)
+│   ├── FormMain.cs               # GUI (responsive logs and controls)
+│   ├── Parser.cs                 # High-performance read and export engine
+│   ├── helper.cs                 # Safe mathematical rotation/heading (h) conversion
+│   ├── save.cs                   # Atomic UTF-8 persistence utility
+│   ├── general.cs                # Global state and parameter structures
 │   └── Properties/
-│       └── AssemblyInfo.cs       # Metadados do assembly
+│       └── AssemblyInfo.cs       # Assembly metadata
 │
-├── README.md                     # Esta documentação técnica
-└── COMO_USAR.txt                 # Guia rápido de utilização
+├── README.md                     # This technical documentation
+└── COMO_USAR.txt                 # Quick-start guide
 ```
 
 ---
 
-## 🔍 Diagnóstico: Por que a versão original travava e crashava?
+## 🔍 Diagnosis: Why Did the Original Version Freeze and Crash?
 
-A versão original do aplicativo apresentava graves problemas arquiteturais e de algoritmo que causavam encerramento fatal (*crash*) e congelamento da máquina:
+The original application had serious architectural and algorithmic problems that caused fatal crashes and machine freezes:
 
-1. **Complexidade Algorítmica Cúbica $O(N \times M \times N)$**:
-   - Para cada objeto no arquivo da missão (`mission_mission0.xml`), o sistema varria todos os registros de `client_npcs.xml` (81 MB) e, a cada encontro, varria novamente todo o arquivo da missão.
-   - Em bases com mais de 20.000 NPCs e 10.000 objetos, isso exigia **centenas de bilhões de iterações**, consumindo 100% de CPU indefinidamente.
-2. **Crashes por Falta de Tratamento de Nulos (`NullReferenceException`)**:
-   - Elementos `<Object>` sem atributo `Type` ou sem atributo `npc` executavam chamadas diretas como `.Equals("SP")` ou `text.Contains(null)`, derrubando o processo instantaneamente.
-3. **Vazamento de Memória na LOH (*Large Object Heap*)**:
-   - Para evitar duplicatas, o código original utilizava uma única string acumulando nomes (`text += text4;`), alocando gigabytes de memória e gerando falso-positivos em verificações de substring.
-4. **Gargalo Extremo de I/O em Disco**:
-   - O aplicativo abria, gravava e fechava o arquivo em disco para **cada linha individual do XML** (`using StreamWriter(..., append: true)`), realizando dezenas de milhares de operações de abertura por minuto.
-5. **Congelamento da Interface e Limite GDI**:
-   - Cada NPC encontrado chamava `Invoke` síncrono no `ListBox`, saturando a fila de mensagens do Windows e travando a janela ("Não Respondendo").
-6. **Descarte de Coordenadas Flutuantes**:
-   - Rotações com decimais (ex: `Angles="0,0,-45.5"`) falhavam em `Convert.ToInt32`, fazendo com que inúmeros pontos de spawn fossem silenciosamente descartados.
-
----
-
-## ⚡ Soluções e Otimizações Implementadas
-
-- **Indexação $O(N)$ em Memória**:
-  - `client_npcs.xml` e `gather_src.xml` são carregados uma única vez em estruturas `Dictionary<string, NpcInfo>` com buscas em $O(1)$.
-  - Os objetos de spawn são lidos e agrupados em uma única passada.
-  - **Tempo de processamento reduzido de horas/travamento para ~4 segundos em arquivos de 81 MB!**
-- **Validação Segura de Dados**:
-  - Todos os atributos e nós XML são validados contra nulos e valores vazios.
-  - O cálculo de ângulo em `helper.cs` utiliza `double.TryParse` com suporte a números com ponto decimal e cultura invariante.
-- **Interface Não-Bloqueante**:
-  - Atualizações via `BeginInvoke` com controle de buffer circular no log, mantendo a janela ágil e responsiva.
-- **Gravação em Buffer Contínuo**:
-  - O arquivo é escrito de forma direta e sequencial em UTF-8 com buffer único.
-- **Autodetecção de Arquivos**:
-  - Ao abrir, o programa verifica se existe a pasta `Arquivos_teste` e preenche os campos automaticamente para facilitar o teste imediato.
+1. **Cubic algorithmic complexity $O(N \times M \times N)$**:
+   - For every object in the mission file (`mission_mission0.xml`), the system scanned every record in `client_npcs.xml` (81 MB) and, for each match, scanned the entire mission file again.
+   - With more than 20,000 NPCs and 10,000 objects, this required **hundreds of billions of iterations**, consuming 100% CPU indefinitely.
+2. **Crashes from missing null handling (`NullReferenceException`)**:
+   - `<Object>` elements without a `Type` or `npc` attribute made direct calls such as `.Equals("SP")` or `text.Contains(null)`, immediately terminating the process.
+3. **Large Object Heap (LOH) memory leak**:
+   - To avoid duplicates, the original code used one growing string of names (`text += text4;`), allocating gigabytes of memory and producing false positives in substring checks.
+4. **Extreme disk I/O bottleneck**:
+   - The application opened, wrote, and closed the disk file for **each individual XML line** (`using StreamWriter(..., append: true)`), performing tens of thousands of open operations per minute.
+5. **Interface freezes and GDI limits**:
+   - Each NPC found invoked a synchronous `Invoke` on the `ListBox`, saturating the Windows message queue and freezing the window ("Not Responding").
+6. **Discarded floating-point coordinates**:
+   - Rotations with decimals (e.g., `Angles="0,0,-45.5"`) failed in `Convert.ToInt32`, silently discarding many spawn points.
 
 ---
 
-## 🏷️ Nomenclatura e Separação de Arquivos de Saída
+## ⚡ Implemented Solutions and Optimizations
 
-Conforme solicitado, a saída foi padronizada com os seguintes sufixos:
+- **In-memory $O(N)$ indexing**:
+  - `client_npcs.xml` and `gather_src.xml` are loaded once into `Dictionary<string, NpcInfo>` structures with $O(1)$ lookups.
+  - Spawn objects are read and grouped in one pass.
+  - **Processing time reduced from hours/freezing to approximately 4 seconds for 81 MB files!**
+- **Safe data validation**:
+  - All XML attributes and nodes are checked for null and empty values.
+  - Angle calculation in `helper.cs` uses `double.TryParse` with decimal-point and invariant-culture support.
+- **Non-blocking interface**:
+  - Updates use `BeginInvoke` with a circular log buffer, keeping the window responsive.
+- **Continuous buffered writes**:
+  - The file is written directly and sequentially in UTF-8 using a single buffer.
+- **File autodetection**:
+  - On startup, the program checks for the `Arquivos_teste` folder and fills the fields automatically for immediate testing.
 
-- **Categoria `Npc`**: Salva como `spawn_{worldID}_NPC.xml` *(ex: `spawn_800040000_NPC.xml`)*
-- **Categoria `Monster`**: Salva como `spawn_{worldID}_Monster.xml` *(ex: `spawn_800040000_Monster.xml`)*
-- **Categoria `Gather`**: Salva como `spawn_{worldID}_Gather.xml` *(ex: `spawn_800040000_Gather.xml`)*
-- **Categoria `All`**: Processa tudo em **uma única execução** e salva **os 3 arquivos separados** automaticamente:
+---
+
+## 🏷️ Output File Naming and Separation
+
+As requested, output uses the following standardized suffixes:
+
+- **`Npc` category**: saved as `spawn_{worldID}_NPC.xml` *(e.g., `spawn_800040000_NPC.xml`)*
+- **`Monster` category**: saved as `spawn_{worldID}_Monster.xml` *(e.g., `spawn_800040000_Monster.xml`)*
+- **`Gather` category**: saved as `spawn_{worldID}_Gather.xml` *(e.g., `spawn_800040000_Gather.xml`)*
+- **`All` category**: processes everything in **one run** and automatically saves **three separate files**:
   - `spawn_{worldID}_NPC.xml`
   - `spawn_{worldID}_Monster.xml`
   - `spawn_{worldID}_Gather.xml`
 
 ---
 
-## 🛠️ Como Executar ou Recompilar
+## 🛠️ How to Run or Rebuild
 
-### 1. Para Rodar o Executável:
-Basta acessar a pasta `Executavel/` e abrir o arquivo `spawn_parser_upd.exe`.
-- Requisitos: Windows 10/11 ou Windows 7 SP1+ (com .NET 8 Runtime instalado).
+### 1. Run the Executable
+Open `spawn_parser_upd.exe` in the `Executavel/` folder.
+- Requirements: Windows 10/11 or Windows 7 SP1+ (with .NET 8 Runtime installed).
 
-### 2. Para Recompilar pelo Terminal (.NET SDK):
-Abra o prompt de comando na pasta `CodigoFonte/` e execute:
+### 2. Rebuild from a Terminal (.NET SDK)
+Open a command prompt in `CodigoFonte/` and run:
 ```bash
 dotnet build -c Release
 ```
-Para gerar um executável único autocontido:
+To generate a single self-contained executable:
 ```bash
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ../Executavel/
 ```
 
-### 3. Para Abrir em IDEs:
-Abra a pasta `CodigoFonte/` ou o arquivo `spawn_parser.csproj` diretamente no **Visual Studio 2022**, **JetBrains Rider** ou **VS Code** (com extensão C# Dev Kit).
+### 3. Open in an IDE
+Open the `CodigoFonte/` folder or `spawn_parser.csproj` directly in **Visual Studio 2022**, **JetBrains Rider**, or **VS Code** (with the C# Dev Kit extension).
