@@ -1,22 +1,24 @@
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryScriptSystem.dll/FUNCTIONS/CreateScriptSystem_1800054d0.md)
+
 # CreateScriptSystem
 
-- Endereço: `1800054d0`
-- Assinatura: `longlong * CreateScriptSystem(undefined8 param_1, longlong param_2, longlong param_3, undefined8 param_4)`
-- Binário SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
-- Projeto Ghidra: `45cffb70e2733c01`
-- Estado: `COMPLETE`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_1800054d0_7166104f2fdf_a28f90ad.json`
+- Address: `1800054d0`
+- Signature: `longlong * CreateScriptSystem(undefined8 param_1, longlong param_2, longlong param_3, undefined8 param_4)`
+- Binary SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
+- Ghidra project: `45cffb70e2733c01`
+- Status: `COMPLETE`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_1800054d0_7166104f2fdf_a28f90ad.json`
 
-## Cobertura
+## Coverage
 
-- Campos coletados agora: outgoing_references
-- Campos reutilizados: incoming_references, pseudocode
+- Fields collected in this operation: outgoing_references
+- Reused fields: incoming_references, pseudocode
 
 ## Assembly
 
-Assembly não foi coletado nesta evidência.
+Assembly was not collected in this evidence.
 
-## Pseudocódigo
+## Pseudocode
 
 ```c
 
@@ -118,7 +120,7 @@ CreateScriptSystem(undefined8 param_1,longlong param_2,longlong param_3,undefine
 
 ```
 
-## Referências cruzadas
+## Cross-references
 
 - `18002bcd8` → `1800054d0` (DATA)
 - `18002e5d0` → `1800054d0` (DATA)
