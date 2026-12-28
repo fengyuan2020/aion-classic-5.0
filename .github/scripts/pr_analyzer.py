@@ -99,9 +99,9 @@ def _infer_area_labels(filenames: list[str]) -> set[str]:
             areas.add("area/login-server")
         elif "chat-server/" in low:
             areas.add("area/chat-server")
-        elif "código fonte - emulador/commons/" in low or "codigo fonte - emulador/commons/" in low:
+        elif "código fonte - source code/commons/" in low or "codigo fonte - source code/commons/" in low:
             areas.add("area/commons")
-        elif "código fonte - version.dll/" in low or "códigos bin64/" in low:
+        elif "bin64 binaries (source codes)/version.dll/" in low:
             areas.add("area/version-dll")
         elif "blender - plugins/" in low:
             areas.add("area/blender-plugins")
@@ -109,8 +109,8 @@ def _infer_area_labels(filenames: list[str]) -> set[str]:
             areas.add("area/geo-nav")
         elif low.startswith(".github/"):
             areas.add("area/ci")
-        elif low.startswith(("ferramentas e documentos/", "emulador - produto final/")):
-            if "/docs/" not in low and not low.startswith("ferramentas e documentos/docs/"):
+        elif low.startswith(("doc and tools (also some scripts)/", "emulador compilado - compiled emulator (for use)/")):
+            if "/docs/" not in low and not low.startswith("doc and tools (also some scripts)/docs/"):
                 areas.add("area/tools")
     return areas
 
@@ -336,20 +336,25 @@ def analyze_pr(
         status = str(item.get("status") or "modified").lower()
         low_path = rel_path.lower()
 
-        # Política proporcional de GSID 2 / GSID 3: só bloqueia alterações em código de servidores auxiliares por terceiros
-        if not is_owner and (
-            low_path.startswith("código fonte - emulador/game-server-battleroyale/")
-            or low_path.startswith("código fonte - emulador/game-server-remake/")
+        # Private server and generator files must not be republished.
+        private_servers = (
+            "código fonte - source code/game-server-battleroyale/",
+            "código fonte - source code/game-server-remake/",
+            "emulador compilado - compiled emulator (for use)/gameserver-battleroyale/",
+            "emulador compilado - compiled emulator (for use)/gameserver-remake/",
+        )
+        private_generator = "doc and tools (also some scripts)/aion emulator generator - lost academy group/"
+        is_public_readme = any(low_path == prefix + "readme.md" for prefix in private_servers)
+        if status != "removed" and (
+            (any(low_path.startswith(prefix) for prefix in private_servers) and not is_public_readme)
+            or low_path.startswith(private_generator)
         ):
             blocking_issues.append(
                 {
                     "file": rel_path,
                     "line": 1,
-                    "rule": "gsid-scope",
-                    "message": (
-                        "Contribuições externas devem manter o escopo exclusivo no GameServer 1 "
-                        "(GameForge GSID 1) — não modificar game-server-remake ou game-server-battleroyale."
-                    ),
+                    "rule": "private-local-only",
+                    "message": "Remake, Battle Royale and Aion Emulator Generator files are maintained locally only; only the server README files are public.",
                 }
             )
 
