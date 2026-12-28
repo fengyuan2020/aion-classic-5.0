@@ -1,6 +1,8 @@
-# Achados — Game.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/Game.dll/FINDINGS/README.md)
 
-- Limitação: Binário 'Game.dll' apresenta indícios de proteção/empacotamento: Seção PE com nome anômalo/ofuscado: '   ' (entropia 4.83); Seção PE com nome anômalo/ofuscado: 'vdzakmlo' (entropia 5.54); Seção PE com nome anômalo/ofuscado: 'ixwinryb' (entropia 5.14); Seção padrão '.text' ausente (indício de packer/protetor); Tabela de imports extremamente reduzida (128 bytes) para binário de 31753496 bytes (IAT possivelmente protegida)
-- Limitação: Binário protegido/empacotado em disco; a evidência não comprova comportamento interno desempacotado.
-- Limitação: Ghidra não foi executado para este registro; a evidência contém apenas o escopo do scanner existente.
-- Limitação: Para extração completa de funções e opcodes internos, recomenda-se fornecer também um dump desempacotado ou tabela de opcodes no perfil.
+# Findings — Game.dll
+
+- Limitation: Binary 'Game.dll' shows signs of protection/packing: PE section with anomalous/obfuscated name: '   ' (entropy 4.83); PE section with anomalous/obfuscated name: 'vdzakmlo' (entropy 5.54); PE section with anomalous/obfuscated name: 'ixwinryb' (entropy 5.14); Standard section '.text' missing (indication of a packer/protector); Extremely small import table (128 bytes) for binary of 31753496 bytes (IAT possibly protected)
+- Limitation: The binary is protected/packed on disk; the evidence does not establish unpacked internal behavior.
+- Limitation: Ghidra was not run for this record; the evidence covers only the existing scanner.
+- Limitation: For complete extraction of internal functions and opcodes, an unpacked dump or opcode table in the profile is also recommended.

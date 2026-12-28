@@ -1,23 +1,25 @@
-# Relatório de Engenharia Reversa — Game.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/Game.dll/RAW_EVIDENCE/re_Game_dll_26dc343465.md)
 
-- **Sessão:** `re-7545088696214bd2b150b3bc594ae13b`
-- **Arquivo:** `\\?\D:\GameForge\aionclassic\bin64\Game.dll`
+# Reverse engineering report — Game.dll
+
+- **Session:** `re-7545088696214bd2b150b3bc594ae13b`
+- **File:** `\\?\D:\GameForge\aionclassic\bin64\Game.dll`
 - **SHA-256:** `26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`
-- **Tamanho:** 31753496 bytes
-- **Arquitetura:** `x86_64` (PE64=true)
-- **Entropia Global:** `5.0910`
-- **Protegido/Empacotado:** `true`
-- **Ghidra Executado:** `false` (versão `12.1.4`)
-- **Totais Extraídos:** funções=0, símbolos=0, strings=603, xrefs=0, structs=0, call_edges=0, decompiled_fns=0, packet_flows=0, opcodes=603
+- **Size:** 31753496 bytes
+- **Architecture:** `x86_64` (PE64=true)
+- **Global entropy:** `5.0910`
+- **Protected/Packed:** `true`
+- **Ghidra run:** `false` (version `12.1.4`)
+- **Extracted totals:** functions=0, symbols=0, strings=603, xrefs=0, structs=0, call_edges=0, decompiled_fns=0, packet_flows=0, opcodes=603
 
-> **Limitação de Empacotamento:** Binário 'Game.dll' está protegido/empacotado em disco (Seção PE com nome anômalo/ofuscado: '   ' (entropia 4.83); Seção PE com nome anômalo/ofuscado: 'vdzakmlo' (entropia 5.54); Seção PE com nome anômalo/ofuscado: 'ixwinryb' (entropia 5.14); Seção padrão '.text' ausente (indício de packer/protetor); Tabela de imports extremamente reduzida (128 bytes) para binário de 31753496 bytes (IAT possivelmente protegida)). Ghidra Headless foi pulado automaticamente para evitar resultados incompletos; forneça um dump desempacotado ou utilize correlação PCAP/CSV/Java AST.
+> **Packing limitation:** Binary 'Game.dll' is protected/packed on disk (PE section with anomalous/obfuscated name: '   ' (entropy 4.83); PE section with anomalous/obfuscated name: 'vdzakmlo' (entropy 5.54); PE section with anomalous/obfuscated name: 'ixwinryb' (entropy 5.14); Standard section '.text' missing (indication of a packer/protector); Extremely small import table (128 bytes) for binary of 31753496 bytes (IAT possibly protected)). Ghidra Headless was automatically skipped to avoid incomplete results; provide an unpacked dump or use PCAP/CSV/Java AST correlation.
 
-## Avisos e Evidências de Proteção
-- Binário 'Game.dll' apresenta indícios de proteção/empacotamento: Seção PE com nome anômalo/ofuscado: '   ' (entropia 4.83); Seção PE com nome anômalo/ofuscado: 'vdzakmlo' (entropia 5.54); Seção PE com nome anômalo/ofuscado: 'ixwinryb' (entropia 5.14); Seção padrão '.text' ausente (indício de packer/protetor); Tabela de imports extremamente reduzida (128 bytes) para binário de 31753496 bytes (IAT possivelmente protegida)
-- Para extração completa de funções e opcodes internos, recomenda-se fornecer também um dump desempacotado ou tabela de opcodes no perfil.
+## Protection warnings and evidence
+- Binary 'Game.dll' shows signs of protection/packing: PE section with anomalous/obfuscated name: '   ' (entropy 4.83); PE section with anomalous/obfuscated name: 'vdzakmlo' (entropy 5.54); PE section with anomalous/obfuscated name: 'ixwinryb' (entropy 5.14); Standard section '.text' missing (indication of a packer/protector); Extremely small import table (128 bytes) for binary of 31753496 bytes (IAT possibly protected)
+- For complete extraction of internal functions and opcodes, an unpacked dump or opcode table in the profile is also recommended.
 
-## Seções PE
-| Seção | VirtualAddr | RawSize | Entropia |
+## PE sections
+| Section | VirtualAddr | RawSize | Entropy |
 |---|---|---:|---:|
 | `   ` | `0x1000` | 24518656 | 4.8298 |
 | `.rsrc` | `0x1763000` | 4608 | 4.4301 |
