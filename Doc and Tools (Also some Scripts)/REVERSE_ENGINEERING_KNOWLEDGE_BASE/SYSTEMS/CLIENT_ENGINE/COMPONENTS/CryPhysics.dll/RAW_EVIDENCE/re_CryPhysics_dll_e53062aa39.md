@@ -1,16 +1,18 @@
-# Relatório de Engenharia Reversa — CryPhysics.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryPhysics.dll/RAW_EVIDENCE/re_CryPhysics_dll_e53062aa39.md)
 
-- **Sessão:** `re-3da977f054bd43929517626859c316df`
-- **Arquivo:** `\\?\D:\GameForge\aionclassic\bin64\CryPhysics.dll`
+# Reverse engineering report — CryPhysics.dll
+
+- **Session:** `re-3da977f054bd43929517626859c316df`
+- **File:** `\\?\D:\GameForge\aionclassic\bin64\CryPhysics.dll`
 - **SHA-256:** `e53062aa39caedf01297dfb67f87980288186f8601ac65aee4a6a513d8f934d0`
-- **Tamanho:** 1321984 bytes
-- **Arquitetura:** `x86_64` (PE64=true)
-- **Entropia Global:** `6.2055`
-- **Protegido/Empacotado:** `false`
-- **Ghidra Executado:** `true` (versão `12.1.4`)
-- **Totais Extraídos:** funções=1036, símbolos=15768, strings=245, xrefs=0, structs=50, call_edges=149, decompiled_fns=30, packet_flows=0, opcodes=0
+- **Size:** 1321984 bytes
+- **Architecture:** `x86_64` (PE64=true)
+- **Global entropy:** `6.2055`
+- **Protected/Packed:** `false`
+- **Ghidra run:** `true` (version `12.1.4`)
+- **Extracted totals:** functions=1036, symbols=15768, strings=245, xrefs=0, structs=50, call_edges=149, decompiled_fns=30, packet_flows=0, opcodes=0
 
-## Funções Descompiladas (Ghidra DecompInterface)
+## Decompiled functions (Ghidra DecompInterface)
 ### ``vector_constructor_iterator'` (`18001f0b0`) — `void `vector_constructor_iterator'(void * param_1, __uint64 param_2, __uint64 param_3, _func_void_ptr_void_ptr * param_4)`
 - Callers (0): `` | Callees (0): ``
 ```c
@@ -479,8 +481,8 @@ undefined8 __scrt_initialize_crt(int param_1)
 
 ```
 
-## Seções PE
-| Seção | VirtualAddr | RawSize | Entropia |
+## PE sections
+| Section | VirtualAddr | RawSize | Entropy |
 |---|---|---:|---:|
 | `.text` | `0x1000` | 1222144 | 6.1311 |
 | `TEXT` | `0x12C000` | 1536 | 5.3734 |

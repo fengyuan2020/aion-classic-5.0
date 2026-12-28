@@ -1,16 +1,18 @@
-# Relatório de Engenharia Reversa — CryMovie.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryMovie.dll/RAW_EVIDENCE/re_CryMovie_dll_696fec26b8.md)
 
-- **Sessão:** `re-a8406c7932f1443b954f05f13dbc5f3f`
-- **Arquivo:** `\\?\D:\GameForge\aionclassic\bin64\CryMovie.dll`
+# Reverse engineering report — CryMovie.dll
+
+- **Session:** `re-a8406c7932f1443b954f05f13dbc5f3f`
+- **File:** `\\?\D:\GameForge\aionclassic\bin64\CryMovie.dll`
 - **SHA-256:** `696fec26b8571e6f30aa950dc4907d703decbd8404136dc1f499259fd68f00d2`
-- **Tamanho:** 817664 bytes
-- **Arquitetura:** `x86_64` (PE64=true)
-- **Entropia Global:** `6.1722`
-- **Protegido/Empacotado:** `false`
-- **Ghidra Executado:** `true` (versão `12.1.4`)
-- **Totais Extraídos:** funções=2145, símbolos=18262, strings=1044, xrefs=0, structs=53, call_edges=255, decompiled_fns=80, packet_flows=0, opcodes=0
+- **Size:** 817664 bytes
+- **Architecture:** `x86_64` (PE64=true)
+- **Global entropy:** `6.1722`
+- **Protected/Packed:** `false`
+- **Ghidra run:** `true` (version `12.1.4`)
+- **Extracted totals:** functions=2145, symbols=18262, strings=1044, xrefs=0, structs=53, call_edges=255, decompiled_fns=80, packet_flows=0, opcodes=0
 
-## Funções Descompiladas (Ghidra DecompInterface)
+## Decompiled functions (Ghidra DecompInterface)
 ### ``vector_constructor_iterator'` (`180002470`) — `void `vector_constructor_iterator'(void * param_1, __uint64 param_2, __uint64 param_3, _func_void_ptr_void_ptr * param_4)`
 - Callers (0): `` | Callees (0): ``
 ```c
@@ -520,8 +522,8 @@ void deallocate(undefined8 param_1,longlong param_2,longlong param_3)
 
 ```
 
-## Seções PE
-| Seção | VirtualAddr | RawSize | Entropia |
+## PE sections
+| Section | VirtualAddr | RawSize | Entropy |
 |---|---|---:|---:|
 | `.text` | `0x1000` | 657408 | 6.1826 |
 | `TEXT` | `0xA2000` | 1536 | 5.3712 |

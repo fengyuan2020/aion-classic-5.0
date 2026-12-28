@@ -1,17 +1,19 @@
-# Relatório de Engenharia Reversa — ScriptDLL64.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/ScriptDLL64.dll/RAW_EVIDENCE/re_ScriptDLL64_dll_9af110b159.md)
 
-- **Sessão:** `re-4e1eeeac86dd4bafbc852586c3f81726`
-- **Arquivo:** `\\?\D:\GameForge\aionclassic\bin64\ScriptDLL64.dll`
+# Reverse engineering report — ScriptDLL64.dll
+
+- **Session:** `re-4e1eeeac86dd4bafbc852586c3f81726`
+- **File:** `\\?\D:\GameForge\aionclassic\bin64\ScriptDLL64.dll`
 - **SHA-256:** `9af110b159a17f3fcd1430b5078f83ee70aacefdba8f176ff3c9c382639029fa`
-- **Tamanho:** 21736960 bytes
-- **Arquitetura:** `x86_64` (PE64=true)
-- **Entropia Global:** `5.9827`
-- **Protegido/Empacotado:** `false`
-- **Ghidra Executado:** `false` (versão `12.1.4`)
-- **Totais Extraídos:** funções=0, símbolos=0, strings=0, xrefs=0, structs=0, call_edges=0, decompiled_fns=0, packet_flows=0, opcodes=0
+- **Size:** 21736960 bytes
+- **Architecture:** `x86_64` (PE64=true)
+- **Global entropy:** `5.9827`
+- **Protected/Packed:** `false`
+- **Ghidra run:** `false` (version `12.1.4`)
+- **Extracted totals:** functions=0, symbols=0, strings=0, xrefs=0, structs=0, call_edges=0, decompiled_fns=0, packet_flows=0, opcodes=0
 
-## Seções PE
-| Seção | VirtualAddr | RawSize | Entropia |
+## PE sections
+| Section | VirtualAddr | RawSize | Entropy |
 |---|---|---:|---:|
 | `.text` | `0x1000` | 12659200 | 6.3751 |
 | `.rdata` | `0xC14000` | 5880320 | 3.5436 |

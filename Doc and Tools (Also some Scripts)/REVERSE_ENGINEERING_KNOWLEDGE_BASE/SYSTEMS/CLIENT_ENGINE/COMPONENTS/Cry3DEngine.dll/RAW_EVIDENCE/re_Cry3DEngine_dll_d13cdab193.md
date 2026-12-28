@@ -1,17 +1,19 @@
-# Relatório de Engenharia Reversa — Cry3DEngine.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/Cry3DEngine.dll/RAW_EVIDENCE/re_Cry3DEngine_dll_d13cdab193.md)
 
-- **Sessão:** `re-58ec2996fe5048dfb631ab47e0e45975`
-- **Arquivo:** `\\?\D:\GameForge\aionclassic\bin64\Cry3DEngine.dll`
+# Reverse engineering report — Cry3DEngine.dll
+
+- **Session:** `re-58ec2996fe5048dfb631ab47e0e45975`
+- **File:** `\\?\D:\GameForge\aionclassic\bin64\Cry3DEngine.dll`
 - **SHA-256:** `d13cdab19395923afe9ea6207cea381f8b3a37fc73c9e3af664d57f8461adddb`
-- **Tamanho:** 2436096 bytes
-- **Arquitetura:** `x86_64` (PE64=true)
-- **Entropia Global:** `6.2618`
-- **Protegido/Empacotado:** `false`
-- **Ghidra Executado:** `false` (versão `12.1.4`)
-- **Totais Extraídos:** funções=0, símbolos=0, strings=0, xrefs=0, structs=0, call_edges=0, decompiled_fns=0, packet_flows=0, opcodes=0
+- **Size:** 2436096 bytes
+- **Architecture:** `x86_64` (PE64=true)
+- **Global entropy:** `6.2618`
+- **Protected/Packed:** `false`
+- **Ghidra run:** `false` (version `12.1.4`)
+- **Extracted totals:** functions=0, symbols=0, strings=0, xrefs=0, structs=0, call_edges=0, decompiled_fns=0, packet_flows=0, opcodes=0
 
-## Seções PE
-| Seção | VirtualAddr | RawSize | Entropia |
+## PE sections
+| Section | VirtualAddr | RawSize | Entropy |
 |---|---|---:|---:|
 | `.text` | `0x1000` | 1911808 | 6.3455 |
 | `TEXT` | `0x1D4000` | 1536 | 5.4380 |

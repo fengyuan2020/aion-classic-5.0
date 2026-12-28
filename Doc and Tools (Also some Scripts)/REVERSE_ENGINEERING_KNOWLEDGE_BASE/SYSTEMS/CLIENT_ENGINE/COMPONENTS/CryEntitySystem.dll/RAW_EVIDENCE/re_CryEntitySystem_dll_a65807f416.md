@@ -1,16 +1,18 @@
-# Relatório de Engenharia Reversa — CryEntitySystem.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryEntitySystem.dll/RAW_EVIDENCE/re_CryEntitySystem_dll_a65807f416.md)
 
-- **Sessão:** `re-4e788051beb04d2e82db7a6822ed644e`
-- **Arquivo:** `\\?\D:\GameForge\aionclassic\bin64\CryEntitySystem.dll`
+# Reverse engineering report — CryEntitySystem.dll
+
+- **Session:** `re-4e788051beb04d2e82db7a6822ed644e`
+- **File:** `\\?\D:\GameForge\aionclassic\bin64\CryEntitySystem.dll`
 - **SHA-256:** `a65807f4160c029900363a84b6ca1ec600251040f5afd38ce3adea592272cf22`
-- **Tamanho:** 462336 bytes
-- **Arquitetura:** `x86_64` (PE64=true)
-- **Entropia Global:** `6.2307`
-- **Protegido/Empacotado:** `false`
-- **Ghidra Executado:** `true` (versão `12.1.4`)
-- **Totais Extraídos:** funções=1269, símbolos=11588, strings=541, xrefs=3, structs=54, call_edges=317, decompiled_fns=80, packet_flows=0, opcodes=0
+- **Size:** 462336 bytes
+- **Architecture:** `x86_64` (PE64=true)
+- **Global entropy:** `6.2307`
+- **Protected/Packed:** `false`
+- **Ghidra run:** `true` (version `12.1.4`)
+- **Extracted totals:** functions=1269, symbols=11588, strings=541, xrefs=3, structs=54, call_edges=317, decompiled_fns=80, packet_flows=0, opcodes=0
 
-## Funções Descompiladas (Ghidra DecompInterface)
+## Decompiled functions (Ghidra DecompInterface)
 ### `FUN_180052ad0` (`180052ad0`) — `undefined1 * FUN_180052ad0(longlong * param_1, char * param_2, undefined4 param_3, undefined4 param_4, float param_5, undefined8 param_6, uint param_7, longlong param_8)`
 - Callers (0): `` | Callees (5): `FUN_180054170, strncpy, strstr, _Init_thread_header, _Init_thread_footer`
 ```c
@@ -597,8 +599,8 @@ void deallocate(undefined8 param_1,longlong param_2,longlong param_3)
 
 ```
 
-## Seções PE
-| Seção | VirtualAddr | RawSize | Entropia |
+## PE sections
+| Section | VirtualAddr | RawSize | Entropy |
 |---|---|---:|---:|
 | `.text` | `0x1000` | 357376 | 6.2335 |
 | `TEXT` | `0x59000` | 1536 | 5.3739 |

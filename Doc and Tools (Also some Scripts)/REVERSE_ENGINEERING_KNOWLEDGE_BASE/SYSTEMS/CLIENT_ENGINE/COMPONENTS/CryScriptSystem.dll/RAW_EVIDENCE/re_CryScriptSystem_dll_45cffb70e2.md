@@ -1,16 +1,18 @@
-# Relatório de Engenharia Reversa — CryScriptSystem.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/CryScriptSystem.dll/RAW_EVIDENCE/re_CryScriptSystem_dll_45cffb70e2.md)
 
-- **Sessão:** `re-439827419b40400dbb3260b48cbe7876`
-- **Arquivo:** `\\?\D:\GameForge\aionclassic\bin64\CryScriptSystem.dll`
+# Reverse engineering report — CryScriptSystem.dll
+
+- **Session:** `re-439827419b40400dbb3260b48cbe7876`
+- **File:** `\\?\D:\GameForge\aionclassic\bin64\CryScriptSystem.dll`
 - **SHA-256:** `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
-- **Tamanho:** 190464 bytes
-- **Arquitetura:** `x86_64` (PE64=true)
-- **Entropia Global:** `6.2593`
-- **Protegido/Empacotado:** `false`
-- **Ghidra Executado:** `true` (versão `12.1.4`)
-- **Totais Extraídos:** funções=787, símbolos=6771, strings=493, xrefs=0, structs=56, call_edges=139, decompiled_fns=36, packet_flows=0, opcodes=0
+- **Size:** 190464 bytes
+- **Architecture:** `x86_64` (PE64=true)
+- **Global entropy:** `6.2593`
+- **Protected/Packed:** `false`
+- **Ghidra run:** `true` (version `12.1.4`)
+- **Extracted totals:** functions=787, symbols=6771, strings=493, xrefs=0, structs=56, call_edges=139, decompiled_fns=36, packet_flows=0, opcodes=0
 
-## Funções Descompiladas (Ghidra DecompInterface)
+## Decompiled functions (Ghidra DecompInterface)
 ### `CreateScriptSystem` (`1800054d0`) — `longlong * CreateScriptSystem(undefined8 param_1, longlong param_2, longlong param_3, undefined8 param_4)`
 - Callers (0): `` | Callees (21): `FUN_180011c30, FUN_180001160, FUN_180009d20, FUN_18001aed0, FUN_18001da50`
 ```c
@@ -589,8 +591,8 @@ void _alloca_probe(void)
 
 ```
 
-## Seções PE
-| Seção | VirtualAddr | RawSize | Entropia |
+## PE sections
+| Section | VirtualAddr | RawSize | Entropy |
 |---|---|---:|---:|
 | `.text` | `0x1000` | 140800 | 6.1783 |
 | `.rdata` | `0x24000` | 35840 | 5.1743 |

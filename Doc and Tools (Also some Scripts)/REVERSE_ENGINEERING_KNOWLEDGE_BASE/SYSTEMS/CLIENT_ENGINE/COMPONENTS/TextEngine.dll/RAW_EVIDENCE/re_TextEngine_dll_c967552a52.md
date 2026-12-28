@@ -1,16 +1,18 @@
-# Relatório de Engenharia Reversa — TextEngine.dll
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/COMPONENTS/TextEngine.dll/RAW_EVIDENCE/re_TextEngine_dll_c967552a52.md)
 
-- **Sessão:** `re-f94f99e004264dd18583d9179e9c5b89`
-- **Arquivo:** `\\?\D:\GameForge\aionclassic\bin64\TextEngine.dll`
+# Reverse engineering report — TextEngine.dll
+
+- **Session:** `re-f94f99e004264dd18583d9179e9c5b89`
+- **File:** `\\?\D:\GameForge\aionclassic\bin64\TextEngine.dll`
 - **SHA-256:** `c967552a52992dc6a44e51bf1ce79365add151b7e237e5ddc8ca1fb43858abf8`
-- **Tamanho:** 78848 bytes
-- **Arquitetura:** `x86_64` (PE64=true)
-- **Entropia Global:** `4.2119`
-- **Protegido/Empacotado:** `false`
-- **Ghidra Executado:** `true` (versão `12.1.4`)
-- **Totais Extraídos:** funções=240, símbolos=1462, strings=78, xrefs=0, structs=40, call_edges=75, decompiled_fns=30, packet_flows=0, opcodes=0
+- **Size:** 78848 bytes
+- **Architecture:** `x86_64` (PE64=true)
+- **Global entropy:** `4.2119`
+- **Protected/Packed:** `false`
+- **Ghidra run:** `true` (version `12.1.4`)
+- **Extracted totals:** functions=240, symbols=1462, strings=78, xrefs=0, structs=40, call_edges=75, decompiled_fns=30, packet_flows=0, opcodes=0
 
-## Funções Descompiladas (Ghidra DecompInterface)
+## Decompiled functions (Ghidra DecompInterface)
 ### `vsnprintf` (`180009120`) — `int vsnprintf(char * _DstBuf, size_t _MaxCount, char * _Format, va_list _ArgList)`
 - Callers (0): `` | Callees (2): `__stdio_common_vsprintf, thunk_FUN_180009110`
 ```c
@@ -472,8 +474,8 @@ void __cdecl __security_check_cookie(uintptr_t _StackCookie)
 
 ```
 
-## Seções PE
-| Seção | VirtualAddr | RawSize | Entropia |
+## PE sections
+| Section | VirtualAddr | RawSize | Entropy |
 |---|---|---:|---:|
 | `.text` | `0x1000` | 56832 | 4.0515 |
 | `.rdata` | `0xF000` | 11264 | 2.3371 |
