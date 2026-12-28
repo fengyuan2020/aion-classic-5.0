@@ -1,88 +1,90 @@
-# Histórico de análises migradas
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SESSIONS/ANALYSIS_HISTORY.md)
 
-Migração: 2026-12-13T18:30:08-03:00
+# Migrated analysis history
 
-- Cache do gerador preservado: 11 registros.
-- Sessões do gerador preservadas: 20.
-- Linhas de evidência RTTI preservadas: 14993.
-- Projetos Ghidra catalogados/backup: 5.
-- Arquivos do cliente: 6581; membros em PAK: 29161.
+Migration: 2026-12-13T18:30:08-03:00
 
-## Evidências RTTI por classe
+- Generator cache preserved: 11 records.
+- Generator sessions preserved: 20.
+- RTTI evidence rows preserved: 14993.
+- Ghidra projects cataloged/backed up: 5.
+- Client files: 6581; PAK members: 29161.
 
-- INSTANCE / RTTI_CLASS / DIRECT: 2141
-- INSTANCE / RTTI_CLASS / INDIRECT: 371
-- PROTOCOL / GHIDRA_PSEUDOCODE / DIRECT: 256
-- QUEST / RTTI_CLASS / DIRECT: 12225
-
-O status `COMPLETED` do aplicativo original é estado de execução; a base usa `PARTIAL` onde a cobertura de pseudocódigo/extração é limitada.
-
-## Ghidra função 2026-12-13T18:42:46-03:00
-
-- Binário SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
-- Função/endereço: `FUN_180001000` / `180001000`
-- Projeto persistente: `45cffb70e2733c01`
-- Estado: `COMPLETE`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_180001000_b40254ccb3e9.json`
-
-## Sincronização do gerador 2026-12-13T18:56:17-03:00
-
-
-- Cache do gerador preservado: 11 registros.
-- Sessões do gerador preservadas: 20.
-- Linhas de evidência RTTI preservadas: 14993.
-- Projetos Ghidra catalogados/backup: 5.
-- Arquivos do cliente: 6581; membros em PAK: 29161.
-
-## Evidências RTTI por classe
+## RTTI evidence by class
 
 - INSTANCE / RTTI_CLASS / DIRECT: 2141
 - INSTANCE / RTTI_CLASS / INDIRECT: 371
 - PROTOCOL / GHIDRA_PSEUDOCODE / DIRECT: 256
 - QUEST / RTTI_CLASS / DIRECT: 12225
 
-O status `COMPLETED` do aplicativo original é estado de execução; a base usa `PARTIAL` onde a cobertura de pseudocódigo/extração é limitada.
+The original application’s `COMPLETED` status describes execution; the knowledge base uses `PARTIAL` where pseudocode or extraction coverage is limited.
 
-## Ghidra função 2026-12-13T18:57:35-03:00
+## Ghidra function 2026-12-13T18:42:46-03:00
 
-- Binário SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
-- Função/endereço: `FUN_180001000` / `180001000`
-- Projeto persistente: `45cffb70e2733c01`
-- Estado: `COMPLETE`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_180001000_46d3ed35d993.json`
+- Binary SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
+- Function/address: `FUN_180001000` / `180001000`
+- Persistent project: `45cffb70e2733c01`
+- Status: `COMPLETE`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_180001000_b40254ccb3e9.json`
 
-## Sincronização do gerador 2026-12-13T19:02:44-03:00
+## Generator synchronization 2026-12-13T18:56:17-03:00
 
 
-- Cache do gerador preservado: 11 registros.
-- Sessões do gerador preservadas: 20.
-- Linhas de evidência RTTI preservadas: 14993.
-- Projetos Ghidra catalogados/backup: 5.
-- Arquivos do cliente: 6581; membros em PAK: 29161.
+- Generator cache preserved: 11 records.
+- Generator sessions preserved: 20.
+- RTTI evidence rows preserved: 14993.
+- Ghidra projects cataloged/backed up: 5.
+- Client files: 6581; PAK members: 29161.
 
-## Evidências RTTI por classe
+## RTTI evidence by class
 
 - INSTANCE / RTTI_CLASS / DIRECT: 2141
 - INSTANCE / RTTI_CLASS / INDIRECT: 371
 - PROTOCOL / GHIDRA_PSEUDOCODE / DIRECT: 256
 - QUEST / RTTI_CLASS / DIRECT: 12225
 
-O status `COMPLETED` do aplicativo original é estado de execução; a base usa `PARTIAL` onde a cobertura de pseudocódigo/extração é limitada.
+The original application’s `COMPLETED` status describes execution; the knowledge base uses `PARTIAL` where pseudocode or extraction coverage is limited.
 
-## Ghidra função 2026-12-13T19:08:47-03:00
+## Ghidra function 2026-12-13T18:57:35-03:00
 
-- Binário SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
-- Função/endereço: `CreateScriptSystem` / `1800054d0`
-- Projeto persistente: `45cffb70e2733c01`
-- Estado: `COMPLETE`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_1800054d0_7166104f2fdf_1fe6f827.json`
+- Binary SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
+- Function/address: `FUN_180001000` / `180001000`
+- Persistent project: `45cffb70e2733c01`
+- Status: `COMPLETE`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_180001000_46d3ed35d993.json`
 
-## Ghidra função 2026-12-13T19:13:35-03:00
+## Generator synchronization 2026-12-13T19:02:44-03:00
 
-- Binário SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
-- Função/endereço: `CreateScriptSystem` / `1800054d0`
-- Projeto persistente: `45cffb70e2733c01`
-- Estado: `COMPLETE`
-- Campos coletados: `outgoing_references`
-- Campos reutilizados: `incoming_references, pseudocode`
-- Evidência: `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_1800054d0_7166104f2fdf_a28f90ad.json`
+
+- Generator cache preserved: 11 records.
+- Generator sessions preserved: 20.
+- RTTI evidence rows preserved: 14993.
+- Ghidra projects cataloged/backed up: 5.
+- Client files: 6581; PAK members: 29161.
+
+## RTTI evidence by class
+
+- INSTANCE / RTTI_CLASS / DIRECT: 2141
+- INSTANCE / RTTI_CLASS / INDIRECT: 371
+- PROTOCOL / GHIDRA_PSEUDOCODE / DIRECT: 256
+- QUEST / RTTI_CLASS / DIRECT: 12225
+
+The original application’s `COMPLETED` status describes execution; the knowledge base uses `PARTIAL` where pseudocode or extraction coverage is limited.
+
+## Ghidra function 2026-12-13T19:08:47-03:00
+
+- Binary SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
+- Function/address: `CreateScriptSystem` / `1800054d0`
+- Persistent project: `45cffb70e2733c01`
+- Status: `COMPLETE`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_1800054d0_7166104f2fdf_1fe6f827.json`
+
+## Ghidra function 2026-12-13T19:13:35-03:00
+
+- Binary SHA-256: `45cffb70e2733c01c47d9d6b7c8a93fef125aaf26a42dedae2dd2d10473b8c59`
+- Function/address: `CreateScriptSystem` / `1800054d0`
+- Persistent project: `45cffb70e2733c01`
+- Status: `COMPLETE`
+- Fields collected: `outgoing_references`
+- Fields reused: `incoming_references, pseudocode`
+- Evidence (recorded path): `Ferramentas e Documentos/REVERSE_ENGINEERING_KNOWLEDGE_BASE/REA/EVIDENCE/ghidra_45cffb70e2733c01_1800054d0_7166104f2fdf_a28f90ad.json`
