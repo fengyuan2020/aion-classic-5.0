@@ -1,3 +1,5 @@
-# Arquitetura observada — engine do cliente
+[![Leia em Português](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../Documenta%C3%A7%C3%A3o/pt-BR/RE/SYSTEMS/CLIENT_ENGINE/ARCHITECTURE.md)
 
-Os exports identificam módulos CryEngine no cliente e fornecem dados por DLL. A evidência migrada não confirma um grafo de dependências completo entre módulos.
+# Observed architecture — client engine
+
+The exports identify CryEngine modules in the client and provide per-DLL data. The migrated evidence does not confirm a complete dependency graph between modules.
