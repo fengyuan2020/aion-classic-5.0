@@ -1,34 +1,37 @@
-# Política de Segurança e Divulgação de Vulnerabilidades — Aion Classic 5.0 (Lost Academy Group)
+[🇧🇷 **Português**](../Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Documenta%C3%A7%C3%A3o/pt-BR/.github/SECURITY.md)
 
-A segurança do ecossistema **Aion Classic 5.0 — Lost Academy Group** baseia-se na arquitetura autoritativa no servidor (**Zero-Trust Client Architecture**) e na higienização estrita de configurações versionadas.
+# Security Policy and Vulnerability Disclosure — Aion Classic 5.0 (Lost Academy Group)
+
+The security of the **Aion Classic 5.0 — Lost Academy Group** ecosystem is based on server-authoritative architecture (**Zero-Trust Client Architecture**) and strict sanitation of version-controlled configuration.
 
 ---
 
-## 1. Versões e Componentes com Suporte Ativo
+## 1. Actively Supported Versions and Components
 
-| Componente | Tecnologia | Status de Suporte |
+| Component | Technology | Support status |
 | :--- | :--- | :---: |
-| **Backend Java 25 (`commons`, `login-server`, `chat-server`)** | Java 25 LTS (jdk-25.0.2) | Suportado |
-| **GameServer GameForge (`game-server-gameforge` - GSID 1)** | Java 25 LTS / DB `aionclassic_gs` | Suportado (Padrão) |
-| **Proxy Hook Standalone (`version.dll`)** | C/C++ (MSVC v143 x64/x86) | Suportado |
-| **Versões legadas Java (8 / 11 / 17 / 21) ou dependências Javolution** | — | Descontinuado |
+| **Java 25 backend (`commons`, `login-server`, `chat-server`)** | Java 25 LTS (jdk-25.0.2) | Supported |
+| **GameServer GameForge (`game-server-gameforge` - GSID 1)** | Java 25 LTS / DB `aionclassic_gs` | Supported (default) |
+| **Standalone proxy hook (`version.dll`)** | C/C++ (MSVC v143 x64/x86) | Supported |
+| **Legacy Java versions (8 / 11 / 17 / 21) or Javolution dependencies** | — | Discontinued |
 
 ---
 
-## 2. Como Reportar Vulnerabilidades
+## 2. Reporting Vulnerabilities
 
-**NUNCA abra uma Issue pública para relatar vulnerabilidades de segurança exploráveis.**
+**NEVER open a public issue to report exploitable security vulnerabilities.**
 
-Para reportar problemas de segurança:
-1. Utilize o canal oficial privado do GitHub: **[Report a Vulnerability (GitHub Security Advisories)](https://github.com/kamidaki/aion-classic-5.0/security/advisories/new)**.
-2. Forneça uma descrição detalhada do problema, passos exatos para reproduzir e impacto observado.
-3. Evite publicar credenciais, dumps de memória sensíveis ou payloads de ataque em comentários públicos.
+To report security problems:
+
+1. Use the official private GitHub channel: **[Report a Vulnerability (GitHub Security Advisories)](https://github.com/kamidaki/aion-classic-5.0/security/advisories/new)**.
+2. Provide a detailed description, exact reproduction steps, and the observed impact.
+3. Avoid publishing credentials, sensitive memory dumps, or attack payloads in public comments.
 
 ---
 
-## 3. Diretrizes de Segurança do Repositório
+## 3. Repository Security Guidelines
 
-* **Sem Credenciais Reais no Repositório:** `database.properties`, `network.properties` e `config-example.json` utilizam exclusivamente valores locais de exemplo (`127.0.0.1:3306`, usuário/senha `LostAcademyGroup`). O arquivo local `Emulador - Produto Final/Config/config.json`, credenciais reais, tokens e chaves privadas nunca devem ser submetidos.
-* **Isolamento de Rede Local:** Painel de controle e endpoints administrativos locais devem permanecer restritos ao loopback (`127.0.0.1`).
-* **Validação de Rede NIO e GeoIP:** `GeoIPFilterService` e deserializadores de pacotes mantêm verificação estrita de limites de buffer.
-* **Registro de Vulnerabilidades Mitigadas:** Consulte [`Ferramentas e Documentos/docs/AUDITORIA_VULNERABILIDADES.md`](../Ferramentas%20e%20Documentos/docs/AUDITORIA_VULNERABILIDADES.md).
+* **No real credentials in the repository:** `database.properties`, `network.properties`, and `config-example.json` use local example values only (`127.0.0.1:3306`, username/password `LostAcademyGroup`). The local `Emulador Compilado - Compiled Emulator (For Use)/Config/config.json`, real credentials, tokens, and private keys must never be submitted.
+* **Local network isolation:** the control panel and local administrative endpoints must remain restricted to loopback (`127.0.0.1`).
+* **NIO network and GeoIP validation:** `GeoIPFilterService` and packet deserializers maintain strict buffer bounds checks.
+* **Mitigated vulnerability record:** consult `AUDITORIA_VULNERABILIDADES.md`.

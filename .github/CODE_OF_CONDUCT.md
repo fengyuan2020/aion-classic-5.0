@@ -1,61 +1,62 @@
-# Código de Conduta Contributor Covenant — AION CLASSIC 5.0 EMULADOR
+[🇧🇷 **Português**](../Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Documenta%C3%A7%C3%A3o/pt-BR/.github/CODE_OF_CONDUCT.md)
 
-## 1. Nosso Compromisso
+# Contributor Covenant Code of Conduct — AION CLASSIC 5.0 EMULATOR
 
-Nós, como membros, colaboradores e mantenedores, assumimos o compromisso de tornar a participação na comunidade do **Aion Classic 5.0 — Emulador Oficial** uma experiência livre de assédio para todos, independentemente de idade, porte físico, deficiência visível ou invisível, etnia, características sexuais, identidade e expressão de gênero, nível de experiência, educação, condição socioeconômica, nacionalidade, aparência pessoal, raça, cor, religião ou orientação sexual.
+## 1. Our Pledge
 
-Comprometemo-nos a agir e interagir de maneiras que contribuam para uma comunidade técnica aberta, acolhedora, diversa, inclusiva e com rigor científico incomparável, dedicada à **preservação histórica de sistemas distribuídos e à engenharia reversa limpa** de protocolos e binários oficiais do Aion Classic 5.0 Gameforge.
+We, as members, contributors, and maintainers, pledge to make participation in the **Aion Classic 5.0 — Official Emulator** community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socioeconomic status, nationality, personal appearance, race, color, religion, or sexual orientation.
 
----
-
-## 2. Nossos Padrões
-
-Exemplos de comportamentos que contribuem para um ambiente positivo e de alto nível em nossa comunidade incluem:
-
-* Demonstrar empatia e cordialidade técnica com outras pessoas.
-* Respeitar opiniões, pontos de vista e discussões empíricas de engenharia.
-* Oferecer e aceitar retornos técnicos construtivos baseados em evidências concretas.
-* Manter padrões rigorosos de engenharia reversa:
-  - **Fidelidade visual, mecânica e de protocolo 1:1** com o cliente e servidor oficial Aion Classic Gameforge.
-  - **Validação obrigatória com ferramentas profissionais**: Descompilação e análise estática via **Ghidra** e captura e análise de tráfego de pacotes via **Wireshark**.
-  - **Foco Exclusivo no GameForge GSID 1**: Contribuições destinam-se exclusivamente à reprodução fiel do servidor oficial Aion Classic EU (Gameforge GSID 1), à infraestrutura compartilhada necessária ou ao sistema multilínguas.
-  - **Zero dados fictícios (Zero Mock Data)**: NUNCA criar *fallbacks* estáticos ou *bypasses* em código Java para simular templates ausentes; a correção canônica é sempre nos dados XML oficiais.
-  - **Portabilidade pura**: Zero caminhos fixos de disco (`C:\`, `D:\`) e padronização completa em Java 25 LTS.
-* Focar no que é melhor para o projeto de preservação histórica, estabilidade técnica e para a comunidade.
-
-Exemplos de comportamentos inaceitáveis incluem:
-
-* Uso de linguagem ou imagens de conteúdo depreciativo, assédio, investidas inconvenientes ou comportamento predatório.
-* Comentários insultuosos, ataques pessoais, discussões políticas e provocações destrutivas (*trolling*).
-* Publicação de informações privadas de terceiros (*doxxing*), como endereços físicos ou eletrônicos, sem consentimento explícito.
-* Solicitação ou oferecimento de downloads de clientes comerciais completos ou instaladores proprietários protegidos por direitos autorais (tolerância zero à pirataria).
-* Tentativa de monetização, comércio de pacotes de dados, exploração comercial ou venda de acessos ao emulador.
-* Envio de Pull Requests sem testes práticos, sem evidências oficiais, sem imagens comprobatórias, ou misturando múltiplos sistemas ou múltiplos GameServers em uma única submissão.
-* Introdução intencional de código malicioso, portas dos fundos (*backdoors*), ganchos de trapaça (*cheats*) ou desvios de protocolo na base de código.
+We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive technical community with rigorous scientific standards, dedicated to the **historical preservation of distributed systems and clean reverse engineering** of official Aion Classic 5.0 Gameforge protocols and binaries.
 
 ---
 
-## 3. Responsabilidades de Aplicação
+## 2. Our Standards
 
-Os mantenedores do projeto são responsáveis por esclarecer e fazer cumprir nossos padrões de comportamento aceitável e tomarão ações corretivas apropriadas, justas e imediatas em resposta a qualquer comportamento que considerem inadequado, ameaçador, ofensivo ou tecnicamente danoso ao repositório.
+Examples of behavior that contributes to a positive and high-quality community environment include:
 
-Os mantenedores têm o direito e a responsabilidade de remover, editar ou rejeitar comentários, commits, código, edições de wiki, issues e Pull Requests que não estejam alinhados a este Código de Conduta ou às regras de engenharia descritas em [`CONTRIBUTING.md`](../CONTRIBUTING.md), comunicando os motivos das decisões técnicas quando apropriado.
+* Showing empathy and technical courtesy to others.
+* Respecting opinions, viewpoints, and empirical engineering discussions.
+* Giving and accepting constructive technical feedback based on concrete evidence.
+* Maintaining rigorous reverse-engineering standards:
+  - **1:1 visual, mechanical, and protocol fidelity** to the official Aion Classic Gameforge client and server.
+  - **Required validation using professional tools**: decompilation and static analysis using **Ghidra**, and packet traffic capture and analysis using **Wireshark**.
+  - **Exclusive focus on GameForge GSID 1**: contributions are intended exclusively for faithful reproduction of the official Aion Classic EU server (Gameforge GSID 1), its required shared infrastructure, or the multilingual system.
+  - **Zero mock data**: NEVER create static fallbacks or bypasses in Java code to simulate missing templates; the canonical correction is always in the official XML data.
+  - **Pure portability**: no hardcoded disk paths (`C:\`, `D:\`) and full standardization on Java 25 LTS.
+* Focusing on what is best for the historical preservation project, technical stability, and the community.
+
+Examples of unacceptable behavior include:
+
+* Using derogatory language or imagery, harassment, unwelcome advances, or predatory behavior.
+* Insulting comments, personal attacks, political arguments, and destructive trolling.
+* Publishing others' private information (doxxing), such as physical or email addresses, without explicit consent.
+* Requesting or offering downloads of complete commercial clients or copyrighted proprietary installers (zero tolerance for piracy).
+* Attempts to monetize, trade data packages, commercially exploit, or sell access to the emulator.
+* Submitting pull requests without practical tests, official evidence, or supporting images, or mixing multiple systems or GameServers in one submission.
+* Intentionally introducing malicious code, backdoors, cheats, or protocol deviations into the codebase.
 
 ---
 
-## 4. Escopo
+## 3. Enforcement Responsibilities
 
-Este Código de Conduta aplica-se a todos os espaços do projeto, incluindo GitHub Issues, Pull Requests, Discussions, Revisões de Código, arquivos de documentação, bem como no servidor oficial do Discord e eventos em que um indivíduo esteja representando oficialmente o projeto em espaços públicos.
+Project maintainers are responsible for clarifying and enforcing standards of acceptable behavior and will take appropriate, fair, and prompt corrective action in response to behavior they consider inappropriate, threatening, offensive, or technically harmful to the repository.
 
----
-
-## 5. Aplicação e Denúncias
-
-Casos de comportamento abusivo, assédio ou qualquer conduta inaceitável podem ser reportados diretamente ao mantenedor principal do projeto (`@kamidaki`) através dos canais de contato oficiais do repositório no GitHub. Todas as reclamações serão analisadas e investigadas com prontidão, imparcialidade e sigilo.
+Maintainers have the right and responsibility to remove, edit, or reject comments, commits, code, wiki edits, issues, and pull requests that are inconsistent with this Code of Conduct or the engineering rules in [`CONTRIBUTING.md`](../CONTRIBUTING.md), communicating the reasons for technical decisions where appropriate.
 
 ---
 
-## 6. Atribuição
+## 4. Scope
 
-Este Código de Conduta é adaptado do [Contributor Covenant](https://www.contributor-covenant.org/pt-br/version/2/1/code_of_conduct/), versão 2.1, complementado com os requisitos técnicos específicos de engenharia reversa e isolamento arquitetural do projeto Aion Classic 5.0.
+This Code of Conduct applies to all project spaces, including GitHub issues, pull requests, discussions, code reviews, and documentation, as well as the official Discord server and events where an individual officially represents the project in public spaces.
 
+---
+
+## 5. Enforcement and Reporting
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported directly to the lead maintainer (`@kamidaki`) through the repository's official GitHub contact channels. All complaints will be reviewed and investigated promptly, impartially, and confidentially.
+
+---
+
+## 6. Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/pt-br/version/2/1/code_of_conduct/), version 2.1, supplemented with the Aion Classic 5.0 project's specific reverse-engineering and architectural isolation requirements.
