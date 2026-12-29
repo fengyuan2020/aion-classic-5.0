@@ -1,34 +1,36 @@
-# Auditoria detalhada das skills Classic 5.0
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Programas%20e%20Automa%C3%A7%C3%B5es/parsersXML/auditoria_legado_skills_50.md)
 
-Esta auditoria não altera os dados. Divergência em relação ao cliente não prova, sozinha, origem na 4.8. Aliases e regras do servidor exigem confirmação semântica.
+# Detailed Audit of Classic 5.0 Skills
 
-## Escopo e conclusão
+This audit does not modify data. A difference from the client does not, by itself, prove a 4.8 origin. Aliases and server rules require semantic confirmation.
 
-Foram comparadas 12114 definições oficiais com 12139 templates do servidor, 3969 IDs presentes na árvore de jogadores e 31523 registros de aprendizado. Também foram examinados o registro JAXB, implementações de efeitos Java e os geradores XML.
+## Scope and Conclusion
 
-A migração anterior não encerrou a compatibilidade 5.0. Ainda há efeitos oficiais ausentes, conversões sem equivalência e implementações incompletas. Os 62 casos estruturais do relatório anterior não eram o total de pendências. As categorias abaixo se sobrepõem: seus totais não devem ser somados.
+A total of 12,114 official definitions were compared with 12,139 server templates, 3,969 IDs in the player skill tree, and 31,523 learning records. The JAXB registry, Java effect implementations, and XML generators were also examined.
 
-## Estado das correções
+The previous migration did not complete Classic 5.0 compatibility. Official effects are still missing, some conversions have no equivalent, and some implementations are incomplete. The 62 structural cases in the previous report were not the total number of pending issues. The categories below overlap; their totals must not be added together.
 
-- As funções ADD/PERCENT, incluindo a passiva 2750 do Brawler, estão sincronizadas com os pares explícitos R2/R4 e flags R6/R7 do cliente.
-- As restrições de armas e a permissão de movimento das skills presentes na árvore de jogadores estão sincronizadas. Divergências de arma remanescentes pertencem a NPCs; WeaponCondition não as valida para NPCs.
-- As skills 724, 2088, 2189 e 2206 receberam o DispelDebuffPhysical oficial que estava ausente.
-- **4448 e outras seis passivas do Soul Reaper:** o segundo efeito agora usa StatSynergy com fonte, destino e razão oficiais; o motor recalcula o bônus a partir do atributo atual.
-- **Blending do Soul Reaper:** seis passivas combinadas são concedidas e removidas pelas combinações oficiais de aprendizado. As cinco graduações de Blade Assault agora compartilham o contador oficial e disparam a skill combinada no segundo acúmulo.
-- **2521–2523 — Utility:** os templates usam uma classe cujo applyEffect está vazio. Registro JAXB e XML válido não garantem execução do efeito.
+## Correction Status
 
-## Riscos nos geradores e na atualização anterior
+- ADD/PERCENT functions, including Brawler passive 2750, are synchronized with the client's explicit R2/R4 pairs and R6/R7 flags.
+- Weapon restrictions and movement permission for skills in the player skill tree are synchronized. Remaining weapon divergences belong to NPCs; `WeaponCondition` does not validate them for NPCs.
+- Skills 724, 2088, 2189, and 2206 received the missing official `DispelDebuffPhysical`.
+- **4448 and six other Soul Reaper passives:** the second effect now uses `StatSynergy` with the official source, destination, and ratio; the engine recalculates the bonus from the current stat.
+- **Soul Reaper Blending:** six combined passives are granted and removed by the official learning combinations. The five Blade Assault grades now share the official counter and trigger the combined skill on the second stack.
+- **2521–2523 — Utility:** the templates use a class whose `applyEffect` is empty. JAXB registration and valid XML do not guarantee that the effect executes.
 
-- build_50_player_skill_effects.py não gera mais PHYSICAL_ATTACK/ADD/10, NPC 200000, duração ou valor genérico para efeitos desconhecidos. Tipos não traduzidos permanecem como pendência.
-- rebuild_50_skill_effects.py aprende correspondências a partir dos templates 4.8 por frequência estatística. Uma correspondência frequente não prova equivalência para todos os tipos e parâmetros 5.0.
-- refresh_50_skills.py preserva atributos sem fonte explícita para não apagar comportamento ainda não compreendido. ADD/PERCENT e as flags R6/R7 já são tratadas separadamente.
-- ShapeChange e Polymorph têm classes Java distintas; Polymorph altera também a tribo do NPC. O alias usado na atualização anterior não demonstra equivalência de comportamento.
+## Risks in the Generators and Previous Update
 
-## Como interpretar os números
+- `build_50_player_skill_effects.py` no longer generates `PHYSICAL_ATTACK/ADD/10`, NPC 200000, a duration, or a generic value for unknown effects. Untranslated types remain pending.
+- `rebuild_50_skill_effects.py` learns mappings from 4.8 templates by statistical frequency. A frequent mapping does not prove equivalence for every 5.0 type and parameter.
+- `refresh_50_skills.py` preserves attributes with no explicit source to avoid erasing behavior that is not yet understood. ADD/PERCENT and R6/R7 flags are already handled separately.
+- ShapeChange and Polymorph have distinct Java classes; Polymorph also changes the NPC's tribe. The alias used in the previous update does not demonstrate behavioral equivalence.
 
-Ausência de efeito e diferença de campo explícito são evidências diretas. Conversão de tipo, atributo sem fonte, motion e política de aprendizado exigem revisão semântica. A divergência de nameId inclui IDs ausentes e IDs diferentes; não mede a qualidade da tradução textual.
+## How to Read the Counts
 
-| Achado | Ocorrências | Skills | Skills de jogadores |
+A missing effect and a difference in an explicit field are direct evidence. Type conversion, an attribute with no source, motion, and learning policy require semantic review. The `nameId` divergence count includes missing IDs and mismatched IDs; it does not measure translation quality.
+
+| Finding | Occurrences | Skills | Player Skills |
 |---|---:|---:|---:|
 | definicao_cliente_sem_template | 1 | 1 | 0 |
 | template_sem_definicao_cliente | 26 | 26 | 0 |
@@ -39,125 +41,127 @@ Ausência de efeito e diferença de campo explícito são evidências diretas. C
 | corrente_divergente | 44 | 19 | 0 |
 | tipo_efeito_sem_equivalencia | 79 | 69 | 0 |
 | preefeito_sem_condicao_cliente | 12 | 12 | 4 |
-| restricao_arma_divergente | 4878 | 4878 | 0 |
+| restricao_arma_divergente | 4,878 | 4,878 | 0 |
 | efeito_sem_slot_oficial | 6 | 6 | 0 |
 | posicao_efeito_duplicada | 1 | 1 | 0 |
 | arvore_divergente | 916 | 33 | 33 |
 
-Classes Java com implementação vazia: 8.
+Eight Java classes have empty implementations.
 
-A árvore foi comparada usando a tradução de classes do gerador atual; esta comparação não valida a própria tradução.
-A comparação de motions mede nomes e disponibilidade em motion_times.xml; não comprova, sozinha, animação incorreta no cliente. Os 26 templates sem definição oficial não aparecem na árvore de jogadores, e a busca por atributos skill_id/skillId/skillid não encontrou referências a eles nos demais XMLs; isso não basta para autorizar sua remoção.
+The skill tree was compared using the current generator's class translation; this comparison does not validate the translation itself.
+The motion comparison measures names and availability in `motion_times.xml`; by itself, it does not prove that an animation is incorrect in the client. The 26 templates without an official definition do not appear in the player skill tree, and searches for `skill_id`/`skillId`/`skillid` attributes found no references to them in other XML files; this is not sufficient to authorize their removal.
 
-## Ordem recomendada para correção
+## Recommended Correction Order
 
-1. Remover dos geradores as substituições e valores inventados; tipos desconhecidos devem produzir pendência identificada.
-2. Corrigir funções de atributos, contribuições de StatBoost, restrições e efeitos ausentes com tradução confirmada; preservar efeitos ainda não compreendidos.
-3. Implementar os efeitos 5.0 especiais no motor, começando por StatSynergy e Blending de Soul Reaper; corrigir Utility e resolver Control/FlyBoost/RadarAngle.
-4. Revisar motion_times, identificadores de texto e política de aprendizado. Validar por classe e tipo de efeito em combate, comparando com capturas oficiais quando disponíveis.
+1. Remove invented substitutions and values from generators; unknown types must produce a clearly identified pending item.
+2. Fix attribute functions, StatBoost contributions, restrictions, and missing effects when the translation is confirmed; preserve effects that are not yet understood.
+3. Implement special 5.0 effects in the engine, starting with Soul Reaper StatSynergy and Blending; fix Utility and resolve Control/FlyBoost/RadarAngle.
+4. Review motion times, text identifiers, and learning policy. Validate by class and effect type in combat, comparing with official captures when available.
 
-## Limites da validação
+## Validation Limits
 
-Esta etapa é uma análise estática. Não houve teste de combate nem demonstração de equivalência com Game.dll. A classificação de skills de jogadores segue a árvore atual do servidor. Nenhum template, Java ou binário foi alterado pela execução deste auditor.
+This phase is a static analysis. No combat testing or equivalence with Game.dll was demonstrated. Player-skill classification follows the current server tree. This auditor run did not modify any template, Java source, or binary.
 
-## Exemplos por categoria
+## Examples by Category
 
 ### definicao_cliente_sem_template
 
-- `50068` / `action_pet_pc_doping3`: `template` servidor `None`; cliente `action_pet_pc_doping3`. divergência direta.
+- `50068` / `action_pet_pc_doping3`: server `template` is `None`; client definition is `action_pet_pc_doping3`. Direct divergence.
 
 ### template_sem_definicao_cliente
 
-- `418` / `kn_grandprotection_g2`: `template` servidor `KN_GRANDPROTECTION_G2`; cliente `None`. ausência confirmada; origem histórica a confirmar.
-- `459` / `kn_avengingblade_g4`: `template` servidor `KN_AVENGINGBLADE_G4`; cliente `None`. ausência confirmada; origem histórica a confirmar.
-- `460` / `kn_grandprotection_g3`: `template` servidor `KN_GRANDPROTECTION_G3`; cliente `None`. ausência confirmada; origem histórica a confirmar.
-- `854` / `as_hellsblade_g3`: `template` servidor `AS_HELLSBLADE_G3`; cliente `None`. ausência confirmada; origem histórica a confirmar.
-- `993` / `cl_soniceruption_g5`: `template` servidor `CL_SONICERUPTION_G5`; cliente `None`. ausência confirmada; origem histórica a confirmar.
+- `418` / `kn_grandprotection_g2`: server `template` is `KN_GRANDPROTECTION_G2`; client is `None`. Confirmed absence; historical origin needs confirmation.
+- `459` / `kn_avengingblade_g4`: server `template` is `KN_AVENGINGBLADE_G4`; client is `None`. Confirmed absence; historical origin needs confirmation.
+- `460` / `kn_grandprotection_g3`: server `template` is `KN_GRANDPROTECTION_G3`; client is `None`. Confirmed absence; historical origin needs confirmation.
+- `854` / `as_hellsblade_g3`: server `template` is `AS_HELLSBLADE_G3`; client is `None`. Confirmed absence; historical origin needs confirmation.
+- `993` / `cl_soniceruption_g5`: server `template` is `CL_SONICERUPTION_G5`; client is `None`. Confirmed absence; historical origin needs confirmation.
 
 ### efeito_oficial_ausente
 
-- `203` / `Enchant_Effect_COMBINE_60_ProcDamageReduce`: `effect1` servidor `None`; cliente `Statup`. divergência direta.
-- `203` / `Enchant_Effect_COMBINE_60_ProcDamageReduce`: `effect2` servidor `None`; cliente `DRBoost`. divergência direta.
-- `204` / `Enchant_Effect_COMBINE_65_4CCDuration`: `effect1` servidor `None`; cliente `Statup`. divergência direta.
-- `204` / `Enchant_Effect_COMBINE_65_4CCDuration`: `effect2` servidor `None`; cliente `Statup`. divergência direta.
-- `205` / `Enchant_Effect_COMBINE_75_4CCDuration`: `effect1` servidor `None`; cliente `Statup`. divergência direta.
+- `203` / `Enchant_Effect_COMBINE_60_ProcDamageReduce`: server `effect1` is `None`; client is `Statup`. Direct divergence.
+- `203` / `Enchant_Effect_COMBINE_60_ProcDamageReduce`: server `effect2` is `None`; client is `DRBoost`. Direct divergence.
+- `204` / `Enchant_Effect_COMBINE_65_4CCDuration`: server `effect1` is `None`; client is `Statup`. Direct divergence.
+- `204` / `Enchant_Effect_COMBINE_65_4CCDuration`: server `effect2` is `None`; client is `Statup`. Direct divergence.
+- `205` / `Enchant_Effect_COMBINE_75_4CCDuration`: server `effect1` is `None`; client is `Statup`. Direct divergence.
 
 ### motion_divergente
 
-- `621` / `RA_Light_BlazingTrap_G1`: `motion` servidor `ThrowTrap`; cliente `TrapFire`. motion oficial disponível no servidor.
-- `622` / `RA_Dark_BlazingTrap_G1`: `motion` servidor `ThrowTrap`; cliente `TrapFire`. motion oficial disponível no servidor.
-- `623` / `RA_Light_BlazingTrap_G2`: `motion` servidor `ThrowTrap`; cliente `TrapFire`. motion oficial disponível no servidor.
-- `624` / `RA_Dark_BlazingTrap_G2`: `motion` servidor `ThrowTrap`; cliente `TrapFire`. motion oficial disponível no servidor.
-- `633` / `RA_Light_ThrowingTrap_G1`: `motion` servidor `PhBurst2`; cliente `TrapFire`. motion oficial disponível no servidor.
+- `621` / `RA_Light_BlazingTrap_G1`: server motion is `ThrowTrap`; client motion is `TrapFire`. The official motion is available on the server.
+- `622` / `RA_Dark_BlazingTrap_G1`: server motion is `ThrowTrap`; client motion is `TrapFire`. The official motion is available on the server.
+- `623` / `RA_Light_BlazingTrap_G2`: server motion is `ThrowTrap`; client motion is `TrapFire`. The official motion is available on the server.
+- `624` / `RA_Dark_BlazingTrap_G2`: server motion is `ThrowTrap`; client motion is `TrapFire`. The official motion is available on the server.
+- `633` / `RA_Light_ThrowingTrap_G1`: server motion is `PhBurst2`; client motion is `TrapFire`. The official motion is available on the server.
 
 ### atributo_preservado_sem_fonte
 
-- `646` / `RA_Stigma_TigerEye_G1`: `effect1_duration2` servidor `60000`; cliente `None`. resíduo possível; ausência não prova erro.
-- `646` / `RA_Stigma_TigerEye_G1`: `effect2_duration2` servidor `60000`; cliente `None`. resíduo possível; ausência não prova erro.
-- `646` / `RA_Stigma_TigerEye_G1`: `effect3_duration2` servidor `60000`; cliente `None`. resíduo possível; ausência não prova erro.
-- `813` / `AS_ClearFocus_G1`: `effect1_duration2` servidor `60000`; cliente `None`. resíduo possível; ausência não prova erro.
-- `829` / `AS_PoisoningIntention_G1`: `effect1_duration2` servidor `120000`; cliente `None`. resíduo possível; ausência não prova erro.
+- `646` / `RA_Stigma_TigerEye_G1`: server `effect1_duration2` is `60000`; client is `None`. Possible residue; absence does not prove an error.
+- `646` / `RA_Stigma_TigerEye_G1`: server `effect2_duration2` is `60000`; client is `None`. Possible residue; absence does not prove an error.
+- `646` / `RA_Stigma_TigerEye_G1`: server `effect3_duration2` is `60000`; client is `None`. Possible residue; absence does not prove an error.
+- `813` / `AS_ClearFocus_G1`: server `effect1_duration2` is `60000`; client is `None`. Possible residue; absence does not prove an error.
+- `829` / `AS_PoisoningIntention_G1`: server `effect1_duration2` is `120000`; client is `None`. Possible residue; absence does not prove an error.
 
 ### restricao_arma_sem_fonte
 
-- `829` / `AS_PoisoningIntention_G1`: `weapon` servidor `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; cliente `None`. restrição residual; conferir campos novos.
-- `830` / `AS_PoisoningIntention_G2`: `weapon` servidor `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; cliente `None`. restrição residual; conferir campos novos.
-- `831` / `AS_PoisoningIntention_G3`: `weapon` servidor `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; cliente `None`. restrição residual; conferir campos novos.
-- `862` / `AS_PoisoningIntention_G4`: `weapon` servidor `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; cliente `None`. restrição residual; conferir campos novos.
-- `919` / `AS_StuningIntention_G1`: `weapon` servidor `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; cliente `None`. restrição residual; conferir campos novos.
+- `829` / `AS_PoisoningIntention_G1`: server `weapon` is `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; client is `None`. Residual restriction; check the new fields.
+- `830` / `AS_PoisoningIntention_G2`: server `weapon` is `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; client is `None`. Residual restriction; check the new fields.
+- `831` / `AS_PoisoningIntention_G3`: server `weapon` is `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; client is `None`. Residual restriction; check the new fields.
+- `862` / `AS_PoisoningIntention_G4`: server `weapon` is `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; client is `None`. Residual restriction; check the new fields.
+- `919` / `AS_StuningIntention_G1`: server `weapon` is `['DAGGER', 'GREATSWORD', 'MACE', 'POLEARM', 'STAFF', 'SWORD']`; client is `None`. Residual restriction; check the new fields.
 
 ### corrente_divergente
 
-- `1629` / `EL_Dispel_G2`: `chain.category` servidor `None`; cliente `MWE_CHAINL_1TH`. divergência direta.
-- `1629` / `EL_Dispel_G2`: `chain.time` servidor `None`; cliente `5000`. divergência direta.
-- `1630` / `EL_Dispel_G3`: `chain.category` servidor `None`; cliente `MWE_CHAINL_1TH`. divergência direta.
-- `1630` / `EL_Dispel_G3`: `chain.time` servidor `None`; cliente `5000`. divergência direta.
-- `1704` / `EL_Dispel_G4`: `chain.category` servidor `None`; cliente `MWE_CHAINL_1TH`. divergência direta.
+- `1629` / `EL_Dispel_G2`: server `chain.category` is `None`; client is `MWE_CHAINL_1TH`. Direct divergence.
+- `1629` / `EL_Dispel_G2`: server `chain.time` is `None`; client is `5000`. Direct divergence.
+- `1630` / `EL_Dispel_G3`: server `chain.category` is `None`; client is `MWE_CHAINL_1TH`. Direct divergence.
+- `1630` / `EL_Dispel_G3`: server `chain.time` is `None`; client is `5000`. Direct divergence.
+- `1704` / `EL_Dispel_G4`: server `chain.category` is `None`; client is `MWE_CHAINL_1TH`. Direct divergence.
 
 ### tipo_efeito_sem_equivalencia
 
-- `1863` / `Q_Polymorph_Lehpar`: `effect1_type` servidor `shapechange`; cliente `Polymorph`. conversão exige revisão semântica.
-- `1865` / `Q_Polymorph_LehparM`: `effect1_type` servidor `shapechange`; cliente `Polymorph`. conversão exige revisão semântica.
-- `1868` / `Q_Lycan_Polymorph_M`: `effect1_type` servidor `shapechange`; cliente `Polymorph`. conversão exige revisão semântica.
-- `2252` / `Q_Polymorph_Drakan`: `effect1_type` servidor `shapechange`; cliente `Polymorph`. conversão exige revisão semântica.
-- `8197` / `Polymorph_Parrot`: `effect1_type` servidor `shapechange`; cliente `Polymorph`. conversão exige revisão semântica.
+- `1863` / `Q_Polymorph_Lehpar`: server `effect1_type` is `shapechange`; client is `Polymorph`. Conversion requires semantic review.
+- `1865` / `Q_Polymorph_LehparM`: server `effect1_type` is `shapechange`; client is `Polymorph`. Conversion requires semantic review.
+- `1868` / `Q_Lycan_Polymorph_M`: server `effect1_type` is `shapechange`; client is `Polymorph`. Conversion requires semantic review.
+- `2252` / `Q_Polymorph_Drakan`: server `effect1_type` is `shapechange`; client is `Polymorph`. Conversion requires semantic review.
+- `8197` / `Polymorph_Parrot`: server `effect1_type` is `shapechange`; client is `Polymorph`. Conversion requires semantic review.
 
 ### preefeito_sem_condicao_cliente
 
-- `2526` / `KN_DefendShield_G1`: `effect1_preeffect` servidor `1`; cliente `None`. resíduo possível.
-- `3054` / `KN_DefendShield_G2`: `effect1_preeffect` servidor `1`; cliente `None`. resíduo possível.
-- `11540` / `Classic_S_PhyCriAcc_shoulder_G2`: `effect1_preeffect` servidor `1`; cliente `None`. resíduo possível.
-- `11568` / `Classic_S_HPBlkHealBoost_torso_G2`: `effect1_preeffect` servidor `1`; cliente `None`. resíduo possível.
-- `18481` / `BNMA_Shield_HolyServant`: `effect1_preeffect` servidor `2`; cliente `None`. resíduo possível.
+- `2526` / `KN_DefendShield_G1`: server `effect1_preeffect` is `1`; client is `None`. Possible residue.
+- `3054` / `KN_DefendShield_G2`: server `effect1_preeffect` is `1`; client is `None`. Possible residue.
+- `11540` / `Classic_S_PhyCriAcc_shoulder_G2`: server `effect1_preeffect` is `1`; client is `None`. Possible residue.
+- `11568` / `Classic_S_HPBlkHealBoost_torso_G2`: server `effect1_preeffect` is `1`; client is `None`. Possible residue.
+- `18481` / `BNMA_Shield_HolyServant`: server `effect1_preeffect` is `2`; client is `None`. Possible residue.
 
 ### restricao_arma_divergente
 
-- `8193` / `Item_ReturnHome`: `weapon` servidor `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; cliente `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. divergência direta.
-- `8194` / `ACTIVATE_ENSLAVE`: `weapon` servidor `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; cliente `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. divergência direta.
-- `8195` / `Polymorph_Orc`: `weapon` servidor `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; cliente `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. divergência direta.
-- `8196` / `Dispel_Polymorph`: `weapon` servidor `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; cliente `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. divergência direta.
-- `8198` / `Item_ReturnPoint`: `weapon` servidor `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; cliente `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. divergência direta.
+- `8193` / `Item_ReturnHome`: server `weapon` is `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; client is `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. Direct divergence.
+- `8194` / `ACTIVATE_ENSLAVE`: server `weapon` is `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; client is `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. Direct divergence.
+- `8195` / `Polymorph_Orc`: server `weapon` is `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; client is `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. Direct divergence.
+- `8196` / `Dispel_Polymorph`: server `weapon` is `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; client is `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. Direct divergence.
+- `8198` / `Item_ReturnPoint`: server `weapon` is `['BOW', 'CHAINBLADE', 'DAGGER', 'DIMENSIONSWORD', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'RUNESWORD', 'SPELLBOOK', 'STAFF', 'SWORD']`; client is `['BOW', 'CHAINBLADE', 'DAGGER', 'GAUNTLET', 'GREATSWORD', 'GUN', 'MACE', 'ORB', 'POLEARM', 'SPELLBOOK', 'STAFF', 'SWORD']`. Direct divergence.
 
 ### efeito_sem_slot_oficial
 
-- `16953` / `Test_Flying_DelayDD`: `effect2` servidor `['hostileup']`; cliente `None`. estrutura residual; equivalência funcional a confirmar.
-- `19512` / `IDElemental_Prime_Buff4`: `effect2` servidor `['statdown']`; cliente `None`. estrutura residual; equivalência funcional a confirmar.
-- `19513` / `IDElemental_Prime_Buff5`: `effect2` servidor `['statdown']`; cliente `None`. estrutura residual; equivalência funcional a confirmar.
-- `19514` / `IDElemental_Prime_Buff6`: `effect2` servidor `['statdown']`; cliente `None`. estrutura residual; equivalência funcional a confirmar.
-- `19515` / `IDElemental_Prime_Buff7`: `effect2` servidor `['statdown']`; cliente `None`. estrutura residual; equivalência funcional a confirmar.
+- `16953` / `Test_Flying_DelayDD`: server `effect2` is `['hostileup']`; client is `None`. Residual structure; functional equivalence needs confirmation.
+- `19512` / `IDElemental_Prime_Buff4`: server `effect2` is `['statdown']`; client is `None`. Residual structure; functional equivalence needs confirmation.
+- `19513` / `IDElemental_Prime_Buff5`: server `effect2` is `['statdown']`; client is `None`. Residual structure; functional equivalence needs confirmation.
+- `19514` / `IDElemental_Prime_Buff6`: server `effect2` is `['statdown']`; client is `None`. Residual structure; functional equivalence needs confirmation.
+- `19515` / `IDElemental_Prime_Buff7`: server `effect2` is `['statdown']`; client is `None`. Residual structure; functional equivalence needs confirmation.
 
 ### posicao_efeito_duplicada
 
-- `16959` / `Test_GB_Stance0_MO`: `effect1` servidor `2`; cliente `1`. divergência direta.
+- `16959` / `Test_GB_Stance0_MO`: server `effect1` is `2`; client is `1`. Direct divergence.
 
 ### arvore_divergente
 
-- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '5', 'PC_ALL').autoLearn` servidor `true`; cliente `false`. segundo tradução de classes do gerador atual.
-- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '5', 'PC_ALL').skillBook` servidor `None`; cliente `true`. segundo tradução de classes do gerador atual.
-- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '6', 'PC_ALL').autoLearn` servidor `true`; cliente `false`. segundo tradução de classes do gerador atual.
-- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '6', 'PC_ALL').skillBook` servidor `None`; cliente `true`. segundo tradução de classes do gerador atual.
-- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '7', 'PC_ALL').autoLearn` servidor `true`; cliente `false`. segundo tradução de classes do gerador atual.
+- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '5', 'PC_ALL').autoLearn` is `true` on the server; client is `false`. According to the current generator's class translation.
+- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '5', 'PC_ALL').skillBook` is `None` on the server; client is `true`. According to the current generator's class translation.
+- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '6', 'PC_ALL').autoLearn` is `true` on the server; client is `false`. According to the current generator's class translation.
+- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '6', 'PC_ALL').skillBook` is `None` on the server; client is `true`. According to the current generator's class translation.
+- `2805` / `ST_upper_high_G1`: `('BRAWLER', '2805', '7', 'PC_ALL').autoLearn` is `true` on the server; client is `false`. According to the current generator's class translation.
 
-## Evidência completa
+## Complete Evidence
 
-IDs, classes, campos e valores estão em `auditoria_legado_skills_50.json`.
+IDs, classes, fields, and values are in `auditoria_legado_skills_50.json`.
+
+---

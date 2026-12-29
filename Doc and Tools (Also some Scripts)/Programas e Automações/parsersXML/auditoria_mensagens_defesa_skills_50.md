@@ -1,12 +1,14 @@
-# Auditoria de mensagens e defesas das Skills — Classic 5.0
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Programas%20e%20Automa%C3%A7%C3%B5es/parsersXML/auditoria_mensagens_defesa_skills_50.md)
 
-## Mensagens `???`
+# Skill Message and Defense Audit — Classic 5.0
 
-O cliente oficial contém **5694 mensagens**. O Java declara **4133 factories**; **334** apontam para IDs inexistentes no cliente Classic 5.0 e **112** delas são chamadas pelo código atual.
-Um ID ausente é causa direta e reproduzível para o cliente exibir `???`. Nome divergente com ID existente é risco de texto/parâmetros incorretos, não necessariamente `???`.
-Após substituir o ID legado de distância por `STR_SKILL_TOO_FAR` (`1300022`), o motor de Skills possui **0 chamada(s)** para IDs ausentes. As demais chamadas inválidas pertencem a outros subsistemas e não foram alteradas sem correspondência oficial comprovada.
+## `???` Messages
 
-### IDs inexistentes que possuem chamadas
+The official client contains **5,694 messages**. Java declares **4,133 factories**; **334** point to IDs missing from the Classic 5.0 client, and **112** of those are called by the current code.
+A missing ID is a direct, reproducible cause of the client displaying `???`. A mismatched name for an existing ID risks incorrect text/parameters, but does not necessarily produce `???`.
+After replacing the legacy range ID with `STR_SKILL_TOO_FAR` (`1300022`), the Skill engine has **0 call(s)** to missing IDs. The remaining invalid calls belong to other subsystems and were not changed without a proven official mapping.
+
+### Missing IDs That Are Called
 
 | ID | Factory | Usos |
 |---:|---|---:|
@@ -123,15 +125,15 @@ Após substituir o ID legado de distância por `STR_SKILL_TOO_FAR` (`1300022`), 
 | 901713 | `STR_TOOLTIP_LEARNED_EMOTION` | 1 |
 | 901714 | `STR_TOOLTIP_LEARNED_TITLE` | 2 |
 
-Também existem **59 factories usadas cujo ID existe, mas o nome oficial associado ao número é diferente**. Elas permanecem no JSON para revisão de parâmetros.
+There are also **59 used factories whose ID exists, but the official name associated with that number is different**. They remain in the JSON for parameter review.
 
-O outro emissor ativo relacionado ao combate, `STR_MSG_BREAK_PROC` (`1402237`), só é alcançado pelos **12 Godstones de teste** com `breakprob` no servidor. **12 deles existem nos arquivos de itens do cliente oficial**; portanto, esse caminho legado não explica o uso de Skills/itens oficiais normais.
+The other active combat-related sender, `STR_MSG_BREAK_PROC` (`1402237`), is reached only by the **12 test Godstones** with server-side `breakprob`. **All 12 exist in the official client item files**; therefore, this legacy path does not explain the use of normal official Skills/items.
 
-## Defesa e resistência
+## Defense and Resistance
 
-Os itens abaixo são caminhos de bypass encontrados no código e nos templates. A presença na lista não prova erro: efeitos de dano fixo, efeitos benéficos e certos danos atrasados podem legitimamente contornar uma camada defensiva.
+The entries below are bypass paths found in code and templates. Their presence in the list does not prove an error: fixed-damage effects, beneficial effects, and some delayed damage may legitimately bypass a defensive layer.
 
-| Motivo técnico | Efeitos | Skills únicas |
+| Technical reason | Effects | Unique Skills |
 |---|---:|---:|
 | `CANNOTMISS_XML` | 32 | 32 |
 | `DANO_FIXO_HARDCODE_STACK` | 3 | 3 |
@@ -141,25 +143,25 @@ Os itens abaixo são caminhos de bypass encontrados no código e nos templates. 
 | `NORESIST_FORCADO_JAVA` | 7773 | 5238 |
 | `NORESIST_XML` | 9682 | 6636 |
 
-Há **83 efeitos** em que o servidor força/declara `noresist`, mas o campo oficial correspondente é `0`. Esses são os candidatos prioritários para teste, pois a divergência é direta.
-Desses, **46 efeitos** pertencem a Skills cuja relação oficial de alvo é `Enemy`; continuam pendentes porque efeitos secundários podem herdar o acerto do primeiro efeito, algo que o XML do cliente sozinho não comprova.
+There are **83 effects** where the server forces/declares `noresist`, but the corresponding official field is `0`. These are priority test candidates because the divergence is direct.
+Of those, **46 effects** belong to Skills whose official target relation is `Enemy`; they remain pending because secondary effects may inherit the first effect's hit result, which cannot be proven from client XML alone.
 
-### Caminho defensivo normal confirmado no código
+### Normal Defensive Path Confirmed in Code
 
-- Antes de aplicar um efeito não forçado, `EffectTemplate` testa evasão para elemento `NONE` e resistência mágica para efeitos elementais.
-- Dano físico comum desconta `PHYSICAL_DEFENSE / 10`; dano mágico elemental aplica defesa elemental e depois `MAGICAL_DEFEND / 10`.
-- Os ratios defensivos PvP/PvE e escudos são aplicados depois, salvo nos bypasses enumerados abaixo.
-- Portanto, Skills comuns não ignoram defesa globalmente. O risco está concentrado em efeitos/flags e hardcodes específicos.
+- Before applying a non-forced effect, `EffectTemplate` checks evasion for element `NONE` and magic resistance for elemental effects.
+- Standard physical damage subtracts `PHYSICAL_DEFENSE / 10`; elemental magic damage applies elemental defense and then `MAGICAL_DEFEND / 10`.
+- PvP/PvE defensive ratios and shields are applied afterward, except for the bypasses listed below.
+- Therefore, standard Skills do not globally ignore defense. The risk is concentrated in specific effects/flags and hardcoded paths.
 
-### Semântica dos motivos
+### Meaning of the Reasons
 
-- `NORESIST_XML`: o template impede esquiva/resistência do efeito.
-- `NORESIST_FORCADO_JAVA`: `Effects` muda o efeito para `noresist` durante o carregamento, mesmo sem essa ordem no XML.
-- `DANO_FIXO_SEM_DEFESAS_BASE`: `NoReduceSpellATKInstantEffect` pula ataque, defesa física/mágica, defesa elemental e ratios ofensivos/defensivos; mantém apenas o modificador PvP geral.
-- `DANO_FIXO_HARDCODE_STACK`: o mesmo bypass é ativado por nome de stack hardcoded.
-- `IGNORA_ESCUDOS`: dano atrasado chama o cálculo com `ignoreShield=true`; defesa e resistência continuam em outros estágios.
-- `DANO_MAGICO_SEM_ELEMENTO_USA_DEFESA_FISICA_OU_NENHUMA`: combinação que exige revisão individual do tipo convertido.
+- `NORESIST_XML`: the template prevents evasion/resistance for the effect.
+- `NORESIST_FORCADO_JAVA`: `Effects` changes the effect to `noresist` during loading, even when XML does not request it.
+- `DANO_FIXO_SEM_DEFESAS_BASE`: `NoReduceSpellATKInstantEffect` skips attack, physical/magical defense, elemental defense, and offensive/defensive ratios; only the general PvP modifier remains.
+- `DANO_FIXO_HARDCODE_STACK`: the same bypass is activated by a hardcoded stack name.
+- `IGNORA_ESCUDOS`: delayed damage calls the calculation with `ignoreShield=true`; defense and resistance still apply at other stages.
+- `DANO_MAGICO_SEM_ELEMENTO_USA_DEFESA_FISICA_OU_NENHUMA`: a combination that requires individual review of the converted type.
 
-## Limites desta evidência
+## Evidence Limits
 
-O cliente prova flags e parâmetros estáticos, mas não toda a lógica exclusiva do servidor. Nenhum bypass foi removido automaticamente. O JSON contém cada Skill, efeito, posição, stack, flag do cliente e motivo técnico para validação por PCAP/teste.
+The client proves static flags and parameters, but not all server-exclusive logic. No bypass was automatically removed. The JSON contains each Skill, effect, position, stack, client flag, and technical reason for PCAP/test validation.

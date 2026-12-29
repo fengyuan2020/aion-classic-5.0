@@ -1,33 +1,35 @@
-# Auditoria rastreável das Skills — Aion Classic 5.0 EU
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Programas%20e%20Automa%C3%A7%C3%B5es/parsersXML/auditoria_skills_50_completa.md)
 
-## Resultado desta etapa
+# Traceable Skill Audit — Aion Classic 5.0 EU
 
-O inventário contém **12140 IDs** na união das fontes: 12114 no cliente base e 12139 no emulador.
-Há **1 ID oficial ausente no emulador**, **26 templates sem definição na base do cliente** e **241 Skills com divergência entre variantes do mesmo cliente**.
-Nenhuma dessas categorias autoriza remoção ou correção automática. O relatório registra evidência e mantém lacunas como pendências.
+## Results for This Phase
 
-### Lacunas de definição por ID
+The inventory contains **12,140 IDs** in the union of sources: 12,114 in the base client and 12,139 in the emulator.
+There is **1 official ID missing from the emulator**, **26 templates without a definition in the base client**, and **241 Skills that differ between variants of the same client**.
+None of these categories authorizes automatic removal or correction. The report records evidence and keeps gaps pending.
 
-- Oficial sem template: `50068`.
-- Entrada oficial sem dados executáveis e sem template: `50068`.
-- Template sem definição na base oficial: `418`, `459`, `460`, `854`, `993`, `1120`, `1129`, `1264`, `1266`, `1514`, `2075`, `2381`, `2382`, `2383`, `2384`, `2385`, `2386`, `2387`, `2388`, `8397`, `21922`, `21923`, `21924`, `21925`, `21926`, `21927`.
-A classificação de entrada não executável exige ausência simultânea de ativação, tipo, subtipo e efeitos no cliente. Ela documenta a lacuna, mas não autoriza inventar um template.
+### Definition Gaps by ID
 
-## Bloqueio de fonte identificado
+- Official ID without a template: `50068`.
+- Official entry with no executable data and no template: `50068`.
+- Template without a definition in the official base: `418`, `459`, `460`, `854`, `993`, `1120`, `1129`, `1264`, `1266`, `1514`, `2075`, `2381`, `2382`, `2383`, `2384`, `2385`, `2386`, `2387`, `2388`, `8397`, `21922`, `21923`, `21924`, `21925`, `21926`, `21927`.
+Classifying an entry as non-executable requires activation, type, subtype, and effects to all be absent from the client. This documents the gap, but does not authorize inventing a template.
 
-O overlay `special2` diverge da base em 234 Skills. As capturas disponíveis contêm **0 pacotes na porta 2106**, portanto não comprovam qual overlay foi selecionado pela lista oficial de servidores.
-O emulador anuncia o bit Classic, mas isso não demonstra sozinho se o cliente usa `base`, `special` ou `special2`. Até essa seleção ser comprovada, os valores divergentes ficam classificados como `PENDENTE_VARIANTE_CLIENTE`.
+## Identified Source Gate
 
-## Cobertura verificável
+The `special2` overlay differs from the base in 234 Skills. Available captures contain **0 packets on port 2106**, so they do not prove which overlay was selected by the official server list.
+The emulator announces the Classic bit, but that alone does not show whether the client uses `base`, `special`, or `special2`. Until selection is proven, the divergent values remain classified as `PENDENTE_VARIANTE_CLIENTE`.
 
-Foram lidos 68 PCAPs, com 66 sessões de jogo decodificadas. Há 184 IDs lançados pelo cliente e 347 IDs anunciados pelo servidor nas capturas.
-A presença no PCAP comprova que o ID foi usado; não comprova por si só dano, duração, prioridade, persistência ou todas as transições internas.
-Há 218 referências de itens não resolvidas no namespace principal de Skills; elas permanecem enumeradas no JSON e não foram descartadas.
-Existem 12136 templates sem referência direta ou indireta encontrada nos testes Java atuais.
+## Verifiable Coverage
 
-## Estado por classificação
+Sixty-eight PCAPs were read, with 66 gameplay sessions decoded. The captures contain 184 IDs cast by the client and 347 IDs announced by the server.
+Presence in a PCAP proves that an ID was used; by itself, it does not prove damage, duration, priority, persistence, or every internal transition.
+There are 218 unresolved item references in the main Skill namespace; they remain listed in the JSON and were not discarded.
+There are 12,136 templates for which no direct or indirect reference was found in the current Java tests.
 
-| Classificação | Skills |
+## Status by Classification
+
+| Classification | Skills |
 |---|---:|
 | ALINHADO_ESTATICAMENTE_NAO_VALIDADO | 9322 |
 | AUSENTE_EMULADOR | 1 |
@@ -39,9 +41,9 @@ Existem 12136 templates sem referência direta ou indireta encontrada nos testes
 | PENDENTE_VARIANTE_CLIENTE | 241 |
 | SEM_DEFINICAO_CLIENTE_BASE | 26 |
 
-## Divergências estruturais por campo
+## Structural Divergences by Field
 
-| Campo | Skills |
+| Field | Skills |
 |---|---:|
 | effect1 | 1197 |
 | tslot | 709 |
@@ -56,9 +58,9 @@ Existem 12136 templates sem referência direta ou indireta encontrada nos testes
 | effect0 | 2 |
 | template_ausente | 1 |
 
-## Categorias (sobrepostas)
+## Categories (Overlapping)
 
-| Categoria | Skills |
+| Category | Skills |
 |---|---:|
 | acao_cliente | 1 |
 | ativa | 10765 |
@@ -73,12 +75,12 @@ Existem 12136 templates sem referência direta ou indireta encontrada nos testes
 | stigma | 1953 |
 | transformacao | 574 |
 
-## Critério de conclusão
+## Completion Criterion
 
-`ALINHADO_ESTATICAMENTE_NAO_VALIDADO` não significa compatibilidade funcional. Uma Skill só poderá ser promovida a validada após teste de execução e, quando aplicável, comparação com PCAP oficial. Nenhuma Skill sem evidência foi contada como correta.
+`ALINHADO_ESTATICAMENTE_NAO_VALIDADO` does not mean functional compatibility. A Skill can be promoted to validated only after an execution test and, where applicable, comparison with an official PCAP. No Skill without evidence was counted as correct.
 
-## Artefatos
+## Artifacts
 
-- `auditoria_skills_50_completa.json`: evidência completa, inclusive diferenças de overlays.
-- `matriz_rastreabilidade_skills_50.csv`: matriz por ID para triagem e acompanhamento.
-- `audit_50_skills_complete.py`: gerador reproduzível e somente-leitura sobre as fontes.
+- `auditoria_skills_50_completa.json`: complete evidence, including overlay differences.
+- `matriz_rastreabilidade_skills_50.csv`: per-ID matrix for triage and tracking.
+- `audit_50_skills_complete.py`: reproducible, read-only generator over the source data.

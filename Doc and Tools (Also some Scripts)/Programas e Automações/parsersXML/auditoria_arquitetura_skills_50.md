@@ -1,204 +1,208 @@
-# Auditoria arquitetural inicial — Skills Aion Classic 5.0 EU
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Programas%20e%20Automa%C3%A7%C3%B5es/parsersXML/auditoria_arquitetura_skills_50.md)
 
-## Escopo e estado
+# Initial Architectural Audit — Aion Classic 5.0 EU Skills
 
-Esta é a auditoria geral exigida antes de alterar regras de jogo. Ela cobre o fluxo de execução, aprendizado, estigmas, itens, NPCs, pacotes, persistência, testes e fontes oficiais disponíveis.
+## Scope and Status
 
-Nenhuma compatibilidade funcional de 100% é declarada. O inventário reproduzível está em `matriz_rastreabilidade_skills_50.csv`; os detalhes por ID e por fonte estão em `auditoria_skills_50_completa.json`.
+This is the general audit required before changing game rules. It covers execution, learning, stigmas, items, NPCs, packets, persistence, tests, and the available official sources.
 
-## Fontes verificadas
+No claim of 100% functional compatibility is made. The reproducible inventory is in `matriz_rastreabilidade_skills_50.csv`; details by ID and source are in `auditoria_skills_50_completa.json`.
 
-- Cliente extraído: `data/skills/client_skills.xml`, overlays `special` e `special2`, arquivos de aprendizado e itens.
-- Emulador: templates, árvore de aprendizado, itens, NPC skills, serviços Java, efeitos, propriedades, pacotes e DAOs.
-- Capturas autorizadas: 68 PCAPs oficiais existentes no projeto; 66 sessões de jogo com `S_KEY` foram decodificadas em 53 arquivos.
-- Histórico Git: migrações e correções de Skills de 14 a 24 de setembro de 2026 foram localizadas. O histórico contém correções relevantes, mas não substitui prova oficial nem teste de regressão.
+## Sources Reviewed
 
-Limite material da fonte: nenhuma captura contém tráfego da porta 2106. Portanto, as PCAPs não permitem ler o `SM_SERVER_LIST` oficial e provar se o servidor Classic EU seleciona a base, `special` ou `special2`.
+- Extracted client: `data/skills/client_skills.xml`, `special` and `special2` overlays, learning files, and items.
+- Emulator: templates, skill tree, items, NPC skills, Java services, effects, properties, packets, and DAOs.
+- Authorized captures: 68 official PCAPs already in the project; 66 gameplay sessions containing `S_KEY` were decoded into 53 files.
+- Git history: Skill migrations and fixes from September 14–24, 2026 were located. The history contains relevant fixes, but does not replace official evidence or regression testing.
 
-## Inventário consolidado
+Material source limitation: no capture contains traffic on port 2106. Therefore, the PCAPs cannot reveal the official `SM_SERVER_LIST` or prove whether the Classic EU server selects the base, `special`, or `special2`.
 
-| Medida | Total |
+## Consolidated Inventory
+
+| Measure | Total |
 |---|---:|
-| IDs na união cliente/emulador | 12.140 |
-| IDs no cliente base | 12.114 |
-| Templates no emulador | 12.139 |
-| IDs oficiais ausentes no emulador | 1 (`50068`) |
-| Templates sem definição no cliente base | 26 |
-| Skills na árvore de jogador | 3.969 |
-| Skills referenciadas por NPCs | 2.769 |
-| Skills observadas em casts do cliente nas PCAPs | 184 |
-| Skills observadas em casts do servidor nas PCAPs | 347 |
-| Skills com diferença entre variantes do cliente | 241 |
-| Skills alteradas especificamente por `special2` | 234 |
-| Referências de itens ainda sem resolução no namespace principal | 218 |
+| IDs in the client/emulator union | 12,140 |
+| IDs in the base client | 12,114 |
+| Emulator templates | 12,139 |
+| Official IDs missing from the emulator | 1 (`50068`) |
+| Templates without a definition in the base client | 26 |
+| Skills in the player skill tree | 3,969 |
+| Skills referenced by NPCs | 2,769 |
+| Skills observed in client casts in the PCAPs | 184 |
+| Skills observed in server casts in the PCAPs | 347 |
+| Skills that differ between client variants | 241 |
+| Skills changed specifically by `special2` | 234 |
+| Item references still unresolved in the main namespace | 218 |
 
-As categorias se sobrepõem. A matriz marca ativas, passivas, buffs, debuffs, transformações, estigmas, Skills de item/equipamento, NPC/boss e especiais.
+Categories overlap. The matrix marks active and passive skills, buffs, debuffs, transformations, stigmas, item/equipment skills, NPC/boss skills, and special skills.
 
-## Bloqueio de variante do cliente
+## Client Variant Gate
 
-O relatório legado usava apenas `data/skills/client_skills.xml`. Isso é insuficiente para o Classic 5.0 extraído:
+The legacy report used only `data/skills/client_skills.xml`. That is insufficient for the extracted Classic 5.0 client:
 
-- `special2/client_skills.xml` altera 234 Skills e 864 campos;
-- 222 dessas Skills aparecem na árvore de jogadores;
-- há 111 mudanças de `pve_damage_ratio` e 38 de `pvp_damage_ratio`;
-- o modelo do servidor representa `pvp_damage`, mas não possui campo equivalente para `pve_damage_ratio`;
-- todas as 38 razões PvP divergentes hoje coincidem com a base, não com `special2`.
+- `special2/client_skills.xml` changes 234 Skills and 864 fields;
+- 222 of those Skills appear in the player skill tree;
+- there are 111 changes to `pve_damage_ratio` and 38 changes to `pvp_damage_ratio`;
+- the server model represents `pvp_damage`, but has no equivalent field for `pve_damage_ratio`;
+- all 38 divergent PvP ratios currently match the base, not `special2`.
 
-O arquivo `SM_SERVER_LIST.java` do emulador envia `0x00000401` (Classic + visible), mas a relação desse bit com os diretórios de overlay ainda não está comprovada por captura oficial nem por análise suficiente do binário. Até essa prova, nenhuma das 234 Skills deve ser corrigida automaticamente para `special2`.
+The emulator's `SM_SERVER_LIST.java` sends `0x00000401` (Classic + visible), but the relationship between that bit and the overlay directories has not been proven by an official capture or sufficient binary analysis. Until that is proven, none of the 234 Skills should be automatically changed to `special2`.
 
-## Fluxo completo de execução
+## Full Execution Flow
 
-1. `CM_CASTSPELL` lê ID, nível, tipo de alvo, objeto/coordenadas e tempo de impacto.
-2. `PlayerController.useSkill` valida conhecimento/contexto e cria a execução.
-3. `Skill.canUseSkill` valida estado, recursos, alvo, alcance e condições.
-4. `Skill.useSkill` calcula cast/animação, muda estado e envia `SM_CASTSPELL`.
-5. `Skill.endCast` revalida alvo/alcance, consome recursos, cria efeitos, calcula resistência/conflito, aplica cooldown e dispara cadeias.
-6. `Effect.applyEffect` e `EffectController` aplicam dano, cura, estado anormal, stacking, substituição e término.
-7. `SM_CASTSPELL_RESULT`, `SM_ABNORMAL_EFFECT` e pacotes relacionados sincronizam o cliente.
-8. `PlayerSkillListDAO`, `PlayerEffectsDAO` e `PlayerCooldownsDAO` persistem aprendizado, efeitos elegíveis e cooldowns longos.
+1. `CM_CASTSPELL` reads the ID, level, target type, object/coordinates, and impact time.
+2. `PlayerController.useSkill` validates knowledge and context, then creates the execution.
+3. `Skill.canUseSkill` validates state, resources, target, range, and conditions.
+4. `Skill.useSkill` calculates cast/animation, changes state, and sends `SM_CASTSPELL`.
+5. `Skill.endCast` revalidates target/range, consumes resources, creates effects, calculates resistance/conflict, applies cooldown, and fires chains.
+6. `Effect.applyEffect` and `EffectController` apply damage, healing, abnormal states, stacking, replacement, and termination.
+7. `SM_CASTSPELL_RESULT`, `SM_ABNORMAL_EFFECT`, and related packets synchronize the client.
+8. `PlayerSkillListDAO`, `PlayerEffectsDAO`, and `PlayerCooldownsDAO` persist learning, eligible effects, and long cooldowns.
 
-## Achados arquiteturais prioritários
+## Priority Architectural Findings
 
-### P0 — identidade da fonte oficial
+### P0 — Official Source Identity
 
-- A seleção do overlay não está provada.
-- Os 661 `pve_damage_ratio` não neutros encontrados na base não têm representação explícita no `SkillTemplate`/XSD. Não foi demonstrado se foram incorporados a coeficientes dos efeitos.
-- O cliente tem grafias e caixas inconsistentes em enums e efeitos; normalização precisa preservar semântica e não apenas comparar texto.
+- Overlay selection has not been proven.
+- The 661 non-neutral `pve_damage_ratio` values found in the base have no explicit representation in `SkillTemplate`/`XSD`. It has not been demonstrated whether they were incorporated into effect coefficients.
+- The client contains inconsistent spelling and capitalization in enums and effects; normalization must preserve semantics rather than only compare text.
 
-### P0 — cobertura e qualidade dos templates
+### P0 — Template Coverage and Quality
 
-- 1 ID oficial não possui template: `50068` (`action_pet_pc_doping3`). Nas três variantes oficiais, essa entrada possui somente ID, nome, textos e ícone; não declara ativação, tipo, subtipo, alvo, custo, tempo ou efeitos. A busca integral pelo nome não encontrou outra definição oficial nem ocorrência no código. Ela foi classificada como ação de cliente não executável sem template, justificadamente pendente; criar um template exigiria inventar campos.
-- 26 templates não existem na base oficial: `418`, `459`, `460`, `854`, `993`, `1120`, `1129`, `1264`, `1266`, `1514`, `2075`, `2381`–`2388`, `8397`, `21922`–`21927`.
-- 31 Skills usam tipos oficiais sem correspondência registrada no motor; 3 ainda usam tipos cuja classe Java está vazia (`Activate_Enslave` e `Dummy`). As 3 Skills de coleta `2521`–`2523` deixaram essa lista após `UtilityEffect` passar a aplicar o ciclo de buff e os modificadores já declarados no XML.
-- Os campos oficiais de alcance e seleção foram sincronizados em 8.349 templates; permanecem diferenças de slot, efeitos e outros subsistemas que a matriz não chama de erro sem prova.
+- One official ID has no template: `50068` (`action_pet_pc_doping3`). In all three official variants, this entry contains only an ID, name, text, and icon; it declares no activation, type, subtype, target, cost, timing, or effects. A full name search found no other official definition or code occurrence. It was reasonably classified as a pending, non-executable client action without a template; creating a template would require inventing fields.
+- 26 templates do not exist in the official base: `418`, `459`, `460`, `854`, `993`, `1120`, `1129`, `1264`, `1266`, `1514`, `2075`, `2381`–`2388`, `8397`, `21922`–`21927`.
+- 31 Skills use official types with no registered engine mapping; 3 still use types whose Java class is empty (`Activate_Enslave` and `Dummy`). The 3 gathering Skills `2521`–`2523` left that list after `UtilityEffect` began applying the buff cycle and modifiers already declared in XML.
+- Official range and target-selection fields were synchronized across 8,349 templates; differences remain in slots, effects, and other subsystems that the matrix does not label as errors without evidence.
 
-### P0 — ausência de testes de Skills
+### P0 — Missing Skill Tests
 
-- A auditoria encontrou `maven.test.skip=true`; nesta etapa o padrão foi alterado para `false`, de modo que `mvn test` execute a suíte sem flags especiais.
-- Executando `mvn test` com a configuração corrigida, 113 testes passam com Java 25.
-- Seis testes estruturais de Skills foram adicionados nesta etapa: unicidade/cobertura de IDs, referências de jogador/NPC, tags de efeito no XSD, sincronização byte a byte entre fonte/produto, garantia de que `UtilityEffect` use o ciclo de buffs e proibição de mensagens inexistentes no motor de Skills.
-- Ainda não existe teste comportamental de Skill/efeito/estigma. O sucesso atual não valida combate.
+- The audit found `maven.test.skip=true`; in this phase the default was changed to `false`, so `mvn test` runs the suite without special flags.
+- With the corrected configuration, `mvn test` passes 113 tests on Java 25.
+- Six structural Skill tests were added in this phase: ID uniqueness/coverage, player/NPC references, effect tags in the XSD, byte-for-byte source/product synchronization, a guarantee that `UtilityEffect` uses the buff lifecycle, and a check preventing references to messages absent from the Skill engine.
+- There is still no behavioral test for a Skill/effect/stigma. The current success does not validate combat.
 
-### P1 — seleção de alvo e protocolo
+### P1 — Target Selection and Protocol
 
-- `CM_CASTSPELL` lê `targetObjectId`, mas não o repassa a `PlayerController.useSkill`; a execução usa o alvo atualmente selecionado no estado do jogador.
-- Isso pode ser correto para o protocolo, mas precisa ser comparado com trocas rápidas de alvo, alvo fora de visão e tipos 3/4 nas PCAPs antes de ser preservado.
-- Pacotes de cast/result já contêm várias adaptações 5.0 comprovadas, mas ainda há campos desconhecidos e regras hardcoded.
-- O aviso de distância usava o ID legado inexistente `1402920`, causa direta do texto `???`; foi substituído pelo ID oficial Classic `1300022` (`STR_SKILL_TOO_FAR`). Após a correção, nenhuma chamada direta do motor de Skills referencia mensagem ausente no cliente oficial.
-- A validação de `add_wpn_range` substituía incorretamente distâncias-base maiores pelo alcance da arma (por exemplo, 15 m viravam aproximadamente 2 m). A regra voltou a somar alcance-base e alcance da arma, e os campos de distância/alvo/forma de área foram reconstruídos a partir do cliente 5.0.
+- `CM_CASTSPELL` reads `targetObjectId`, but does not pass it to `PlayerController.useSkill`; execution uses the target currently selected in the player's state.
+- This may be correct for the protocol, but must be compared against rapid target changes, targets outside line of sight, and types 3/4 in the PCAPs before being retained.
+- Cast/result packets already contain several proven 5.0 adaptations, but some fields and hardcoded rules remain unknown.
+- The range warning used the nonexistent legacy ID `1402920`, a direct cause of `???`; it was replaced by the official Classic ID `1300022` (`STR_SKILL_TOO_FAR`). After the fix, no direct call in the Skill engine references a message absent from the official client.
+- The `add_wpn_range` validation incorrectly replaced longer base ranges with weapon range (for example, 15 m became approximately 2 m). The rule was restored to add base range and weapon range, and distance/target/area-shape fields were reconstructed from the 5.0 client.
 
-### P1 — defesa e resistência
+### P1 — Defense and Resistance
 
-- O caminho comum testa evasão ou resistência mágica em `EffectTemplate`, reduz dano por defesa física/mágica e elemental em `AttackUtil`/`StatFunctions`, aplica ratios defensivos PvP/PvE e, por fim, escudos.
-- A auditoria específica enumerou 38 Skills com dano `NoReduce`, 3 stacks de proc com dano fixo hardcoded, 31 Skills de dano atrasado que ignoram escudos e 287 Skills mágicas com efeito sem elemento que exigem revisão individual da conversão.
-- Foram encontradas 83 divergências nas quais o servidor declara ou força `noresist` enquanto o campo oficial do efeito é `0`; 46 atingem alvo `Enemy`. Elas não foram alteradas automaticamente porque efeitos secundários podem herdar o acerto do primeiro efeito e isso depende de lógica do servidor não comprovada pelo XML isolado.
-- A matriz detalhada de bypasses está em `auditoria_mensagens_defesa_skills_50.json`; nenhum caso foi tratado como erro apenas pelo nome do efeito.
+- The common path checks evasion or magic resistance in `EffectTemplate`, reduces damage through physical/magical and elemental defense in `AttackUtil`/`StatFunctions`, applies PvP/PvE defensive ratios, and then applies shields.
+- The focused audit listed 38 Skills with `NoReduce` damage, 3 proc stacks with hardcoded fixed damage, 31 delayed-damage Skills that ignore shields, and 287 magical Skills with an elementless effect that require individual review of the conversion.
+- 83 divergences were found where the server declares or forces `noresist` while the official effect field is `0`; 46 target `Enemy`. They were not changed automatically because secondary effects may inherit the first effect's hit result, which depends on server logic not proven by the isolated XML.
+- The detailed bypass matrix is in `auditoria_mensagens_defesa_skills_50.json`; no case was treated as an error based only on the effect name.
 
-### P1 — Skills temporárias e persistentes
+### P1 — Temporary and Persistent Skills
 
-- `PlayerSkillList` mantém Skills permanentes e temporárias no mesmo mapa por ID.
-- Uma Skill temporária pode elevar uma entrada permanente existente sem registrar a origem temporária.
-- A remoção sempre marca a entrada como `DELETED`; isso exige testes de equipar/desequipar estigma ou item quando o mesmo ID já foi aprendido por outra origem.
-- A origem de concessão deve ser rastreável para impedir que remover uma fonte apague outra fonte ainda válida.
+- `PlayerSkillList` keeps permanent and temporary Skills in the same map by ID.
+- A temporary Skill can raise an existing permanent entry without recording the temporary source.
+- Removal always marks the entry `DELETED`; this requires tests for equipping/removing a stigma or item when the same ID was already learned from another source.
+- Grant source must be traceable so removing one source cannot delete another still-valid source.
 
-### P1 — stacking, conflito e buffs independentes
+### P1 — Stacking, Conflict, and Independent Buffs
 
-- `EffectController` indexa efeitos pelo `stack` do template. Dois efeitos independentes com stack igual colidem por construção.
-- Há exceções por `conflict_id`, `effectId`, categorias de dispel e IDs hardcoded.
-- A exigência de não unir buffs distintos depende tanto da correção do XML quanto de testes de coexistência no controlador.
-- Os testes devem cobrir aplicação simultânea, renovação, substituição por nível, dispel parcial, toggle/chant, morte e relog.
+- `EffectController` indexes effects by the template's `stack`. Two independent effects with the same stack collide by design.
+- Exceptions exist for `conflict_id`, `effectId`, dispel categories, and hardcoded IDs.
+- The requirement not to merge distinct buffs depends on both correct XML and controller coexistence tests.
+- Tests should cover simultaneous application, refresh, replacement by level, partial dispel, toggle/chant, death, and relog.
 
-### P1 — persistência
+### P1 — Persistence
 
-- Efeitos e cooldowns com 28 segundos ou menos restantes não são persistidos.
-- A regra pode ser correta, mas não está vinculada a evidência Classic 5.0 no código e precisa de teste de fronteira (27.999/28.000/28.001 ms).
-- O carregamento de efeitos restaura skill, nível, tempo e `force_type`; a auditoria ainda precisa provar interação com morte, troca de personagem e limpeza de efeitos expirados.
+- Effects and cooldowns with 28 seconds or less remaining are not persisted.
+- The rule may be correct, but is not tied to Classic 5.0 evidence in the code and needs boundary tests (27.999/28.000/28.001 ms).
+- Effect loading restores the skill, level, time, and `force_type`; the audit still needs to prove behavior across death, character switching, and expired-effect cleanup.
 
-### P1 — NPCs e bosses
+### P1 — NPCs and Bosses
 
-- A auditoria encontrou `NpcSkillList` removendo do próprio `List` carregado em `DataManager` qualquer Skill sem template durante a construção de uma instância. A mutação global foi eliminada nesta etapa; uma referência inválida agora é apenas ignorada para a instância e registrada no log.
-- As definições de NPC/boss são predominantemente server-side; `client_npcs.xml` não fornece uma lista completa de Skills de combate.
-- Fases, prioridades, probabilidade, cooldown, alvo e spawns acionados precisam ser validados por PCAP e scripts de IA, não apenas por `client_skills.xml`.
+- The audit found `NpcSkillList` removing any Skill without a template from the `List` loaded by `DataManager` while constructing an instance. This global mutation was removed in this phase; an invalid reference is now ignored for that instance and logged.
+- NPC/boss definitions are predominantly server-side; `client_npcs.xml` does not provide a complete list of combat Skills.
+- Phases, priorities, probability, cooldown, target, and triggered spawns must be validated using PCAPs and AI scripts, not only `client_skills.xml`.
 
-### P2 — legado 4.8 e hardcodes
+### P2 — 4.8 Legacy and Hardcoding
 
-- A regra de charge/cast contém comentário e fonte web de 4.8; isso não é evidência definitiva para Classic 5.0 EU.
-- O controlador de efeitos contém IDs específicos para conflitos/cooldowns, remoção e Avatar.
-- Existem TODOs em resistência, controle, transformação, movimento, hate, alcance, voo e efeitos especiais.
-- O nome Maven/JAR ainda usa `4.8-SNAPSHOT`; isso não prova comportamento 4.8, mas dificulta rastreabilidade de artefato e deve ser tratado separadamente da regra de jogo.
+- The charge/cast rule includes a 4.8 comment and web source; this is not definitive evidence for Classic 5.0 EU.
+- The effect controller contains IDs specific to conflicts/cooldowns, removal, and Avatar.
+- TODOs remain for resistance, control, transformation, movement, hate, range, flight, and special effects.
+- The Maven/JAR name still uses `4.8-SNAPSHOT`; this does not prove 4.8 behavior, but makes artifact tracking harder and should be handled separately from game rules.
 
-## Classificação de componentes legados
+## Legacy Component Classification
 
-| Classificação | Tratamento nesta reconstrução |
+| Classification | Treatment in This Reconstruction |
 |---|---|
-| Compatível com Classic 5.0 | Preservar somente após teste e fonte registrada |
-| Parcialmente compatível | Isolar a diferença, adaptar XML/Java e testar dependências |
-| Exclusivo do Live 4.8 | Remover apenas com prova e análise de consumidores |
-| Inexistente no emulador | Implementar somente com parâmetros oficiais suficientes |
-| Sem evidência suficiente | Manter pendente e visível na matriz |
+| Compatible with Classic 5.0 | Preserve only after testing and recording the source |
+| Partially compatible | Isolate the difference, adapt XML/Java, and test dependencies |
+| Exclusive to Live 4.8 | Remove only with evidence and consumer analysis |
+| Not present in the emulator | Implement only with sufficient official parameters |
+| Insufficient evidence | Keep pending and visible in the matrix |
 
-## Alterações implementadas e verificadas nesta etapa
+## Changes Implemented and Verified in This Phase
 
-| Escopo | Evidência | Alteração | Verificação |
+| Scope | Evidence | Change | Verification |
 |---|---|---|---|
-| Inventário integral | Cliente base/`special`/`special2`, dados do emulador e 68 PCAPs autorizados | Gerador reproduzível, JSON detalhado e matriz CSV com 12.140 IDs | Regeneração completa sem descarte silencioso de IDs |
-| NPC Skills | `NpcSkillList` e lista compartilhada de `DataManager` | Uma referência inválida deixa de remover globalmente a definição carregada; passa a ser ignorada apenas na instância | Compilação Java 25 e suíte Maven |
-| Skills `2521`–`2523` | Tipos oficiais `Utility`, árvore de Skills e modificadores já presentes no XML | `UtilityEffect` passou a herdar o ciclo de `BufEffect`, registrando e removendo os três modificadores declarados | Teste estrutural dedicado e suíte Maven |
-| Mensagem de Skill fora de alcance | Cliente oficial: `STR_SKILL_TOO_FAR`, ID `1300022`; ID legado `1402920` ausente | Substituição do envio legado em `FirstTargetRangeProperty` | Teste cruza todas as chamadas do motor de Skills com `client_strings_msg.xml` |
-| Alcance e seleção de alvo | `first_target_valid_distance`, `add_wpn_range`, `revision_distance`, `target_range` e `target_range_opt1..4` do cliente | 8.349 templates sincronizados; fórmula de alcance da arma corrigida | Auditor idempotente, teste estático de 12.114 Skills e testes unitários da soma de alcance |
-| Execução de testes | `maven.test.skip=true` no POM raiz | Testes habilitados por padrão | `mvn test`: 113 testes, 0 falhas, 0 erros, 0 ignorados |
-| Produto final | JAR reconstruído a partir do código testado | JAR do GameServer sincronizado | SHA-256 idêntico entre `target` e produto final |
+| Full inventory | Base/`special`/`special2` client, emulator data, and 68 authorized PCAPs | Reproducible generator, detailed JSON, and CSV matrix with 12,140 IDs | Full regeneration without silently discarding IDs |
+| NPC Skills | `NpcSkillList` and the shared `DataManager` list | An invalid reference no longer removes the loaded definition globally; it is ignored only for that instance | Java 25 compilation and Maven suite |
+| Skills `2521`–`2523` | Official `Utility` types, Skill tree, and modifiers already in XML | `UtilityEffect` now inherits the `BufEffect` lifecycle, registering and removing the three declared modifiers | Dedicated structural test and Maven suite |
+| Out-of-range Skill message | Official client: `STR_SKILL_TOO_FAR`, ID `1300022`; legacy ID `1402920` is absent | Replaced legacy send in `FirstTargetRangeProperty` | Test cross-checks every Skill-engine call against `client_strings_msg.xml` |
+| Range and target selection | Client's `first_target_valid_distance`, `add_wpn_range`, `revision_distance`, `target_range`, and `target_range_opt1..4` | Synchronized 8,349 templates; fixed weapon-range formula | Idempotent auditor, static test of 12,114 Skills, and unit tests for range addition |
+| Test execution | `maven.test.skip=true` in the root POM | Tests enabled by default | `mvn test`: 113 tests, 0 failures, 0 errors, 0 skipped |
+| Final product | JAR rebuilt from tested code | GameServer JAR synchronized | Identical SHA-256 between `target` and final product |
 
-Esta tabela registra apenas o que foi efetivamente alterado. Não promove as demais Skills a compatíveis nem transforma diferenças estáticas em bugs confirmados.
+This table records only what was actually changed. It does not promote other Skills to compatible or turn static differences into confirmed bugs.
 
-## Plano por dependência e prioridade
+## Dependency- and Priority-Based Plan
 
-### Fase 0 — fundação de evidência
+### Phase 0 — Evidence Foundation
 
-1. Provar a seleção `base`/`special`/`special2` pelo cliente oficial (captura de login autorizada ou análise verificável do loader).
-2. Tornar o auditor parte do fluxo de validação e impedir desaparecimento silencioso de IDs.
-3. Criar testes de invariantes XML/JAXB: IDs únicos, referências existentes, slots de efeito únicos, classes Java registradas e source/prod sincronizados.
+1. Prove whether the official client selects `base`/`special`/`special2` (authorized login capture or verifiable loader analysis).
+2. Make the auditor part of validation and prevent IDs from silently disappearing.
+3. Add XML/JAXB invariant tests: unique IDs, existing references, unique effect slots, registered Java classes, and synchronized source/product.
 
-### Fase 1 — motor antes dos valores
+### Phase 1 — Engine Before Values
 
-1. Testar e corrigir proveniência de Skills temporárias/permanentes.
-2. Testar stacking independente, conflito, dispel, toggle/chant e persistência.
-3. Resolver os efeitos Java vazios e os tipos sem representação, sem fallback inventado.
-4. Definir representação comprovada para PvE ratio ou documentar onde o coeficiente já foi incorporado.
+1. Test and fix provenance for temporary/permanent Skills.
+2. Test independent stacking, conflict, dispel, toggle/chant, and persistence.
+3. Resolve empty Java effects and unrepresented types without inventing fallbacks.
+4. Define a proven representation for PvE ratio or document where the coefficient has already been incorporated.
 
-### Fase 2 — Skills de jogador
+### Phase 2 — Player Skills
 
-1. Agrupar por classe e progressão, começando pelas Skills observadas em PCAP.
-2. Para cada grupo: template, custo, alvo, alcance, cast, cooldown, cadeia, efeitos, pacotes, morte/relog/interrupção.
-3. Auditar passivas e requisitos de arma antes das ativas que dependem desses atributos.
+1. Group by class and progression, starting with Skills observed in PCAPs.
+2. For each group, check template, cost, target, range, cast, cooldown, chain, effects, packets, death/relog/interruption.
+3. Audit passives and weapon requirements before active Skills that depend on those attributes.
 
-### Fase 3 — buffs, debuffs e transformações
+### Phase 3 — Buffs, Debuffs, and Transformations
 
-1. Validar duração, stack, prioridade, substituição, dispel, imunidade e persistência.
-2. Validar aparência, tribo, atributos, velocidade e restrições de Skills durante transformação.
-3. Executar cenários de coexistência de buffs distintos e troca de equipamentos.
+1. Validate duration, stack, priority, replacement, dispel, immunity, and persistence.
+2. Validate appearance, tribe, stats, speed, and Skill restrictions during transformation.
+3. Run coexistence scenarios for distinct buffs and equipment switching.
 
-### Fase 4 — estigmas, itens e equipamentos
+### Phase 4 — Stigmas, Items, and Equipment
 
-1. Resolver as 218 referências de namespace pendentes.
-2. Testar slots, pré-requisitos, shard, encantamento, equipar/desequipar e múltiplas fontes do mesmo ID.
-3. Validar procs, godstones, Skills de item e restrições de arma por PCAP existente.
+1. Resolve the 218 pending namespace references.
+2. Test slots, prerequisites, shards, enchanting, equip/removal, and multiple sources of the same ID.
+3. Validate procs, godstones, item Skills, and weapon restrictions against existing PCAPs.
 
-### Fase 5 — NPCs e bosses
+### Phase 5 — NPCs and Bosses
 
-1. ~~Eliminar mutação de dados compartilhados no carregamento de NPC Skills.~~ Concluído e coberto pelo invariante que exige referências resolvidas nos dados atuais.
-2. Inventariar cada referência de NPC/boss, IA, fase e condição.
-3. Priorizar os 347 IDs observados no servidor e manter os demais como estáticos não validados.
+1. ~~Remove shared-data mutation while loading NPC Skills.~~ Completed and covered by the invariant requiring resolved references in current data.
+2. Inventory each NPC/boss reference, AI, phase, and condition.
+3. Prioritize the 347 IDs observed on the server and keep others classified as unvalidated static data.
 
-### Fase 6 — regressão e produto final
+### Phase 6 — Regression and Final Product
 
-1. Testes de relog, troca de personagem/equipamento, morte, ressurreição, interrupção, concorrência e expiração.
-2. Comparação wire-format com PCAP para os casos cobertos.
-3. Sincronização source/prod e verificação por hash.
-4. Somente então promover Skills individualmente de pendente para validada.
+1. Test relog, character/equipment switching, death, resurrection, interruption, concurrency, and expiration.
+2. Compare wire format against PCAPs for covered cases.
+3. Synchronize source/product and verify by hash.
+4. Only then promote individual Skills from pending to validated.
 
-## Critério operacional de conclusão
+## Operational Completion Criterion
 
-Uma Skill só é considerada validada quando a matriz contém: fonte oficial, template, caminho de execução Java, efeitos, origem de aprendizado/uso, testes automatizados pertinentes e resultado esperado. Skills sem PCAP podem ser validadas estaticamente apenas nos campos definidos pelo cliente; comportamento exclusivo do servidor permanece pendente.
+A Skill is considered validated only when the matrix contains: official source, template, Java execution path, effects, learning/use source, relevant automated tests, and expected result. Skills without PCAPs may be statically validated only for fields defined by the client; server-exclusive behavior remains pending.
 
-Enquanto existir qualquer ID sem template, sem representação de efeito, sem teste necessário ou sem evidência suficiente, a compatibilidade de 100% permanece proibida.
+As long as any ID lacks a template, effect representation, required test, or sufficient evidence, a claim of 100% compatibility remains prohibited.
+
+---
