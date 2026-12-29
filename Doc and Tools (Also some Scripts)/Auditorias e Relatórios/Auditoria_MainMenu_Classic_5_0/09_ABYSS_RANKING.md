@@ -1,55 +1,57 @@
-# Auditoria Técnica Classic 5.0 — Função 09: Abyss Ranking
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Auditorias%20e%20Relat%C3%B3rios/Auditoria_MainMenu_Classic_5_0/09_ABYSS_RANKING.md)
 
-## 1. Identificação da Função
+# Classic 5.0 Technical Audit — Function 09: Abyss Ranking
 
-- **Função no Main Menu:** `Abyss Ranking`
-- **Categoria UI:** `Community`
-- **Widget Oficial (`game_menu_dialog.xml`):** `menu_ranking01`
-- **Status Final:** **100% Auditado, Corrigido, Validado e Sincronizado (Classic 5.0)**
+## 1. Function Identification
 
-## 2. Evidência Oficial do Cliente & Engenharia Reversa (REA / Ghidra)
+- **Main Menu function:** `Abyss Ranking`
+- **UI category:** `Community`
+- **Official widget (`game_menu_dialog.xml`):** `menu_ranking01`
+- **Final status:** **100% audited, fixed, validated, and synchronized (Classic 5.0)**
+
+## 2. Official Client Evidence & Reverse Engineering (REA / Ghidra)
 
 - **REA Evidence ID:** `ev_e62f8d763fdb70cdf1711e3f91454ec8f7d8ac5b0272d19e37ed8e0c6ec5cea9`
-- **Binário Analisado:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
-- **Arquivos BXML Oficiais do Cliente 5.0:**
+- **Analyzed binary:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
+- **Official Classic 5.0 client BXML files:**
   - `world/client_abyss_rank.xml`
   - `world/client_ranking_season.xml`
   - `world/client_ranking_reward.xml`
-- **Endereços Virtuais (VAs) e Contratos Verificados no `Game.dll`:**
-  - **C_ABYSS_RANKING_PLAYERS (0x01AF):** Consulta jogadores Elyos/Asmodians do Abyss Ranking
-  - **C_ABYSS_RANKING_LEGIONS (0x0134):** Consulta Legions Elyos/Asmodians do Abyss Ranking
+- **Virtual addresses (VAs) and contracts verified in `Game.dll`:**
+  - **C_ABYSS_RANKING_PLAYERS (0x01AF):** Queries Elyos / Asmodian players in Abyss Ranking
+  - **C_ABYSS_RANKING_LEGIONS (0x0134):** Queries Elyos / Asmodian Legions in Abyss Ranking
 
-## 3. Protocolo de Rede (CM / SM)
+## 3. Network Protocol (CM / SM)
 
-| Pacote | Opcode | Tamanho Wire | Descrição |
+| Packet | Opcode | Wire size | Description |
 | :--- | :--- | :--- | :--- |
-| `CM_ABYSS_RANKING_PLAYERS` | `C 0x01AF` | `1 byte (raceId)` | Solicita páginas do Abyss Ranking de jogadores |
-| `CM_ABYSS_RANKING_LEGIONS` | `C 0x0134` | `1 byte (raceId)` | Solicita páginas do Abyss Ranking de Legions |
-| `SM_ABYSS_RANKING_PLAYERS` | `S 0x008A` | `Variável` | Lista paginada de jogadores ranqueados |
-| `SM_ABYSS_RANKING_LEGIONS` | `S 0x008B` | `Variável` | Lista paginada de Legions ranqueadas |
+| `CM_ABYSS_RANKING_PLAYERS` | `C 0x01AF` | `1 byte (raceId)` | Requests pages of the player Abyss Ranking |
+| `CM_ABYSS_RANKING_LEGIONS` | `C 0x0134` | `1 byte (raceId)` | Requests pages of the Legion Abyss Ranking |
+| `SM_ABYSS_RANKING_PLAYERS` | `S 0x008A` | `Variable` | Paginated list of ranked players |
+| `SM_ABYSS_RANKING_LEGIONS` | `S 0x008B` | `Variable` | Paginated list of ranked Legions |
 
-## 4. Arquitetura no Emulador (Código, XML/XSD e SQL)
+## 4. Emulator Architecture (Code, XML/XSD, and SQL)
 
-### Arquivos Principais (GameForge — Referência)
+### Main files (GameForge reference)
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/network/aion/clientpackets/CM_ABYSS_RANKING_LEGIONS.java`
 
-### Dados Estáticos e Persistência (MySQL + SQLite HA)
-- config/main/ranking.properties (cotas oficiais Classic 5.0 sincronizadas com a função #01)
+### Static data and persistence (MySQL + SQLite HA)
+- `config/main/ranking.properties` (official Classic 5.0 quotas synchronized with function #01)
 
-## 5. Divergências Identificadas na Auditoria (incluindo EGM)
+## 5. Audit Findings (including EGM)
 
-- **Ausência de guarda de jogador nulo em `CM_ABYSS_RANKING_LEGIONS`:** Se o pacote chegasse durante transição de conexão sem `activePlayer`, ocorria `NullPointerException` ao consultar o cache e enviar resposta.
+- **No null-player guard in `CM_ABYSS_RANKING_LEGIONS`:** If the packet arrived during a connection transition without an `activePlayer`, querying the cache and sending a response caused a `NullPointerException`.
 
-## 6. Correções Implementadas
+## 6. Implemented Fixes
 
-- Adicionada guarda `if (player == null) return;` e validação de `Race` em `CM_ABYSS_RANKING_LEGIONS.runImpl()`.
+- Added an `if (player == null) return;` guard and `Race` validation in `CM_ABYSS_RANKING_LEGIONS.runImpl()`.
 
-## 7. Propagação nos 3 Game Servers
+## 7. Propagation Across the 3 Game Servers
 
-- **Fase 1 — GameForge (Referência):** 100% aplicado, testado (`MainMenuClassic50AuditTest.function09_10_11_rankingBadgeWireAndCombatTalentCategories`) e sincronizado.
-- **Fase 2 — Remake:** 100% propagado e validado na suíte Remake.
-- **Fase 3 — Battle Royale (Privado / Gitignored):** Aba de Legions desativada por design no Battle Royale (`CM_ABYSS_RANKING_LEGIONS` ausente).
+- **Phase 1 — GameForge (reference):** 100% applied, tested (`MainMenuClassic50AuditTest.function09_10_11_rankingBadgeWireAndCombatTalentCategories`), and synchronized.
+- **Phase 2 — Remake:** 100% propagated and validated in the Remake test suite.
+- **Phase 3 — Battle Royale (private / Gitignored):** The Legions tab is disabled by design in Battle Royale (`CM_ABYSS_RANKING_LEGIONS` is absent).
 
-## 8. Validação Automatizada
+## 8. Automated Validation
 
-- MainMenuClassic50AuditTest#function09_10_11_rankingBadgeWireAndCombatTalentCategories.
+- `MainMenuClassic50AuditTest#function09_10_11_rankingBadgeWireAndCombatTalentCategories`.

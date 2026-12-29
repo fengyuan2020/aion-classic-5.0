@@ -1,61 +1,63 @@
-# Auditoria Técnica Classic 5.0 — Função 07: Manastone / Godstone Removal
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Auditorias%20e%20Relat%C3%B3rios/Auditoria_MainMenu_Classic_5_0/07_MANASTONE_GODSTONE_REMOVAL.md)
 
-## 1. Identificação da Função
+# Classic 5.0 Technical Audit — Function 07: Manastone / Godstone Removal
 
-- **Função no Main Menu:** `Manastone / Godstone Removal`
-- **Categoria UI:** `Contents`
-- **Widget Oficial (`game_menu_dialog.xml`):** `menu_option_clear`
-- **Status Final:** **100% Auditado, Corrigido, Validado e Sincronizado (Classic 5.0)**
+## 1. Function Identification
 
-## 2. Evidência Oficial do Cliente & Engenharia Reversa (REA / Ghidra)
+- **Main Menu function:** `Manastone / Godstone Removal`
+- **UI category:** `Contents`
+- **Official widget (`game_menu_dialog.xml`):** `menu_option_clear`
+- **Final status:** **100% audited, fixed, validated, and synchronized (Classic 5.0)**
+
+## 2. Official Client Evidence & Reverse Engineering (REA / Ghidra)
 
 - **REA Evidence ID:** `ev_e62f8d763fdb70cdf1711e3f91454ec8f7d8ac5b0272d19e37ed8e0c6ec5cea9`
-- **Binário Analisado:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
-- **Arquivos BXML Oficiais do Cliente 5.0:**
+- **Analyzed binary:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
+- **Official Classic 5.0 client BXML files:**
   - `items/client_option_clear.xml`
-- **Endereços Virtuais (VAs) e Contratos Verificados no `Game.dll`:**
-  - **C_ITEM_OPTION_CLEAR / CM_MANASTONE case 3 (0x02EA):** 26 bytes no cliente Classic 5.0: [C action=3][D itemObjId][C unused][D unused][flags por slot]
-  - **C_GODSTONE_CLEAR (CM_GODSTONE_CLEAR):** Remoção direta de Godstone pela janela do menu sem NPC, regida por option_clear.xml
+- **Virtual addresses (VAs) and contracts verified in `Game.dll`:**
+  - **C_ITEM_OPTION_CLEAR / CM_MANASTONE case 3 (0x02EA):** 26 bytes in the Classic 5.0 client: [C action=3][D itemObjId][C unused][D unused][per-slot flags]
+  - **C_GODSTONE_CLEAR (CM_GODSTONE_CLEAR):** Direct Godstone removal through the menu window without an NPC, controlled by `option_clear.xml`
 
-## 3. Protocolo de Rede (CM / SM)
+## 3. Network Protocol (CM / SM)
 
-| Pacote | Opcode | Tamanho Wire | Descrição |
+| Packet | Opcode | Wire size | Description |
 | :--- | :--- | :--- | :--- |
-| `CM_MANASTONE` | `C 0x02EA` | `26 bytes (case 3)` | Remoção em lote de Manastones pela janela Option Clear |
-| `CM_GODSTONE_CLEAR` | `C 0x02ED` | `4 bytes` | Remoção de Godstone pela janela Option Clear |
-| `SM_UPDATE_PLAYER_APPEARANCE` | `S 0x0024 (36)` | `Variável` | Atualiza brilho visual da arma equipada ao remover Godstone |
+| `CM_MANASTONE` | `C 0x02EA` | `26 bytes (case 3)` | Batch Manastone removal through the Option Clear window |
+| `CM_GODSTONE_CLEAR` | `C 0x02ED` | `4 bytes` | Godstone removal through the Option Clear window |
+| `SM_UPDATE_PLAYER_APPEARANCE` | `S 0x0024 (36)` | `Variable` | Updates the equipped weapon's visual glow when a Godstone is removed |
 
-## 4. Arquitetura no Emulador (Código, XML/XSD e SQL)
+## 4. Emulator Architecture (Code, XML/XSD, and SQL)
 
-### Arquivos Principais (GameForge — Referência)
+### Main files (GameForge reference)
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/model/gameobjects/Item.java`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/services/item/ItemSocketService.java`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/network/aion/clientpackets/CM_MANASTONE.java`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/network/aion/clientpackets/CM_GODSTONE_CLEAR.java`
 
-### Dados Estáticos e Persistência (MySQL + SQLite HA)
-- data/static_data/items/option_clear.xml e option_clear.xsd
-- Tabela `item_stones` em `aion_gs.sql` e `schema_gs.sql`
+### Static data and persistence (MySQL + SQLite HA)
+- `data/static_data/items/option_clear.xml` and `option_clear.xsd`
+- `item_stones` table in `aion_gs.sql` and `schema_gs.sql`
 
-## 5. Divergências Identificadas na Auditoria (incluindo EGM)
+## 5. Audit Findings (including EGM)
 
-- **NPE em `Item.setGodStone(null)`:** Se chamado quando `this.godStone` já era `null`, lançava `NullPointerException`.
-- **Cobrança de Kinah sem verificar espaço de inventário no modo `OptionClearType.RETURN`:** Em `clearManastones` e `clearGodstone`, se o cubo estivesse cheio, a Kinah e a pedra eram consumidas antes de constatar falta de espaço.
-- **Falta de atualização visual ao remover Godstone de arma equipada:** `clearGodstone` não enviava `SM_UPDATE_PLAYER_APPEARANCE`, mantendo o brilho visual da Godstone nos clientes vizinhos.
-- **Leitura sem limite de buffer em `CM_MANASTONE` case 3 e ausência de guarda `hasStore()`:** Pacote truncado ou com flags extras podia gerar `BufferUnderflowException` ou deixar bytes residuais.
+- **NPE in `Item.setGodStone(null)`:** If called when `this.godStone` was already `null`, it threw a `NullPointerException`.
+- **Kinah charged without checking inventory space for `OptionClearType.RETURN`:** In `clearManastones` and `clearGodstone`, if the cube was full, Kinah and the stone were consumed before the lack of space was detected.
+- **No visual refresh after removing a Godstone from an equipped weapon:** `clearGodstone` did not send `SM_UPDATE_PLAYER_APPEARANCE`, so nearby clients kept displaying the Godstone's glow.
+- **Unbounded buffer read in `CM_MANASTONE` case 3 and missing `hasStore()` guard:** A truncated packet or one with extra flags could cause `BufferUnderflowException` or leave trailing bytes unread.
 
-## 6. Correções Implementadas
+## 6. Implemented Fixes
 
-- Corrigido `Item.setGodStone(null)` para checar `if (godStone == null && this.godStone != null)`.
-- Adicionado `ItemSocketService.hasInventorySpace` antes do débito de Kinah em `clearManastones` e `clearGodstone`, `Math.addExact` no somatório de Kinah e broadcast de `SM_UPDATE_PLAYER_APPEARANCE` quando o item está equipado.
-- Blindados `CM_MANASTONE` (leitura limitada por `getRemainingBytes()`, dreno de cauda e guarda `player.hasStore()`) e `CM_GODSTONE_CLEAR` (guardas de estado).
+- Fixed `Item.setGodStone(null)` to check `if (godStone == null && this.godStone != null)`.
+- Added `ItemSocketService.hasInventorySpace` before the Kinah debit in `clearManastones` and `clearGodstone`, `Math.addExact` for the Kinah total, and an `SM_UPDATE_PLAYER_APPEARANCE` broadcast when the item is equipped.
+- Hardened `CM_MANASTONE` (read bounded by `getRemainingBytes()`, drain the trailing bytes, and guard with `player.hasStore()`) and `CM_GODSTONE_CLEAR` (state guards).
 
-## 7. Propagação nos 3 Game Servers
+## 7. Propagation Across the 3 Game Servers
 
-- **Fase 1 — GameForge (Referência):** 100% aplicado, testado (`MainMenuClassic50AuditTest.function07_manastoneGodstoneNullSafetyAndBoundedRead`) e sincronizado.
-- **Fase 2 — Remake:** 100% propagado e validado na suíte Remake.
-- **Fase 3 — Battle Royale (Privado / Gitignored):** 100% propagado (`Item`, `ItemSocketService`, `CM_GODSTONE_CLEAR`, `CM_MANASTONE` preservando bloqueio de amplificação <= +15).
+- **Phase 1 — GameForge (reference):** 100% applied, tested (`MainMenuClassic50AuditTest.function07_manastoneGodstoneNullSafetyAndBoundedRead`), and synchronized.
+- **Phase 2 — Remake:** 100% propagated and validated in the Remake test suite.
+- **Phase 3 — Battle Royale (private / Gitignored):** 100% propagated (`Item`, `ItemSocketService`, `CM_GODSTONE_CLEAR`, and `CM_MANASTONE`, preserving the amplification block at <= +15).
 
-## 8. Validação Automatizada
+## 8. Automated Validation
 
-- MainMenuClassic50AuditTest#function07_manastoneGodstoneNullSafetyAndBoundedRead (verifica `setGodStone(null)` sem NPE e leitura limitada de `CM_MANASTONE` case 3 com pacote malformado).
+- `MainMenuClassic50AuditTest#function07_manastoneGodstoneNullSafetyAndBoundedRead` (checks `setGodStone(null)` without an NPE and bounded reads in `CM_MANASTONE` case 3 with a malformed packet).

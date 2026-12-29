@@ -1,37 +1,39 @@
-# Auditoria Técnica Classic 5.0 — Função 17: Login Reward Event (Attendance)
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Auditorias%20e%20Relat%C3%B3rios/Auditoria_MainMenu_Classic_5_0/17_LOGIN_REWARD_EVENT.md)
 
-## 1. Identificação da Função
+# Classic 5.0 Technical Audit — Function 17: Login Reward Event (Attendance)
 
-- **Função no Main Menu:** `Login Reward Event (Attendance)`
-- **Categoria UI:** `Support`
-- **Widget Oficial (`game_menu_dialog.xml`):** `menu_reward`
-- **Status Final:** **100% Auditado, Corrigido, Validado e Sincronizado (Classic 5.0)**
+## 1. Function Identification
 
-## 2. Evidência Oficial do Cliente & Engenharia Reversa (REA / Ghidra)
+- **Main Menu function:** `Login Reward Event (Attendance)`
+- **UI category:** `Support`
+- **Official widget (`game_menu_dialog.xml`):** `menu_reward`
+- **Final status:** **100% audited, fixed, validated, and synchronized (Classic 5.0)**
+
+## 2. Official Client Evidence & Reverse Engineering (REA / Ghidra)
 
 - **REA Evidence ID:** `ev_e62f8d763fdb70cdf1711e3f91454ec8f7d8ac5b0272d19e37ed8e0c6ec5cea9`
-- **Binário Analisado:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
-- **Arquivos BXML Oficiais do Cliente 5.0:**
+- **Analyzed binary:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
+- **Official Classic 5.0 client BXML files:**
   - `PC/client_login_event.xml`
   - `system/client_not_connected_period_reward_config.xml`
-- **Endereços Virtuais (VAs) e Contratos Verificados no `Game.dll`:**
+- **Virtual addresses (VAs) and contracts verified in `Game.dll`:**
   - **S_LOGIN_EVENT_INFO (0x01AA / 426) @ 0x1808D0240, 0x180245602, 0x1802B01AE:** [C resetFlag][H count] + count * 34B (0x22): [+0x00 D eventId][+0x04 C attendType][+0x05 D claimedDays][+0x09 C canClaimToday][+0x0A D replenishAvailable][+0x0E D inarowClaimedCount][+0x12 Q startEpochSec][+0x1A Q endEpochSec]
-  - **C_REQ_LOGIN_EVENT_REWARD (dec 0x013F -> wire 0x0235) @ 0x1802B03A0:** [D eventId] — antes registrado no opcode ERRADO 0x022D!
-  - **C_REQ_LOGIN_EVENT_INAROW_REWARD (dec 0x0140 -> wire 0x0232) @ 0x18089A30E:** Resgate de baú consecutivo (`inarow_item_k`)
-  - **C_REQ_LOGIN_EVENT_REPLENISH_REWARD (dec 0x0141 -> wire 0x0233) @ 0x1802B0278:** Reposição de dias perdidos via Kinah / Quna / item
+  - **C_REQ_LOGIN_EVENT_REWARD (dec 0x013F -> wire 0x0235) @ 0x1802B03A0:** [D eventId] — previously registered under the WRONG opcode 0x022D!
+  - **C_REQ_LOGIN_EVENT_INAROW_REWARD (dec 0x0140 -> wire 0x0232) @ 0x18089A30E:** Claims the consecutive milestone chest (`inarow_item_k`)
+  - **C_REQ_LOGIN_EVENT_REPLENISH_REWARD (dec 0x0141 -> wire 0x0233) @ 0x1802B0278:** Replenishes missed days using Kinah / Quna / item
 
-## 3. Protocolo de Rede (CM / SM)
+## 3. Network Protocol (CM / SM)
 
-| Pacote | Opcode | Tamanho Wire | Descrição |
+| Packet | Opcode | Wire size | Description |
 | :--- | :--- | :--- | :--- |
-| `SM_LOGIN_EVENT_INFO` | `S 0x01AA (426)` | `3 + 34*n bytes` | Envia eventos ativos de presença no login e após cada resgate (substitui nome legado `SM_COSMETIC_TITLE_INIT`) |
-| `CM_REQ_LOGIN_EVENT_REWARD` | `C 0x0235` | `4 bytes` | Resgata recompensa diária do dia atual |
-| `CM_REQ_LOGIN_EVENT_INAROW_REWARD` | `C 0x0232` | `4..8 bytes` | Resgata recompensa de marco consecutivo |
-| `CM_REQ_LOGIN_EVENT_REPLENISH_REWARD` | `C 0x0233` | `4 bytes` | Repõe dia perdido cobrando custo configurado no evento |
+| `SM_LOGIN_EVENT_INFO` | `S 0x01AA (426)` | `3 + 34*n bytes` | Sends active login attendance events at login and after each claim (replaces the legacy name `SM_COSMETIC_TITLE_INIT`) |
+| `CM_REQ_LOGIN_EVENT_REWARD` | `C 0x0235` | `4 bytes` | Claims the current day's daily reward |
+| `CM_REQ_LOGIN_EVENT_INAROW_REWARD` | `C 0x0232` | `4..8 bytes` | Claims a consecutive milestone reward |
+| `CM_REQ_LOGIN_EVENT_REPLENISH_REWARD` | `C 0x0233` | `4 bytes` | Replenishes a missed day by charging the cost configured for the event |
 
-## 4. Arquitetura no Emulador (Código, XML/XSD e SQL)
+## 4. Emulator Architecture (Code, XML/XSD, and SQL)
 
-### Arquivos Principais (GameForge — Referência)
+### Main files (GameForge reference)
 - `Código Fonte - Source Code/game-server-gameforge/data/static_data/login_event/login_events.xml`
 - `Código Fonte - Source Code/game-server-gameforge/data/static_data/login_event/login_events.xsd`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/dataholders/LoginEventData.java`
@@ -47,28 +49,28 @@
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/services/player/PlayerEnterWorldService.java`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/services/player/PlayerLeaveWorldService.java`
 
-### Dados Estáticos e Persistência (MySQL + SQLite HA)
-- data/static_data/login_event/login_events.xml + .xsd (71/71 eventos oficiais não-teste de `PC/client_login_event.xml`, 0 itens sem resolução, evento `10057` ativo)
-- Tabela `player_login_event` em `aion_gs.sql`, `update_2026-12-03_main_menu_systems.sql` e `commons/resources/sqlite/schema_gs.sql`
+### Static data and persistence (MySQL + SQLite HA)
+- `data/static_data/login_event/login_events.xml` + `.xsd` (71/71 official non-test events from `PC/client_login_event.xml`, all items resolved, 0 pending, event `10057` active)
+- `player_login_event` table in `aion_gs.sql`, `update_2026-12-03_main_menu_systems.sql`, and `commons/resources/sqlite/schema_gs.sql`
 
-## 5. Divergências Identificadas na Auditoria (incluindo EGM)
+## 5. Audit Findings (including EGM)
 
-- **Sistema completamente inexistente/stub:** Não havia XML, DataHolder, DAO, Service nem tabela SQL; o opcode `0x01AA` estava mal nomeado como `SM_COSMETIC_TITLE_INIT` e nunca enviava eventos.
-- **Opcode CLIENTE ERRADO em `AionPacketHandlerFactory`:** `CM_REQ_LOGIN_EVENT_REWARD` estava registrado em `0x022D` em vez de **`0x0235`** (provado via disassembly de `Game.dll 0x1802B03A0`, decodificado `0x013F` -> wire `0x0235`), fazendo com que o clique de resgate diário jamais chegasse ao handler!
-- **Achados MAJOR na revisão adversarial EGM:** (1) `LoginEventService` não limpava `progressByAccount` no logout (`PlayerLeaveWorldService`); (2) faltava reset automático de ciclo mensal quando `YearMonth(lastClaimDate) < YearMonth(today)`; (3) faltava estorno de Quna em `refundReplenishCost` e sincronização por objeto `progress` de conta.
+- **Entire system was missing / a stub:** There was no XML, DataHolder, DAO, Service, or SQL table; opcode `0x01AA` was incorrectly named `SM_COSMETIC_TITLE_INIT` and never sent events.
+- **WRONG CLIENT opcode in `AionPacketHandlerFactory`:** `CM_REQ_LOGIN_EVENT_REWARD` was registered as `0x022D` instead of **`0x0235`** (proven by disassembly of `Game.dll 0x1802B03A0`, decoded `0x013F` -> wire `0x0235`), so the daily claim click never reached the handler!
+- **MAJOR findings in adversarial EGM review:** (1) `LoginEventService` did not clear `progressByAccount` on logout (`PlayerLeaveWorldService`); (2) automatic monthly cycle reset was missing when `YearMonth(lastClaimDate) < YearMonth(today)`; (3) Quna refund in `refundReplenishCost` and synchronization on the account's `progress` object were missing.
 
-## 6. Correções Implementadas
+## 6. Implemented Fixes
 
-- Importados todos os 71 eventos oficiais não-teste de `PC/client_login_event.xml` (resolvendo 100% dos itens contra `item_templates.xml` `cName`, 0 pendências) em `login_events.xml/.xsd` + `LoginEventData.java`.
-- Implementados `LoginEventDAO` (MySQL + SQLite HA), `LoginEventService` (resgate diário, marcos consecutivos `inarow`, reposição com cobrança/estorno completo de Kinah/Quna/item, reset automático mensal, trava de conta `synchronized (progress)` e limpeza no logout) e `SM_LOGIN_EVENT_INFO` (exatos `3 + 34*n` bytes).
-- Corrigido `AionPacketHandlerFactory` (`0x022D` -> **`0x0235`**), atualizado `ServerPacketsOpcodes` (`426 -> SM_LOGIN_EVENT_INFO.class`), conectados os 3 CMs ao serviço e integrados hooks em `PlayerEnterWorldService` e `PlayerLeaveWorldService`.
+- Imported all 71 official non-test events from `PC/client_login_event.xml` into `login_events.xml/.xsd` + `LoginEventData.java` (100% of items resolved against `item_templates.xml` `cName`, 0 pending).
+- Implemented `LoginEventDAO` (MySQL + SQLite HA), `LoginEventService` (daily claims, consecutive `inarow` milestones, replenishment with full Kinah/Quna/item charge/refund, automatic monthly reset, account lock `synchronized (progress)`, and logout cleanup), and `SM_LOGIN_EVENT_INFO` (exactly `3 + 34*n` bytes).
+- Fixed `AionPacketHandlerFactory` (`0x022D` -> **`0x0235`**), updated `ServerPacketsOpcodes` (`426 -> SM_LOGIN_EVENT_INFO.class`), connected the 3 CMs to the service, and integrated hooks into `PlayerEnterWorldService` and `PlayerLeaveWorldService`.
 
-## 7. Propagação nos 3 Game Servers
+## 7. Propagation Across the 3 Game Servers
 
-- **Fase 1 — GameForge (Referência):** 100% aplicado, validado via XSD + JUnit (`MainMenuClassic50AuditTest.function17_loginRewardEventOpcodesWireAndReplenishCalculation`) e sincronizado.
-- **Fase 2 — Remake:** 100% propagado (incluindo XML/XSD/SQL) e validado na suíte Remake.
-- **Fase 3 — Battle Royale (Privado / Gitignored):** Login Reward Event desativado por design no Battle Royale (`CM_BR_DISABLED_FEATURE`).
+- **Phase 1 — GameForge (reference):** 100% applied, validated through XSD + JUnit (`MainMenuClassic50AuditTest.function17_loginRewardEventOpcodesWireAndReplenishCalculation`), and synchronized.
+- **Phase 2 — Remake:** 100% propagated (including XML/XSD/SQL) and validated in the Remake test suite.
+- **Phase 3 — Battle Royale (private / Gitignored):** Login Reward Event disabled by design in Battle Royale (`CM_BR_DISABLED_FEATURE`).
 
-## 8. Validação Automatizada
+## 8. Automated Validation
 
-- MainMenuClassic50AuditTest#staticDataXmlsPassXsdValidationAndLoadCanonicalClassic50Catalogs (71 eventos + XSD) e #function17_loginRewardEventOpcodesWireAndReplenishCalculation (opcode 0x0235, 37B wire exato, cálculo de replenish e virada de mês).
+- `MainMenuClassic50AuditTest#staticDataXmlsPassXsdValidationAndLoadCanonicalClassic50Catalogs` (71 events + XSD) and `#function17_loginRewardEventOpcodesWireAndReplenishCalculation` (opcode 0x0235, exact 37-byte wire size, replenishment calculation, and month rollover).

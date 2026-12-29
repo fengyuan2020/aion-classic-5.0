@@ -1,55 +1,57 @@
-# Auditoria Técnica Classic 5.0 — Função 13: Find Legion
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Auditorias%20e%20Relat%C3%B3rios/Auditoria_MainMenu_Classic_5_0/13_FIND_LEGION.md)
 
-## 1. Identificação da Função
+# Classic 5.0 Technical Audit — Function 13: Find Legion
 
-- **Função no Main Menu:** `Find Legion`
-- **Categoria UI:** `Community`
-- **Widget Oficial (`game_menu_dialog.xml`):** `menu_region_search (atalho SHIFT+G)`
-- **Status Final:** **100% Auditado, Corrigido, Validado e Sincronizado (Classic 5.0)**
+## 1. Function Identification
 
-## 2. Evidência Oficial do Cliente & Engenharia Reversa (REA / Ghidra)
+- **Main Menu function:** `Find Legion`
+- **UI category:** `Community`
+- **Official widget (`game_menu_dialog.xml`):** `menu_region_search (shortcut SHIFT+G)`
+- **Final status:** **100% audited, fixed, validated, and synchronized (Classic 5.0)**
+
+## 2. Official Client Evidence & Reverse Engineering (REA / Ghidra)
 
 - **REA Evidence ID:** `ev_e62f8d763fdb70cdf1711e3f91454ec8f7d8ac5b0272d19e37ed8e0c6ec5cea9`
-- **Binário Analisado:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
-- **Arquivos BXML Oficiais do Cliente 5.0:**
+- **Analyzed binary:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
+- **Official Classic 5.0 client BXML files:**
   - `guild/client_guild_setting.xml`
-- **Endereços Virtuais (VAs) e Contratos Verificados no `Game.dll`:**
-  - **C_GUILD_SEARCH (0x0118) -> S_GUILD_SEARCH_LIST (0x0150):** Busca paginada de até 50 Legions (34/pacote) filtradas pela raça do solicitante
-  - **C_GUILD_APPLY (0x0119) -> S_GUILD_APPLICATION (0x0151):** Envio de candidatura ou entrada direta (`joinType == 1`)
+- **Virtual addresses (VAs) and contracts verified in `Game.dll`:**
+  - **C_GUILD_SEARCH (0x0118) -> S_GUILD_SEARCH_LIST (0x0150):** Paginated search of up to 50 Legions (34 per packet), filtered by the requester's race
+  - **C_GUILD_APPLY (0x0119) -> S_GUILD_APPLICATION (0x0151):** Application submission or direct join (`joinType == 1`)
 
-## 3. Protocolo de Rede (CM / SM)
+## 3. Network Protocol (CM / SM)
 
-| Pacote | Opcode | Tamanho Wire | Descrição |
+| Packet | Opcode | Wire size | Description |
 | :--- | :--- | :--- | :--- |
-| `CM_LEGION_SEARCH` | `C 0x0118` | `Variável` | Busca Legions por nome ou texto de apresentação |
-| `CM_LEGION_APPLY` | `C 0x0119` | `Variável` | Candidatura à Legion pelo `legionId` |
-| `SM_LEGION_SEARCH_LIST` | `S 0x0150` | `Paginado` | Resultados da busca |
-| `SM_LEGION_APPLICATION` | `S 0x0151` | `Variável` | Confirmação da candidatura |
+| `CM_LEGION_SEARCH` | `C 0x0118` | `Variable` | Searches Legions by name or presentation text |
+| `CM_LEGION_APPLY` | `C 0x0119` | `Variable` | Applies to a Legion using `legionId` |
+| `SM_LEGION_SEARCH_LIST` | `S 0x0150` | `Paginated` | Search results |
+| `SM_LEGION_APPLICATION` | `S 0x0151` | `Variable` | Application confirmation |
 
-## 4. Arquitetura no Emulador (Código, XML/XSD e SQL)
+## 4. Emulator Architecture (Code, XML/XSD, and SQL)
 
-### Arquivos Principais (GameForge — Referência)
+### Main files (GameForge reference)
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/model/team/legion/LegionMember.java`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/services/LegionApplicantService.java`
 
-### Dados Estáticos e Persistência (MySQL + SQLite HA)
-- Tabela `legion_applicants` em `aion_gs.sql` e `schema_gs.sql`
+### Static data and persistence (MySQL + SQLite HA)
+- `legion_applicants` table in `aion_gs.sql` and `schema_gs.sql`
 
-## 5. Divergências Identificadas na Auditoria (incluindo EGM)
+## 5. Audit Findings (including EGM)
 
-- **Vulnerabilidade crítica de infiltração cross-faction em `LegionApplicantService.apply`:** Embora `search()` filtrasse pela raça do jogador, um cliente modificado enviando `C 0x0119` diretamente com o `legionId` da facção inimiga conseguia se candidatar ou entrar diretamente (`joinType == 1`) em uma Legion da raça oposta!
+- **Critical cross-faction infiltration vulnerability in `LegionApplicantService.apply`:** Although `search()` filtered by the player's race, a modified client could send `C 0x0119` directly with the enemy faction's `legionId` and apply to or directly join (`joinType == 1`) a Legion of the opposing race!
 
-## 6. Correções Implementadas
+## 6. Implemented Fixes
 
-- Armazenada `Race` em `LegionMember` (populada a partir de `PlayerCommonData`).
-- Adicionado `LegionApplicantService.resolveLegionRace(legion, leader)` e bloqueio estrito de facção oposta em `apply()` respondendo `STR_MSG_GUILD_CANT_JOIN` (1401878).
+- Stored `Race` in `LegionMember` (populated from `PlayerCommonData`).
+- Added `LegionApplicantService.resolveLegionRace(legion, leader)` and a strict opposing-faction block in `apply()`, responding with `STR_MSG_GUILD_CANT_JOIN` (1401878).
 
-## 7. Propagação nos 3 Game Servers
+## 7. Propagation Across the 3 Game Servers
 
-- **Fase 1 — GameForge (Referência):** 100% aplicado, testado (`MainMenuClassic50AuditTest.function12_13_legionBuffCanonicalRulesBoundedPacketsAndSameRaceApplicant`) e sincronizado.
-- **Fase 2 — Remake:** 100% propagado e validado na suíte Remake.
-- **Fase 3 — Battle Royale (Privado / Gitignored):** Sistema de Legion desativado por design no Battle Royale.
+- **Phase 1 — GameForge (reference):** 100% applied, tested (`MainMenuClassic50AuditTest.function12_13_legionBuffCanonicalRulesBoundedPacketsAndSameRaceApplicant`), and synchronized.
+- **Phase 2 — Remake:** 100% propagated and validated in the Remake test suite.
+- **Phase 3 — Battle Royale (private / Gitignored):** Legion system disabled by design in Battle Royale.
 
-## 8. Validação Automatizada
+## 8. Automated Validation
 
-- MainMenuClassic50AuditTest#function12_13_legionBuffCanonicalRulesBoundedPacketsAndSameRaceApplicant.
+- `MainMenuClassic50AuditTest#function12_13_legionBuffCanonicalRulesBoundedPacketsAndSameRaceApplicant`.

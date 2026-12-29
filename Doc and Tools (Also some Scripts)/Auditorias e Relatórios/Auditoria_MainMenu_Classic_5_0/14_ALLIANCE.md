@@ -1,54 +1,56 @@
-# Auditoria Técnica Classic 5.0 — Função 14: Alliance
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Auditorias%20e%20Relat%C3%B3rios/Auditoria_MainMenu_Classic_5_0/14_ALLIANCE.md)
 
-## 1. Identificação da Função
+# Classic 5.0 Technical Audit — Function 14: Alliance
 
-- **Função no Main Menu:** `Alliance`
-- **Categoria UI:** `Community`
-- **Widget Oficial (`game_menu_dialog.xml`):** `menu_force (atalho L)`
-- **Status Final:** **100% Auditado, Corrigido, Validado e Sincronizado (Classic 5.0)**
+## 1. Function Identification
 
-## 2. Evidência Oficial do Cliente & Engenharia Reversa (REA / Ghidra)
+- **Main Menu function:** `Alliance`
+- **UI category:** `Community`
+- **Official widget (`game_menu_dialog.xml`):** `menu_force (shortcut L)`
+- **Final status:** **100% audited, fixed, validated, and synchronized (Classic 5.0)**
+
+## 2. Official Client Evidence & Reverse Engineering (REA / Ghidra)
 
 - **REA Evidence ID:** `ev_e62f8d763fdb70cdf1711e3f91454ec8f7d8ac5b0272d19e37ed8e0c6ec5cea9`
-- **Binário Analisado:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
-- **Arquivos BXML Oficiais do Cliente 5.0:**
+- **Analyzed binary:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
+- **Official Classic 5.0 client BXML files:**
   - `UI/force_dialog.xml`
-- **Endereços Virtuais (VAs) e Contratos Verificados no `Game.dll`:**
-  - **S_ALLIANCE_INFO (0x00F5) @ 0x1808B7F50:** 113 bytes base sem League verificados em PCAP oficial #1698 e #2008
-  - **S_ALLIANCE_READY_CHECK (0x00FA):** Protocolo de verificação de prontidão iniciado exclusivamente por capitão/vice-capitão
+- **Virtual addresses (VAs) and contracts verified in `Game.dll`:**
+  - **S_ALLIANCE_INFO (0x00F5) @ 0x1808B7F50:** 113-byte base without a League, verified in official PCAPs #1698 and #2008
+  - **S_ALLIANCE_READY_CHECK (0x00FA):** Ready-check protocol initiated exclusively by a captain / vice-captain
 
-## 3. Protocolo de Rede (CM / SM)
+## 3. Network Protocol (CM / SM)
 
-| Pacote | Opcode | Tamanho Wire | Descrição |
+| Packet | Opcode | Wire size | Description |
 | :--- | :--- | :--- | :--- |
-| `SM_ALLIANCE_INFO` | `S 0x00F5` | `113B (base)` | Estado da Alliance, loot rules (7 tiers incluindo Divinity) e grupos 1000..1003 |
-| `SM_ALLIANCE_MEMBER_INFO` | `S 0x00F6` | `72..86B` | Entrada, saída, movimento e status offline de membros |
-| `SM_ALLIANCE_READY_CHECK` | `S 0x00FA` | `5 bytes` | Controle de Ready Check da Alliance |
+| `SM_ALLIANCE_INFO` | `S 0x00F5` | `113B (base)` | Alliance state, loot rules (7 tiers including Divinity), and groups 1000..1003 |
+| `SM_ALLIANCE_MEMBER_INFO` | `S 0x00F6` | `72..86B` | Member join, leave, movement, and offline status |
+| `SM_ALLIANCE_READY_CHECK` | `S 0x00FA` | `5 bytes` | Alliance Ready Check control |
 
-## 4. Arquitetura no Emulador (Código, XML/XSD e SQL)
+## 4. Emulator Architecture (Code, XML/XSD, and SQL)
 
-### Arquivos Principais (GameForge — Referência)
+### Main files (GameForge reference)
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/model/team/alliance/events/CheckAllianceReadyEvent.java`
 
-### Dados Estáticos e Persistência (MySQL + SQLite HA)
-- N/A (estado volátil de equipe em memória)
+### Static data and persistence (MySQL + SQLite HA)
+- N/A (volatile in-memory team state)
 
-## 5. Divergências Identificadas na Auditoria (incluindo EGM)
+## 5. Audit Findings (including EGM)
 
-- **Quebra de autorização no Ready Check:** Qualquer membro comum conseguia disparar `ALLIANCE_CHECKREADY_START`, `CANCEL` ou `AUTOCANCEL` sem checagem `alliance.isSomeCaptain(player)`.
-- **Underflow negativo de `allianceReadyStatus`:** Pacotes `READY`/`NOTREADY` repetidos ou enviados sem check ativo decrementavam `readyStatus` abaixo de 0, travando o encerramento automático (`== 0`).
+- **Ready Check authorization bypass:** Any regular member could trigger `ALLIANCE_CHECKREADY_START`, `CANCEL`, or `AUTOCANCEL` without an `alliance.isSomeCaptain(player)` check.
+- **Negative underflow of `allianceReadyStatus`:** Repeated `READY` / `NOTREADY` packets, or packets sent with no active check, decremented `readyStatus` below 0 and prevented automatic completion (`== 0`).
 
-## 6. Correções Implementadas
+## 6. Implemented Fixes
 
-- Exigido `alliance.isSomeCaptain(player)` em `START`, `CANCEL` e `AUTOCANCEL` no `CheckAllianceReadyEvent`.
-- Rejeitados `READY`/`NOTREADY` quando `readyStatus <= 0` e garantido clamp `>= 0` em todas as transições.
+- Required `alliance.isSomeCaptain(player)` for `START`, `CANCEL`, and `AUTOCANCEL` in `CheckAllianceReadyEvent`.
+- Rejected `READY` / `NOTREADY` when `readyStatus <= 0` and ensured a clamp at `>= 0` for every transition.
 
-## 7. Propagação nos 3 Game Servers
+## 7. Propagation Across the 3 Game Servers
 
-- **Fase 1 — GameForge (Referência):** 100% aplicado, testado (`GroupAllianceLeagueWireTest` + `MainMenuClassic50AuditTest.function14_15_allianceReadyCaptainAndLeagueInviteAndLeadership`) e sincronizado.
-- **Fase 2 — Remake:** 100% propagado e validado na suíte Remake.
-- **Fase 3 — Battle Royale (Privado / Gitignored):** 100% propagado (`CheckAllianceReadyEvent.java`) e validado no Battle Royale.
+- **Phase 1 — GameForge (reference):** 100% applied, tested (`GroupAllianceLeagueWireTest` + `MainMenuClassic50AuditTest.function14_15_allianceReadyCaptainAndLeagueInviteAndLeadership`), and synchronized.
+- **Phase 2 — Remake:** 100% propagated and validated in the Remake test suite.
+- **Phase 3 — Battle Royale (private / Gitignored):** 100% propagated (`CheckAllianceReadyEvent.java`) and validated in Battle Royale.
 
-## 8. Validação Automatizada
+## 8. Automated Validation
 
-- MainMenuClassic50AuditTest#function14_15_allianceReadyCaptainAndLeagueInviteAndLeadership e GroupAllianceLeagueWireTest (6/6).
+- `MainMenuClassic50AuditTest#function14_15_allianceReadyCaptainAndLeagueInviteAndLeadership` and `GroupAllianceLeagueWireTest` (6/6).

@@ -1,57 +1,59 @@
-# Auditoria Técnica Classic 5.0 — Função 15: League (Alliance Union)
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Auditorias%20e%20Relat%C3%B3rios/Auditoria_MainMenu_Classic_5_0/15_LEAGUE.md)
 
-## 1. Identificação da Função
+# Classic 5.0 Technical Audit — Function 15: League (Alliance Union)
 
-- **Função no Main Menu:** `League (Alliance Union)`
-- **Categoria UI:** `Community`
-- **Widget Oficial (`game_menu_dialog.xml`):** `menu_force_union (atalho SHIFT+L)`
-- **Status Final:** **100% Auditado, Corrigido, Validado e Sincronizado (Classic 5.0)**
+## 1. Function Identification
 
-## 2. Evidência Oficial do Cliente & Engenharia Reversa (REA / Ghidra)
+- **Main Menu function:** `League (Alliance Union)`
+- **UI category:** `Community`
+- **Official widget (`game_menu_dialog.xml`):** `menu_force_union (shortcut SHIFT+L)`
+- **Final status:** **100% audited, fixed, validated, and synchronized (Classic 5.0)**
+
+## 2. Official Client Evidence & Reverse Engineering (REA / Ghidra)
 
 - **REA Evidence ID:** `ev_e62f8d763fdb70cdf1711e3f91454ec8f7d8ac5b0272d19e37ed8e0c6ec5cea9`
-- **Binário Analisado:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
-- **Arquivos BXML Oficiais do Cliente 5.0:**
+- **Analyzed binary:** `bin64/Game.dll` (`SHA-256: 26dc343465c976c0c0cb81e5fe274811f5cb1ba090fcf7e44f3c7768defbe8e2`)
+- **Official Classic 5.0 client BXML files:**
   - `UI/force_union_dialog.xml`
-- **Endereços Virtuais (VAs) e Contratos Verificados no `Game.dll`:**
-  - **S_ALLIANCE_INFO (0x00F5) @ 0x1808B7F50..0x1808B81C0:** Offset +0x47 (`r15d`) DEVE ser `leagueId` (>0 ativa parser de League); bloco League = `[H count][40B lootRules (sem 0x00 extra)][count * (D pos, D allianceObjId, D members, S captainName — SEM worldId!)]`
+- **Virtual addresses (VAs) and contracts verified in `Game.dll`:**
+  - **S_ALLIANCE_INFO (0x00F5) @ 0x1808B7F50..0x1808B81C0:** Offset +0x47 (`r15d`) MUST be `leagueId` (>0 activates the League parser); League block = `[H count][40B lootRules (no extra 0x00)][count * (D pos, D allianceObjId, D members, S captainName — NO worldId!)]`
 
-## 3. Protocolo de Rede (CM / SM)
+## 3. Network Protocol (CM / SM)
 
-| Pacote | Opcode | Tamanho Wire | Descrição |
+| Packet | Opcode | Wire size | Description |
 | :--- | :--- | :--- | :--- |
-| `SM_ALLIANCE_INFO` | `S 0x00F5` | `113B + bloco League (205B para 2 alliances)` | Estado completo da League sincronizado no cliente |
-| `CM_GROUP_DISTRIBUTION / CM_ALLIANCE_COMMAND` | `C 0x0116 / 0x0117` | `Variável` | Convite, troca de líder, movimentação e expulsão na League |
+| `SM_ALLIANCE_INFO` | `S 0x00F5` | `113B + League block (205B for 2 alliances)` | Full League state synchronized to the client |
+| `CM_GROUP_DISTRIBUTION / CM_ALLIANCE_COMMAND` | `C 0x0116 / 0x0117` | `Variable` | League invitations, leader changes, movement, and removals |
 
-## 4. Arquitetura no Emulador (Código, XML/XSD e SQL)
+## 4. Emulator Architecture (Code, XML/XSD, and SQL)
 
-### Arquivos Principais (GameForge — Referência)
+### Main files (GameForge reference)
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/network/aion/serverpackets/SM_ALLIANCE_INFO.java`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/model/team/league/LeagueService.java`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/model/team/league/events/LeagueMoveEvent.java`
 - `Código Fonte - Source Code/game-server-gameforge/src/com/aionemu/gameserver/model/team/league/events/LeagueChangeLeaderEvent.java`
 
-### Dados Estáticos e Persistência (MySQL + SQLite HA)
-- N/A (estado volátil de equipe em memória)
+### Static data and persistence (MySQL + SQLite HA)
+- N/A (volatile in-memory team state)
 
-## 5. Divergências Identificadas na Auditoria (incluindo EGM)
+## 5. Audit Findings (including EGM)
 
-- **3 BUGS CRÍTICOS DE WIRE NO `SM_ALLIANCE_INFO` QUE QUEBRAVAM A JANELA DA LEAGUE NO CLIENTE:** (1) gravava `subType` (`0`) em `+0x47` em vez de `leagueId`, fazendo o cliente ignorar o bloco da League; (2) gravava 1 byte extra `0x00` após `0x02` nas regras de loot da League (41B em vez de 40B); (3) gravava `writeD(captainWorldId)` extra ao final de cada entrada de Alliance, dessincronizando todo o stream a partir da 2ª Alliance.
-- **Bug de convite cross-faction e mensagens trocadas em `LeagueService.canInvite`:** Não checava `inviter.getRace() != invited.getRace()`, não checava `inviterAlliance.isLeader(inviter)` e invertia `STR_UNION_ALREADY_MY_UNION` / `STR_UNION_ALREADY_OTHER_UNION`.
-- **Bug de liderança e NPE em `LeagueChangeLeaderEvent` e `LeagueMoveEvent`:** Comparação quebrada `team.equals(leagueMember.getObject())` e argumentos invertidos em `STR_UNION_CHANGE_LEADER`.
+- **3 CRITICAL WIRE BUGS IN `SM_ALLIANCE_INFO` THAT BROKE THE LEAGUE WINDOW IN THE CLIENT:** (1) wrote `subType` (`0`) at `+0x47` instead of `leagueId`, causing the client to ignore the League block; (2) wrote one extra `0x00` byte after `0x02` in the League loot rules (`41B` instead of `40B`); (3) wrote an extra `writeD(captainWorldId)` at the end of each Alliance entry, desynchronizing the stream from the 2nd Alliance onward.
+- **Cross-faction invitation bug and swapped messages in `LeagueService.canInvite`:** It did not check `inviter.getRace() != invited.getRace()` or `inviterAlliance.isLeader(inviter)`, and it swapped `STR_UNION_ALREADY_MY_UNION` / `STR_UNION_ALREADY_OTHER_UNION`.
+- **Leadership bug and NPE in `LeagueChangeLeaderEvent` and `LeagueMoveEvent`:** Broken comparison `team.equals(leagueMember.getObject())` and reversed arguments to `STR_UNION_CHANGE_LEADER`.
 
-## 6. Correções Implementadas
+## 6. Implemented Fixes
 
-- Corrigidos todos os 3 bugs de wire no `SM_ALLIANCE_INFO` conforme disassembly de `Game.dll 0x1808B7F50..0x1808B81C0`: `writeD(leagueId)` em `+0x47`, bloco de loot da League com exatos 40B e entradas de Alliance sem `worldId` (tamanho exato 205B validado em teste).
-- Corrigido `LeagueService.canInvite` (null/leader/same-race/ordem correta de mensagens) e `moveAlliance` (null-safe).
-- Corrigidos `LeagueMoveEvent` e `LeagueChangeLeaderEvent` (troca correta de posições `0 <-> pos`, destinatários corretos e `STR_UNION_CHANGE_LEADER(oldLeader, newLeader)`).
+- Fixed all 3 wire bugs in `SM_ALLIANCE_INFO` according to disassembly of `Game.dll 0x1808B7F50..0x1808B81C0`: `writeD(leagueId)` at `+0x47`, an exactly 40-byte League loot block, and Alliance entries without `worldId` (exact 205-byte size validated by a test).
+- Fixed `LeagueService.canInvite` (null / leader / same-race checks and correct message order) and made `moveAlliance` null-safe.
+- Fixed `LeagueMoveEvent` and `LeagueChangeLeaderEvent` (correct position swap `0 <-> pos`, correct recipients, and `STR_UNION_CHANGE_LEADER(oldLeader, newLeader)`).
 
-## 7. Propagação nos 3 Game Servers
+## 7. Propagation Across the 3 Game Servers
 
-- **Fase 1 — GameForge (Referência):** 100% aplicado, testado (`GroupAllianceLeagueWireTest` + `MainMenuClassic50AuditTest`) e sincronizado.
-- **Fase 2 — Remake:** 100% propagado e validado na suíte Remake.
-- **Fase 3 — Battle Royale (Privado / Gitignored):** 100% propagado (`SM_ALLIANCE_INFO`, `LeagueService`, `LeagueMoveEvent`, `LeagueChangeLeaderEvent`) preservando `LootGroupRules` do BR.
+- **Phase 1 — GameForge (reference):** 100% applied, tested (`GroupAllianceLeagueWireTest` + `MainMenuClassic50AuditTest`), and synchronized.
+- **Phase 2 — Remake:** 100% propagated and validated in the Remake test suite.
+- **Phase 3 — Battle Royale (private / Gitignored):** 100% propagated (`SM_ALLIANCE_INFO`, `LeagueService`, `LeagueMoveEvent`, `LeagueChangeLeaderEvent`), preserving Battle Royale's `LootGroupRules`.
 
-## 8. Validação Automatizada
+## 8. Automated Validation
 
-- GroupAllianceLeagueWireTest (6/6, valida exatos 205 bytes e `leagueId` em +71) e MainMenuClassic50AuditTest#function14_15_allianceReadyCaptainAndLeagueInviteAndLeadership.
+- `GroupAllianceLeagueWireTest` (6/6, checks exactly 205 bytes and `leagueId` at +71) and `MainMenuClassic50AuditTest#function14_15_allianceReadyCaptainAndLeagueInviteAndLeadership`.
