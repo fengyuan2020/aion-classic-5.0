@@ -1,73 +1,75 @@
-# Códigos-Fonte dos Módulos Nativos bin64 (CryEngine / Crytek & Injetores) — Aion Classic 5.0
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../Documenta%C3%A7%C3%A3o/pt-BR/Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Bin64%20Binaries%20%28Source%20Codes%29/README.md)
 
-Este diretório reúne o código-fonte C/C++ dos módulos nativos de 64 bits (`bin64`) do cliente oficial **Aion Classic 5.0 (Gameforge / NCSoft)**, englobando tanto a reconstrução da suíte CryEngine (Crytek) obtida via engenharia reversa quanto a DLL de conexão e compatibilidade com o emulador.
+# Native bin64 Module Source Code (CryEngine / Crytek and Injectors) — Aion Classic 5.0
+
+This directory contains the C/C++ source code for the official **Aion Classic 5.0 (Gameforge / NCSoft)** client's native 64-bit (`bin64`) modules. It includes both the reconstructed CryEngine (Crytek) suite, derived through reverse engineering, and the connection and compatibility DLL for the emulator.
 
 ---
 
-## 1. Visão Geral dos Módulos Presentes
+## 1. Overview of Included Modules
 
-A pasta é composta por três categorias distintas de projetos:
+The directory contains three distinct project categories:
 
-| Módulo / Diretório | Tecnologia / Origem | Finalidade / Papel Arquitetural | Status de Prontidão e Uso |
+| Module / Directory | Technology / Origin | Purpose / Architectural Role | Readiness and Usage Status |
 | :--- | :--- | :--- | :--- |
-| **`Version.dll`** | C++17 (MSVC v143) / Nativo | **Ponte de conexão Client-Emulador**. Bypass de validações oficiais, hooks WinSock, No-IP, suporte dinâmico a múltiplos GameServers e injeção de customs. | **HOMOLOGADA & ATIVA EM PRODUÇÃO** |
-| **`Código Fonte - Game.dll`** | C++17 (MSVC v143) / REA + Ghidra | Lógica central do cliente de jogo (1.977 classes RTTI, ~31.8 MB no original). | **INCOMPLETA — NUNCA USAR NO JOGO** |
-| **`Crysystem.dll`** | C++ / REA + Ghidra | Sistema central da CryEngine (memória, console, logs, inicializador). | **Pesquisa / Paridade estrita exigida** |
-| **`Cry3DEngine.dll`** | C++ / REA + Ghidra | Motor gráfico 3D, rendering de cenários, terreno e iluminação. | **Pesquisa / Paridade estrita exigida** |
-| **`CryAnimation.dll`** | C++ / REA + Ghidra | Subsistema de animação esqueletal e interpolação de modelos. | **Pesquisa / Paridade estrita exigida** |
-| **`CryEntitySystem.dll`** | C++ / REA + Ghidra | Gerenciamento de entidades dinâmicas do mundo de jogo. | **Pesquisa / Paridade estrita exigida** |
-| **`CryFont.dll`** | C++ / REA + Ghidra | Renderização de fontes TrueType e glifos multilíngues. | **Pesquisa / Paridade estrita exigida** |
-| **`CryInput.dll`** | C++ / REA + Ghidra | Captura de periféricos (teclado, mouse, DirectInput). | **Pesquisa / Paridade estrita exigida** |
-| **`CryMovie.dll`** | C++ / REA + Ghidra | Subsistema de cutscenes e sequências cinematográficas in-game. | **Pesquisa / Paridade estrita exigida** |
-| **`CryPhysics.dll`** | C++ / REA + Ghidra | Motor de física rígida, colisões e gravidade. | **Pesquisa / Paridade estrita exigida** |
-| **`CryScriptSystem.dll`**| C++ / REA + Ghidra | Integração com scripts Lua da CryEngine. | **Pesquisa / Paridade estrita exigida** |
-| **`CrySoundSystem.dll`** | C++ / REA + Ghidra | Subsistema de áudio, efeitos sonoros e ambientação (FMOD). | **Pesquisa / Paridade estrita exigida** |
+| **`Version.dll`** | C++17 (MSVC v143) / Native | **Client-to-emulator connection bridge**. Bypasses official checks, WinSock hooks, No-IP, dynamic support for multiple GameServers, and custom injection. | **APPROVED AND ACTIVE IN PRODUCTION** |
+| **`Game.dll`** | C++17 (MSVC v143) / REA + Ghidra | Core game-client logic (1,977 RTTI classes, ~31.8 MB in the original). | **INCOMPLETE — NEVER USE IN GAME** |
+| **`CrySystem.dll`** | C++ / REA + Ghidra | Core CryEngine system (memory, console, logs, startup). | **Research / strict parity required** |
+| **`Cry3DEngine.dll`** | C++ / REA + Ghidra | 3D graphics engine, scene rendering, terrain, and lighting. | **Research / strict parity required** |
+| **`CryAnimation.dll`** | C++ / REA + Ghidra | Skeletal animation subsystem and model interpolation. | **Research / strict parity required** |
+| **`CryEntitySystem.dll`** | C++ / REA + Ghidra | Management of dynamic entities in the game world. | **Research / strict parity required** |
+| **`CryFont.dll`** | C++ / REA + Ghidra | TrueType font and multilingual glyph rendering. | **Research / strict parity required** |
+| **`CryInput.dll`** | C++ / REA + Ghidra | Peripheral input (keyboard, mouse, DirectInput). | **Research / strict parity required** |
+| **`CryMovie.dll`** | C++ / REA + Ghidra | In-game cutscene and cinematic sequence subsystem. | **Research / strict parity required** |
+| **`CryPhysics.dll`** | C++ / REA + Ghidra | Rigid-body physics engine, collisions, and gravity. | **Research / strict parity required** |
+| **`CryScriptSystem.dll`** | C++ / REA + Ghidra | Integration with CryEngine Lua scripts. | **Research / strict parity required** |
+| **`CrySoundSystem.dll`** | C++ / REA + Ghidra | Audio, sound effects, and ambience subsystem (FMOD). | **Research / strict parity required** |
 
 ---
 
-## 2. Metodologia de Reconstrução Crytek (REA MCP + Ghidra)
+## 2. Crytek Reconstruction Methodology (REA MCP + Ghidra)
 
-Os códigos-fonte dos módulos CryEngine e do `Game.dll` foram montados e catalogados através de engenharia reversa sistemática avançada sobre os binários oficiais do Aion Classic 5.0 x64, utilizando:
-- **Ghidra 12.1.4 (NSA Research Suite)**: Descompilação de rotinas nativas x64, identificação de blocos lógicos e de controle.
-- **REA MCP**: Análise estática, mapeamento de símbolos, correlação de grafos de chamada (*call graphs*) e análise semântica estrutural.
-- **RTTI & VTable Extractors**: Mapeamento completo dos símbolos polimórficos de C++ (`.?AV...@@`) e tabelas de despacho virtual no `.rdata`.
+The CryEngine module sources and `Game.dll` sources were assembled and cataloged through systematic reverse engineering of official Aion Classic 5.0 x64 binaries, using:
+- **Ghidra 12.1.4 (NSA Research Suite):** Decompilation of native x64 routines and identification of logical and control-flow blocks.
+- **REA MCP:** Static analysis, symbol mapping, call-graph correlation, and structural semantic analysis.
+- **RTTI and VTable Extractors:** Full mapping of polymorphic C++ symbols (`.?AV...@@`) and virtual dispatch tables in `.rdata`.
 
 ---
 
-## 3. Diretriz Mandatória: Regra Estrita para os Módulos Crytek
+## 3. Mandatory Guideline: Strict Rule for Crytek Modules
 
 > [!CAUTION]
-> ### REGRA CRÍTICA PARA AS DLLS DA CRYTEK / CRYENGINE:
-> 1. Os códigos-fonte reconstruídos da Crytek servem para análise aprofundada, pesquisa arquitetural e busca progressiva por paridade técnica.
-> 2. **O desenvolvedor ou agente de automação SÓ DEVE USAR qualquer DLL reconstruída da Crytek quando garantir que 100% de todo o seu conteúdo é IDÊNTICO ao original, sem nenhum problema ou divergência.**
-> 3. Na execução prática do cliente oficial (`<caminho-do-cliente>`), **DEVEM SER MANTIDAS AS DLLs ORIGINAIS** (`bin64\CrySystem.dll`, `bin64\Cry3DEngine.dll`, etc.) até que haja certificação inequívoca de equivalência perfeita.
+> ### CRITICAL RULE FOR CRYTEK / CRYENGINE DLLS:
+> 1. Reconstructed Crytek source code is for in-depth analysis, architectural research, and progressive work toward technical parity.
+> 2. **A developer or automation agent MUST ONLY USE a reconstructed Crytek DLL after guaranteeing that 100% of its contents are IDENTICAL to the original, with no issues or discrepancies.**
+> 3. In practical use of the official client (`<client-path>`), **KEEP THE ORIGINAL DLLS** (`bin64\CrySystem.dll`, `bin64\Cry3DEngine.dll`, etc.) until perfect equivalence has been unambiguously certified.
 
 ---
 
-## 4. Diretriz Mandatória: Situação Crítica da `Game.dll`
+## 4. Mandatory Guideline: Critical Status of `Game.dll`
 
 > [!WARNING]
-> ### A `Game.dll` NÃO ESTÁ COMPLETA E NUNCA DEVE SER USADA NO CLIENTE:
-> - O binário canônico oficial (`bin64\Game.dll` do cliente Aion Classic 5.0) possui **31.805.208 bytes (~30.3 MB)** e contém mais de 47.600 funções compiladas nativas e 1.977 classes de gameplay, rede, IA e interface.
-> - Embora o repositório em `Código Fonte - Game.dll` possua a catalogação RTTI e o esqueleto estrutural de interfaces mapeado, **a implementação interna das rotinas NÃO está completa**.
-> - **REGRA INVIOLÁVEL**: O arquivo gerado pela compilação deste código **NUNCA DEVE SER USADO** para substituir a DLL do cliente em produção ou desenvolvimento de jogo **até que esteja 100% idêntica à original em todos os seus ~31 MB de conteúdo**.
-> - O comando `Build64.bat deploy` **NÃO DEVE SER EXECUTADO** no cliente de jogo operacional, pois substituir a `Game.dll` original por uma versão incompleta quebrará imediatamente a inicialização e o funcionamento do jogo.
+> ### `Game.dll` IS INCOMPLETE AND MUST NEVER BE USED IN THE CLIENT:
+> - The canonical official binary (`bin64\Game.dll` from the Aion Classic 5.0 client) is **31,805,208 bytes (~30.3 MB)** and contains more than 47,600 compiled native functions and 1,977 gameplay, network, AI, and UI classes.
+> - Although this repository's `Game.dll` source directory contains RTTI cataloging and mapped interface scaffolding, **the internal routine implementations are NOT complete**.
+> - **INVIOLABLE RULE:** A file built from this source **MUST NEVER BE USED** to replace the production or development game client's DLL **until it is 100% identical to the original across all ~31 MB of content**.
+> - Do **NOT** run `Build64.bat deploy` against an operational game client. Replacing the original `Game.dll` with an incomplete build will immediately break startup and game operation.
 
 ---
 
-## 5. Papel Central da `Version.dll` (Conexão Client-Emulador & Customs)
+## 5. Central Role of `Version.dll` (Client-to-Emulator Connection and Customs)
 
-A **`version.dll`** é a única biblioteca nativa de desenvolvimento próprio que atua ativamente no cliente oficial:
+**`version.dll`** is the only native library developed in-house that actively runs in the official client:
 
-1. **Responsável pela Conexão com o Emulador e Múltiplos GameServers**:
-   - Atua como uma proxy DLL de sistema (`version.dll`), sendo carregada nativamente pelo processo `Aion.bin` sem a necessidade de launchers invasivos.
-   - Faz o **bypass completo dos sistemas oficiais**: neutraliza checagens de autenticação oficial da Gameforge/NCSoft, suprime o erro *"No game server is available to the authorization server (6)"* e redireciona a camada WinSock (`connect`, `inet_ntoa`, `lstrcpynA`, `gethostbyname`).
-   - **Resolução Dinâmica Multi-GameServer**: Coleta via `zzinet_ntoa` os IPs dos GameServers entregues no pacote `SM_SERVER_LIST` e aplica o spoofing em `zzlstrcpynA` preservando o conjunto de servidores para suportar simultaneamente o GameForge (GSID 1), Remake (GSID 2) e BattleRoyale (GSID 3), sem sequestrar o handshake inicial de LoginServer no boot (`127.0.0.1:2106`).
-2. **Regra Arquitetural de Alteração da `version.dll`**:
-   - Toda alteração na `version.dll` deve ser arquitetada pensando sempre no funcionamento conjunto com cada GameServer isoladamente, garantindo que uma alteração não cause mau funcionamento em outros GameServers.
-   - Se uma alteração na `version.dll` demandar ajustes nos GameServers, este é o único momento autorizado para alterá-los em lote, desde que a modificação afete estritamente **conectividade e comunicação de rede, NUNCA mecânicas ou gameplay**.
-3. **Hub Oficial para Customizações ("Customs")**:
-   - Suporte Gráfico Ultra-HD até 4096×4096 no `crysystem`.
-   - Compatibilidade e mitigação de stack x64 para Windows 11 24H2+.
-   - Injeção de idioma Português (`BRA`) e bypass regional de país.
-   - Gameplay Fixes 5.0 (saldo Quna e diálogo de desmonte do Martelo de Siel).
+1. **Connects to the Emulator and Multiple GameServers:**
+   - Acts as a system proxy DLL (`version.dll`), loaded natively by the `Aion.bin` process without intrusive launchers.
+   - **Bypasses official systems:** Neutralizes official Gameforge/NCSoft authentication checks, suppresses the *“No game server is available to the authorization server (6)”* error, and redirects the WinSock layer (`connect`, `inet_ntoa`, `lstrcpynA`, `gethostbyname`).
+   - **Dynamic Multi-GameServer Resolution:** Collects GameServer IPs delivered in the `SM_SERVER_LIST` packet through `zzinet_ntoa` and applies spoofing in `zzlstrcpynA`, preserving the server list and avoiding interception of the initial LoginServer handshake at startup (`127.0.0.1:2106`). The public repository tracks GameForge; Remake and Battle Royale server files remain local-only.
+2. **Architecture Rule for `version.dll` Changes:**
+   - Design every `version.dll` change to work with each GameServer independently, ensuring that a change does not break another server.
+   - If a `version.dll` change requires GameServer adjustments, this is the only authorized case for changing them together, provided the change affects strictly **connectivity and network communication, NEVER game mechanics or gameplay**.
+3. **Official Hub for Customizations (“Customs”):**
+   - Ultra-HD graphics support up to 4096×4096 in `crysystem`.
+   - x64 stack compatibility and mitigation for Windows 11 24H2+.
+   - Portuguese (`BRA`) language injection and regional country bypass.
+   - Classic 5.0 gameplay fixes (Quna balance and Siel's Hammer dismantling dialog).
