@@ -1,3 +1,5 @@
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../../../Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Documenta%C3%A7%C3%A3o/pt-BR/JDK-Legal/java.xml/dom.md)
+
 ## DOM Level 3 Core Specification v1.0
 
 ### W3C Software Notice
