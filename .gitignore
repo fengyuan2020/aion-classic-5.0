@@ -122,7 +122,7 @@ Doc and Tools (Also some Scripts)/Patch final - Client 5.0/bin64/Aion.bin
 Doc and Tools (Also some Scripts)/Patch final - Client 5.0/data/dump/
 *.dmp
 
-# 10. GameServer Battle Royale (Desenvolvimento Privado — apenas README.md público)
+# 10. GameServer Battle Royale (private development; public README only)
 /Código Fonte - Source Code/game-server-battleroyale/*
 !/Código Fonte - Source Code/game-server-battleroyale/README.md
 /Emulador Compilado - Compiled Emulator (For Use)/GameServer-BattleRoyale/*
@@ -134,12 +134,5 @@ Doc and Tools (Also some Scripts)/Patch final - Client 5.0/data/dump/
 /Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/*
 !/Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/README.md
 
-# Renamed repository directories.
-/Código Fonte - Source Code/game-server-remake/*
-!/Código Fonte - Source Code/game-server-remake/README.md
-/Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/*
-!/Emulador Compilado - Compiled Emulator (For Use)/GameServer-Remake/README.md
-
 # Emulator Generator: local development only.
-/Doc and Tools (Also some Scripts)/Aion Emulator Generator - Lost Academy Group/
 /Doc and Tools (Also some Scripts)/Aion Emulator Generator - Lost Academy Group/
