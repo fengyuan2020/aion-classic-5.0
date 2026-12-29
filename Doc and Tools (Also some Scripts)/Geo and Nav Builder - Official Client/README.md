@@ -1,146 +1,148 @@
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../Documenta%C3%A7%C3%A3o/pt-BR/Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Geo%20and%20Nav%20Builder%20-%20Official%20Client/README.md)
+
 # Geo & Nav Builder — Official Client (Grouped `.geo` + BANV v2 `.nav`)
 
-Ferramenta oficial do ecossistema **Lost Academy Group** para extrair e compilar dados geográficos (**Geodata** em formato agrupado) e grafos de navegação 3D (**BANV v2**) diretamente a partir de clientes oficiais do Aion (Aion 4.8 Retail / Lost Academy e Aion Classic 5.0 EU) em **Java 25 LTS** — **100% nativo em Java, sem depender de Blender**.
+The official **Lost Academy Group** ecosystem tool for extracting and compiling geographic data (**Geodata**, grouped format) and 3D navigation graphs (**BANV v2**) directly from official Aion clients (Aion 4.8 Retail / Lost Academy and Aion Classic 5.0 EU) with **Java 25 LTS** — **100% native Java, with no Blender dependency**.
 
 ---
 
-## Sumário
+## Contents
 
-1. [Arquitetura e Evolução (Sincronização 2026 + BANV v2)](#arquitetura-e-evolução-sincronização-2026--banv-v2)
-2. [O que a Ferramenta FAZ e O que NÃO FAZ](#o-que-a-ferramenta-faz-e-o-que-não-faz)
-3. [Pré-requisitos](#pré-requisitos)
-4. [Como Compilar e Gerar os Arquivos](#como-compilar-e-gerar-os-arquivos)
-5. [Parâmetros de Linha de Comando](#parâmetros-de-linha-de-comando)
-6. [Onde Instalar e Configurar no Emulador](#onde-instalar-e-configurar-no-emulador)
-7. [Especificação Técnica dos Formatos (`.geo` Agrupado e BANV v2 `.nav`)](#especificação-técnica-dos-formatos-geo-agrupado-e-banv-v2-nav)
-8. [Créditos e Referências Técnicas](#créditos-e-referências-técnicas)
-
----
-
-## Arquitetura e Evolução (Sincronização 2026 + BANV v2)
-
-Esta versão incorpora integralmente todas as correções upstream de 2026 do `beyond-aion/aion-geobuilder` combinadas ao gerador nativo de arquivos `.nav` no formato binário **BANV v2** (totalmente compatível com `NavigationLoader` / `NavigationCodec` / `NavigationCache` do emulador):
-
-1. **Correções de Geodata e Malhas (Commits 2026):**
-   - Remoção de brushes com matriz de escala não uniforme e sem transformações degeneradas (`non-uniformly scaled brushes`, reduzindo entidades fantasma).
-   - Omissão de portas fisicamente inalcançáveis (*unreachable doors*) e descarte automático de meshes sem entidades válidas.
-   - Armazenamento de materiais de terreno em PNG otimizado com nomes consolidados (`<worldId[,...]>_materials.png` e `<worldId[,...]>.png`) e remoção de `oxipng` em PNGs já ótimos ou desabilitados (`-do`).
-   - **Formato `.geo` agrupado por modelo (`210c7e6b8e` / `d218cc86c9`):** agrupa todas as instâncias de um mesmo `meshName` em um único cabeçalho `(meshName, entryCount)` e omite os 12 bytes de escala `(1, 1, 1)` quando o bit `0x80` do byte `type` está ativo — reduzindo o tamanho dos `.geo` em ~54% e acelerando o carregamento no `GeoWorldLoader`.
-   - Tolerância segura para clientes sem `Levels/idabpro` e proteção explícita contra `brush.lst` truncado/corrompido (`BrushLstLoader`).
-2. **Gerador Nativo BANV v2 (`BanvNavBuilder` + `BanvCodec`):**
-   - Substitui integralmente o antigo formato de triângulos Recast (`data/nav/`) pelo formato canônico **BANV v2** em `out/navigation/<worldId>.nav`, com grade navegável em setores `32 × 32` células (`0,5 m` por célula, `16 m × 16 m` por tile), até múltiplas camadas verticais (*layers*) por tile, alturas `TERRAIN` / `OFFSET` / `EXACT`, conectividade 8-direções compactada em 4 bits por direção + links inter-tile, e mapa de `BlockedNodes` por objeto dinâmico (`(type, id)` -> índices de nós bloqueados para portas, casas, escudos e objetos colocáveis).
-   - Suporte a modo seletivo via CLI (`-ng` para gerar apenas `.nav`, `-nn` para gerar apenas `.geo`, `-f` para sobrescrever saídas existentes).
-3. **Zero dependência de Blender e Execução Paralela:**
-   - Todo o pipeline roda diretamente na JVM lendo os `.pak` do cliente em modo somente leitura, compactando malhas em paralelo e emitindo diretamente `out/geo/` e `out/navigation/`.
+1. [Architecture and Evolution (2026 Sync + BANV v2)](#architecture-and-evolution-2026-sync--banv-v2)
+2. [What the Tool Does and Does Not Do](#what-the-tool-does-and-does-not-do)
+3. [Prerequisites](#prerequisites)
+4. [Build and Generate Files](#build-and-generate-files)
+5. [Command-Line Arguments](#command-line-arguments)
+6. [Install and Configure in the Emulator](#install-and-configure-in-the-emulator)
+7. [Format Specification (Grouped `.geo` and BANV v2 `.nav`)](#format-specification-grouped-geo-and-banv-v2-nav)
+8. [Credits and Technical References](#credits-and-technical-references)
 
 ---
 
-## O que a Ferramenta FAZ e O que NÃO FAZ
+## Architecture and Evolution (2026 Sync + BANV v2)
 
-### O que ela FAZ
+This version fully incorporates the 2026 upstream fixes from `beyond-aion/aion-geobuilder`, combined with a native generator for binary **BANV v2** `.nav` files (fully compatible with the emulator's `NavigationLoader` / `NavigationCodec` / `NavigationCache`):
 
-- **Leitura direta dos pacotes do cliente (somente leitura):**
-  - Suporta arquivos `.pak` em formato ZIP padrão e PAK ofuscado do Aion, aplicando prioridade automática de patch (`z_Level.pak` / `z_*.pak` sobre `Level.pak`).
-  - Lê lista de mapas em `Data/World/World.pak` (`worldid.xml`) ou XML externo via `-w` (como `world_maps.xml` do emulador).
-  - Lê materiais em `Data/Material/Material.pak` (`materials.xml`) e endereços de casas em `Data/Housing/Housing.pak` (`client_housing_address.xml`, opcional).
-  - Lê dados de cada mapa em `Levels/<mapa>/`: `leveldata.xml`, `terrain/land_map.h32`, `mission_mission0.xml`, `brush.lst` / `brush.lstd` e `objects.lst`.
-  - Lê malhas `.cgf` e `.cga` em `Levels/common/`, `Levels/idabpro/` (quando presente) e `Objects/`.
-- **Geração de Geodata (`out/geo/`):**
-  - `models.mesh`: geometria das malhas compactada e deduplicada com `materialId` e flags de colisão (`CollisionIntention`). Para portas (`Door`), extrai também a pose aberta no frame `999999` com sufixo `_state2`.
-  - `<worldId>.geo`: instâncias agrupadas por modelo no formato otimizado com bit `0x80` de escala unitária omitida.
-  - `<worldId[,...]>.png`: heightmaps de terreno em PNG 16-bit escala de cinza (deduplicados entre mapas com terreno idêntico e otimizados via `oxipng`).
-  - `<worldId[,...]>_materials.png`: mapas de materiais de terreno em PNG 8-bit.
-- **Geração de Navegação BANV v2 (`out/navigation/`):**
-  - `<worldId>.nav`: container binário `BANV` v2 contendo setores de navegação em grade de `0,5 m`, conexões intra-tile e inter-tile, e índices de `BlockedNodes` para objetos dinâmicos (`Door`, `PlaceableObject`, `AbyssShield`, `TownObject`, `HousingBuilding`, etc.).
-
-### O que ela NÃO FAZ
-
-- **Não mistura clientes de versões diferentes:** arquivos `.geo` e `.nav` devem sempre ser gerados exclusivamente a partir do cliente correspondente à versão do emulador de destino (4.8 para Lost Academy 4.8; Classic 5.0 para Aion Classic 5.0).
-- **Não edita arquivos do cliente nem gera XMLs do emulador:** opera estritamente em modo somente leitura sobre a pasta do cliente.
-- **Não depende de Blender nem gera arquivos legados `data/nav/` ou `path.dat`.**
+1. **Geodata and Mesh Fixes (2026 Commits):**
+   - Removes brushes with non-uniform scale matrices and no degenerate transforms (`non-uniformly scaled brushes`, reducing ghost entities).
+   - Omits physically unreachable doors and automatically discards meshes without valid entities.
+   - Stores terrain materials in optimized PNGs with consolidated names (`<worldId[,...]>_materials.png` and `<worldId[,...]>.png`) and skips `oxipng` for already optimized PNGs or when disabled (`-do`).
+   - **Model-grouped `.geo` format (`210c7e6b8e` / `d218cc86c9`):** Groups every instance with the same `meshName` under one `(meshName, entryCount)` header and omits the 12 scale bytes `(1, 1, 1)` when bit `0x80` of the `type` byte is set. This reduces `.geo` size by ~54% and speeds up `GeoWorldLoader`.
+   - Safely handles clients without `Levels/idabpro` and explicitly protects against truncated/corrupt `brush.lst` files (`BrushLstLoader`).
+2. **Native BANV v2 Generator (`BanvNavBuilder` + `BanvCodec`):**
+   - Fully replaces the old Recast triangle format (`data/nav/`) with canonical **BANV v2** at `out/navigation/<worldId>.nav`. It uses a navigable grid divided into sectors of `32 × 32` cells (`0.5 m` per cell, `16 m × 16 m` per tile), supports multiple vertical *layers* per tile, `TERRAIN` / `OFFSET` / `EXACT` heights, 8-direction connectivity packed into 4 bits per direction plus inter-tile links, and a `BlockedNodes` map for dynamic objects (`(type, id)` -> blocked node indices for doors, houses, shields, and placeable objects).
+   - Supports selective CLI modes (`-ng` to generate only `.nav`, `-nn` to generate only `.geo`, and `-f` to overwrite existing outputs).
+3. **No Blender Dependency and Parallel Execution:**
+   - The full pipeline runs directly on the JVM, reading client `.pak` files in read-only mode, compressing meshes in parallel, and writing directly to `out/geo/` and `out/navigation/`.
 
 ---
 
-## Pré-requisitos
+## What the Tool Does and Does Not Do
 
-- **Java Development Kit (JDK) 21 ou superior** (recomendado **JDK 25 LTS**).
-- **Apache Maven 3.9+** (para compilar, testar e montar `target/geobuilder.jar`, `target/lib/` e `target/oxipng/`).
-- **Cliente oficial do Aion** correspondente à versão alvo em disco local (contendo `Data/`, `Levels/` e `Objects/`).
+### What It Does
+
+- **Reads client archives directly (read-only):**
+  - Supports standard ZIP `.pak` files and obfuscated Aion PAKs, automatically prioritizing patches (`z_Level.pak` / `z_*.pak` over `Level.pak`).
+  - Reads the map list from `Data/World/World.pak` (`worldid.xml`) or an external XML file with `-w` (such as the emulator's `world_maps.xml`).
+  - Reads materials from `Data/Material/Material.pak` (`materials.xml`) and house addresses from `Data/Housing/Housing.pak` (`client_housing_address.xml`, optional).
+  - Reads each map's data from `Levels/<map>/`: `leveldata.xml`, `terrain/land_map.h32`, `mission_mission0.xml`, `brush.lst` / `brush.lstd`, and `objects.lst`.
+  - Reads `.cgf` and `.cga` meshes from `Levels/common/`, `Levels/idabpro/` (when present), and `Objects/`.
+- **Generates Geodata (`out/geo/`):**
+  - `models.mesh`: Compressed and deduplicated mesh geometry with `materialId` and collision flags (`CollisionIntention`). For doors (`Door`), also extracts the open pose at frame `999999` with the `_state2` suffix.
+  - `<worldId>.geo`: Model-grouped instances in the optimized format with the unit-scale `0x80` bit and omitted scale values.
+  - `<worldId[,...]>.png`: 16-bit grayscale terrain heightmaps (deduplicated across maps with identical terrain and optimized with `oxipng`).
+  - `<worldId[,...]>_materials.png`: 8-bit terrain material maps.
+- **Generates BANV v2 Navigation (`out/navigation/`):**
+  - `<worldId>.nav`: A binary `BANV` v2 container with 0.5 m grid navigation sectors, intra-tile and inter-tile connections, and `BlockedNodes` indices for dynamic objects (`Door`, `PlaceableObject`, `AbyssShield`, `TownObject`, `HousingBuilding`, etc.).
+
+### What It Does Not Do
+
+- **Does not mix client versions:** `.geo` and `.nav` files must be generated exclusively from the client that matches the target emulator version (4.8 for Lost Academy 4.8; Classic 5.0 for Aion Classic 5.0).
+- **Does not edit client files or generate emulator XML:** Operates strictly in read-only mode on the client folder.
+- **Does not depend on Blender or generate legacy `data/nav/` or `path.dat` files.**
 
 ---
 
-## Como Compilar e Gerar os Arquivos
+## Prerequisites
 
-### 1. Compilar e Executar Testes Unitários
+- **Java Development Kit (JDK) 21 or later** (**JDK 25 LTS** recommended).
+- **Apache Maven 3.9+** (to build, test, and assemble `target/geobuilder.jar`, `target/lib/`, and `target/oxipng/`).
+- The official Aion client for the target version on a local drive (containing `Data/`, `Levels/`, and `Objects/`).
 
-Na pasta raiz desta ferramenta:
+---
+
+## Build and Generate Files
+
+### 1. Build and Run Unit Tests
+
+From this tool's root directory:
 
 ```powershell
 mvn clean test package
 ```
 
-O build gera em `target/`:
+The build creates the following under `target/`:
 - `target/geobuilder.jar`
-- `target/lib/` (dependências runtime: `recast-1.5.7`, `jdom2`, `jcommander`)
-- `target/oxipng/` (binários `oxipng.exe` / `oxipng` para compressão lossless de PNGs)
+- `target/lib/` (runtime dependencies: `recast-1.5.7`, `jdom2`, `jcommander`)
+- `target/oxipng/` (`oxipng.exe` / `oxipng` binaries for lossless PNG compression)
 
-### 2. Gerar Geodata (`.geo`) e Navegação BANV v2 (`.nav`)
+### 2. Generate Geodata (`.geo`) and BANV v2 Navigation (`.nav`)
 
 ```powershell
-java -Xmx8G -jar target/geobuilder.jar "<caminho-do-cliente-aion>" -w "<caminho-para-world_maps.xml>" -o "./out"
+java -Xmx8G -jar target/geobuilder.jar "<path-to-aion-client>" -w "<path-to-world_maps.xml>" -o "./out"
 ```
 
-### 3. Gerar Apenas `.geo` ou Apenas `.nav`
+### 3. Generate Only `.geo` or Only `.nav`
 
-**Somente `.geo` (`out/geo/`):**
+**Only `.geo` (`out/geo/`):**
 ```powershell
-java -Xmx8G -jar target/geobuilder.jar "<caminho-do-cliente-aion>" -w "<caminho-para-world_maps.xml>" -o "./out" -nn -f
+java -Xmx8G -jar target/geobuilder.jar "<path-to-aion-client>" -w "<path-to-world_maps.xml>" -o "./out" -nn -f
 ```
 
-**Somente `.nav` BANV v2 (`out/navigation/`) com poda BFS a partir dos spawns reais do servidor:**
+**Only BANV v2 `.nav` (`out/navigation/`), pruned with BFS from real server spawns:**
 ```powershell
-java -Xmx12G -jar target/geobuilder.jar "<caminho-do-cliente-aion>" -w "<caminho-para-world_maps.xml>" -s "<caminho-para-data/static_data>" -o "./out" -ng -f
+java -Xmx12G -jar target/geobuilder.jar "<path-to-aion-client>" -w "<path-to-world_maps.xml>" -s "<path-to-data/static_data>" -o "./out" -ng -f
 ```
 
-**Mapas específicos (`-lvl`):**
+**Selected maps (`-lvl`):**
 ```powershell
-java -Xmx4G -jar target/geobuilder.jar "<caminho-do-cliente-aion>" -lvl 110010000 -lvl 120010000 -o "./out-parcial" -ng -f
+java -Xmx4G -jar target/geobuilder.jar "<path-to-aion-client>" -lvl 110010000 -lvl 120010000 -o "./out-partial" -ng -f
 ```
 
 > [!WARNING]
-> **Cuidado ao usar `-lvl` ao gerar `.geo`:**
-> `out/geo/models.mesh` conterá apenas as malhas referenciadas pelos mapas listados em `-lvl`. Use sempre uma pasta separada (`-o "./out-parcial"`) para não sobrescrever um `models.mesh` completo.
+> **Take care when using `-lvl` to generate `.geo`:**
+> `out/geo/models.mesh` will contain only meshes referenced by the maps listed with `-lvl`. Always use a separate folder (`-o "./out-partial"`) so you do not overwrite a complete `models.mesh`.
 
 ---
 
-## Parâmetros de Linha de Comando
+## Command-Line Arguments
 
-| Argumento | Obrigatório | Padrão | Descrição |
+| Argument | Required | Default | Description |
 | :--- | :---: | :--- | :--- |
-| `<client path>` | Sim | — | Diretório raiz do cliente oficial do Aion. |
-| `-lvl` | Não | Todos os mapas | Restringe a geração aos IDs de mapa informados (pode ser repetido). |
-| `-w` | Não | `worldid.xml` do cliente | Caminho para `world_maps.xml` do emulador ou `WorldId.xml` customizado. |
-| `-o` | Não | `./out` | Pasta de destino (cria `geo/` e/ou `navigation/`). |
-| `-ng`, `--no-geo` | Não | `false` | Pula a geração de arquivos `.geo`, `.png` e `models.mesh` (gera somente `.nav` BANV v2). |
-| `-nn`, `--no-nav` | Não | `false` | Pula a geração de arquivos `.nav` BANV v2 (gera somente `.geo`, `.png` e `models.mesh`). |
-| `-f`, `--force` | Não | `false` | Sobrescreve arquivos `.geo`, `.png` e `.nav` já existentes no destino. |
-| `-s`, `--spawns` | Não | — | Diretório `data/static_data` do emulador (lê `spawns/`, `portals/portal_loc.xml` e `teleport_location.xml`) para poda BFS mantendo todos os componentes caminháveis alcançáveis a partir de spawns reais (com fallback seguro se o mapa não possuir seeds). |
-| `-am` | Não | `false` | Gera todos os materiais de terreno em `*_materials.png`. |
-| `-do` | Não | `false` | Desativa a otimização `oxipng` ao salvar os `.png` de terreno. |
-| `-dc` | Não | `false` | Desativa a compactação de malhas em `models.mesh`. |
-| `-ds` | Não | `false` | Desativa a ordenação de vértices/faces das malhas. |
-| `-v` | Não | `false` | Ativa logs detalhados (*verbose*). |
+| `<client path>` | Yes | — | Root directory of the official Aion client. |
+| `-lvl` | No | All maps | Limits generation to the specified map IDs (can be repeated). |
+| `-w` | No | Client `worldid.xml` | Path to the emulator's `world_maps.xml` or a custom `WorldId.xml`. |
+| `-o` | No | `./out` | Output folder (creates `geo/` and/or `navigation/`). |
+| `-ng`, `--no-geo` | No | `false` | Skips `.geo`, `.png`, and `models.mesh` generation (generates only BANV v2 `.nav`). |
+| `-nn`, `--no-nav` | No | `false` | Skips BANV v2 `.nav` generation (generates only `.geo`, `.png`, and `models.mesh`). |
+| `-f`, `--force` | No | `false` | Overwrites existing `.geo`, `.png`, and `.nav` files in the output folder. |
+| `-s`, `--spawns` | No | — | Emulator `data/static_data` directory (reads `spawns/`, `portals/portal_loc.xml`, and `teleport_location.xml`) for BFS pruning that keeps every walkable component reachable from real spawns (with safe fallback if a map has no seeds). |
+| `-am` | No | `false` | Generates all terrain materials in `*_materials.png`. |
+| `-do` | No | `false` | Disables `oxipng` optimization when saving terrain `.png` files. |
+| `-dc` | No | `false` | Disables mesh compression in `models.mesh`. |
+| `-ds` | No | `false` | Disables mesh vertex/face sorting. |
+| `-v` | No | `false` | Enables verbose logs. |
 
 ---
 
-## Onde Instalar e Configurar no Emulador
+## Install and Configure in the Emulator
 
-| Conteúdo Gerado | Destino no GameServer |
+| Generated Content | GameServer Destination |
 | :--- | :--- |
 | `out/geo/*` (`models.mesh`, `*.geo`, `*.png`) | `data/geo/` |
 | `out/navigation/*.nav` (BANV v2) | `data/navigation/` |
 
-Configuração correspondente em `config/main/geodata.properties` (`GeoDataConfig.java`):
+Corresponding settings in `config/main/geodata.properties` (`GeoDataConfig.java`):
 
 ```properties
 # Geodata (data/geo/)
@@ -151,7 +153,7 @@ gameserver.geodata.npc.move = true
 gameserver.geodata.materials.enable = true
 gameserver.geodata.shields.enable = true
 
-# Navegação BANV v2 sob demanda com Cache LRU + FFM (data/navigation/)
+# On-demand BANV v2 navigation with LRU Cache + FFM (data/navigation/)
 gameserver.navigation.enable = true
 gameserver.navigation.directory = data/navigation
 gameserver.navigation.lazy.enable = true
@@ -161,40 +163,40 @@ gameserver.navigation.cache.idle_unload_seconds = 300
 
 ---
 
-## Especificação Técnica dos Formatos (`.geo` Agrupado e BANV v2 `.nav`)
+## Format Specification (Grouped `.geo` and BANV v2 `.nav`)
 
-### 1. Formato `.geo` Agrupado (`GeoWorldLoader`)
+### 1. Grouped `.geo` Format (`GeoWorldLoader`)
 
-Cada `<worldId>.geo` armazena grupos sequenciais por modelo (big-endian):
-- `meshName`: `uint16 length` + bytes ASCII
+Each `<worldId>.geo` stores sequential groups by model (big-endian):
+- `meshName`: `uint16 length` + ASCII bytes
 - `entryCount`: `uint16`
-- Para cada uma das `entryCount` instâncias:
+- For each of the `entryCount` instances:
   - `pos`: `3 × float32` (`x, y, z`)
-  - `rotation`: `9 × float32` (matriz 3×3)
-  - `typeAndFlags`: `uint8` — bits `0..6` = `EntryType`; bit `7` (`0x80`) = `1` quando a escala é unitária `(1, 1, 1)` (omitida do stream), ou `0` seguido de `scale` (`3 × float32`)
-  - `id`: `uint16` (identificador de porta, casa, cidade, evento ou objeto colocável)
+  - `rotation`: `9 × float32` (3×3 matrix)
+  - `typeAndFlags`: `uint8` — bits `0..6` = `EntryType`; bit 7 (`0x80`) = `1` when scale is unit `(1, 1, 1)` and omitted from the stream, or `0` followed by `scale` (`3 × float32`)
+  - `id`: `uint16` (door, house, town, event, or placeable-object identifier)
   - `level`: `uint8`
 
-### 2. Formato Binário BANV v2 (`<worldId>.nav` — `BanvCodec` / `NavigationCodec`)
+### 2. BANV v2 Binary Format (`<worldId>.nav` — `BanvCodec` / `NavigationCodec`)
 
-Container big-endian compatível com decodificação zero-copy via **JDK 25 Foreign Function & Memory (`NavigationLoader`)**:
+Big-endian container compatible with zero-copy decoding via **JDK 25 Foreign Function & Memory (`NavigationLoader`)**:
 
-| Campo | Tipo | Descrição |
+| Field | Type | Description |
 | :--- | :--- | :--- |
-| `magic` | `byte[4]` | Assinatura ASCII `"BANV"`. |
-| `version` | `int32` | Versão do formato (`2`). |
-| `tileCount` | `int32` | Quantidade de tiles no mapa (`16 m × 16 m` cada). |
-| `fingerprint` | `int64` | Assinatura de integridade dos dados geográficos de origem. |
-| `payloadLength` | `int32` | Tamanho em bytes do payload codificado de setores. |
-| `payload` | `byte[payloadLength]` | Varints/zigzag com `sectorCount`, `nodeCount`, setores (`UNIFORM` / `PARTIAL`, `RULE_OPEN`, `RULE_WHOLE_CENTIMETRES`, alturas `TERRAIN`/`OFFSET`/`EXACT`, links intra-setor 4-bit e links inter-tile em 16 bytes de borda). |
-| `blockedCount` | `int32` | Quantidade de objetos dinâmicos que bloqueiam nós da malha. |
-| `blockedEntries[i]` | `uint8 type`, `uint16 id`, `varint count`, `varint[count] nodeIds` | Índices dos nós bloqueados enquanto o objeto `(type, id)` estiver ativo na instância. |
+| `magic` | `byte[4]` | ASCII signature `"BANV"`. |
+| `version` | `int32` | Format version (`2`). |
+| `tileCount` | `int32` | Number of tiles in the map (`16 m × 16 m` each). |
+| `fingerprint` | `int64` | Integrity signature for the source geodata. |
+| `payloadLength` | `int32` | Encoded sector payload size in bytes. |
+| `payload` | `byte[payloadLength]` | Varints/zigzag with `sectorCount`, `nodeCount`, sectors (`UNIFORM` / `PARTIAL`, `RULE_OPEN`, `RULE_WHOLE_CENTIMETRES`, `TERRAIN`/`OFFSET`/`EXACT` heights, 4-bit intra-sector links, and inter-tile links in 16-byte borders). |
+| `blockedCount` | `int32` | Number of dynamic objects that block mesh nodes. |
+| `blockedEntries[i]` | `uint8 type`, `uint16 id`, `varint count`, `varint[count] nodeIds` | Node indices blocked while object `(type, id)` is active in the instance. |
 
 ---
 
-## Créditos e Referências Técnicas
+## Credits and Technical References
 
 - **Upstream GeoBuilder:** [beyond-aion/aion-geobuilder](https://github.com/beyond-aion/aion-geobuilder)
-- **Emulador Lost Academy / Aion Classic 5.0:** Lost Academy Group
-- **Bibliotecas e utilitários:** [Recast4j](https://github.com/recast4j/recast4j) (voxelização de `Heightfield`/`CompactHeightfield` para BANV v2), [oxipng](https://github.com/shssoichiro/oxipng), JDOM2 e JCommander.
-- **Bases técnicas de formato:** [PyFFI](https://github.com/niftools/pyffi) e [Cryengine-Converter](https://github.com/Markemp/Cryengine-Converter).
+- **Lost Academy / Aion Classic 5.0 Emulator:** Lost Academy Group
+- **Libraries and utilities:** [Recast4j](https://github.com/recast4j/recast4j) (voxelizes `Heightfield` / `CompactHeightfield` for BANV v2), [oxipng](https://github.com/shssoichiro/oxipng), JDOM2, and JCommander.
+- **Format references:** [PyFFI](https://github.com/niftools/pyffi) and [Cryengine-Converter](https://github.com/Markemp/Cryengine-Converter).
