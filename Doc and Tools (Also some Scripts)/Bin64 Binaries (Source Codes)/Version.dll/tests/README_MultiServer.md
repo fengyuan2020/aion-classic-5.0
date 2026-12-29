@@ -1,45 +1,47 @@
-# Multi-GameServer Routing Fix & Validation Test Suite (`multiserver_fix_checks`)
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../../Documenta%C3%A7%C3%A3o/pt-BR/Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Bin64%20Binaries%20%28Source%20Codes%29/Version.dll/tests/README_MultiServer.md)
 
-## 1. Visão Geral
-Este documento descreve o módulo `multiserver_fix.h` incorporado à `version.dll` (x64) e a suíte de testes unitários automatizados `multiserver_fix_checks.cpp`.
+# Multi-GameServer Routing Fix and Validation Test Suite (`multiserver_fix_checks`)
 
-## 2. Diagnóstico de Engenharia Reversa (Game.dll x64)
-Durante a inicialização e exibição da lista de servidores (`SM_SERVER_LIST`):
-1. **Loop de Criação de Mapa de IP (`0x18088dc10` - `0x18088dd5e`):**
-   * O cliente insere as entradas em um `std::map<std::string, ServerEntry*>` indexado pelo IP (`127.0.0.1`).
-   * Quando dois servidores possuem o mesmo IP (ex: GS ID 2 e GS ID 3), a instrução `jle` em `0x18088dcb4` descarta a segunda entrada, mantendo apenas a entrada com menor `serverId` (GS ID 2).
-2. **Loop de Agrupamento e Sobrescrita (`0x18088ddb0` - `0x18088de19`):**
-   * O cliente itera sobre os servidores e consulta o IP no mapa (`0x18088ddd4`).
-   * A instrução `0x18088de12: mov eax, [rax + 4]` obtém o ID mapeado (2).
-   * A instrução `0x18088de15: mov [r15 + 8], eax` sobrescreve o campo `+8` de todos os servidores do mesmo IP com o ID 2.
-3. **Seleção de Servidor na UI (`0x180647470`):**
-   * Ao clicar em um servidor, o manipulador de clique executa em `0x1806474a7`:
+## 1. Overview
+This document describes the `multiserver_fix.h` module integrated into the x64 `version.dll` and the automated unit-test suite `multiserver_fix_checks.cpp`.
+
+## 2. Reverse-Engineering Findings (`Game.dll` x64)
+During initialization and display of the server list (`SM_SERVER_LIST`):
+1. **IP Map Creation Loop (`0x18088dc10`–`0x18088dd5e`):**
+   * The client inserts entries into a `std::map<std::string, ServerEntry*>` indexed by IP (`127.0.0.1`).
+   * When two servers share the same IP (for example, GS ID 2 and GS ID 3), the `jle` instruction at `0x18088dcb4` discards the second entry, retaining only the entry with the lower `serverId` (GS ID 2).
+2. **Grouping and Overwrite Loop (`0x18088ddb0`–`0x18088de19`):**
+   * The client iterates over the servers and looks up the IP in the map (`0x18088ddd4`).
+   * Instruction `0x18088de12: mov eax, [rax + 4]` obtains the mapped ID (2).
+   * Instruction `0x18088de15: mov [r15 + 8], eax` overwrites field `+8` for every server with that IP with ID 2.
+3. **Server Selection in the UI (`0x180647470`):**
+   * When a server is clicked, the handler executes at `0x1806474a7`:
      `mov eax, dword ptr [rdx + 8]`
      `mov dword ptr [0x1815dc4a0], eax`
-   * Em vez de ler o campo legítimo `+4` (que continha o ID 3 recebido do pacote de rede), ele lia o campo `+8`, forçando o envio de `CM_PLAY` com servidor 2.
+   * Instead of reading the legitimate `+4` field (which contained ID 3 from the network packet), it read field `+8`, forcing `CM_PLAY` to be sent with server 2.
 
-## 3. Correção por Patches Binários em Tempo de Execução (`multiserver_fix.h`)
-Para garantir compatibilidade universal sem alterar os binários originais no disco, a `version.dll` injeta dois micro-patches diretamente no espaço de endereçamento da `Game.dll` após a descriptografia do WinLicense:
-1. **Patch 1 (Leitura da Seleção de UI):**
-   * Endereço virtual relativo da instrução de leitura: offset +2 da assinatura `selectSig`.
-   * Substituição do byte `0x08` por `0x04` (`mov eax, [rdx + 8]` -> `mov eax, [rdx + 4]`).
-2. **Patch 2 (Desativação da Sobrescrita do Mapa de IP):**
-   * Desvio incondicional no loop de agregação: substituição de `74 0C` (`je +0x0C`) por `EB 0C` (`jmp +0x0C`).
-   * Desvia da instrução `mov [r15 + 8], eax`.
+## 3. Runtime Binary-Patch Fix (`multiserver_fix.h`)
+To provide compatibility without changing the original binaries on disk, `version.dll` injects two micro-patches directly into the `Game.dll` address space after WinLicense decryption:
+1. **Patch 1 (Read the UI Selection):**
+   * Relative virtual address of the read instruction: offset +2 from the `selectSig` signature.
+   * Replace byte `0x08` with `0x04` (`mov eax, [rdx + 8]` -> `mov eax, [rdx + 4]`).
+2. **Patch 2 (Disable the IP Map Overwrite):**
+   * Unconditional branch in the aggregation loop: replace `74 0C` (`je +0x0C`) with `EB 0C` (`jmp +0x0C`).
+   * This skips instruction `mov [r15 + 8], eax`.
 
-## 4. Suíte de Testes Automatizados (`multiserver_fix_checks.cpp`)
-A suíte realiza **222 verificações automatizadas**, incluindo:
-* Busca e casamento estrito de assinaturas binárias com máscaras (`QunaFindPattern`).
-* Validação de escrita segura com `VirtualProtect` e `FlushInstructionCache`.
-* Validação de integridade de buffers contra corrupções laterais.
-* Garantia de idempotência (múltiplas chamadas não corrompem o estado).
-* Validação defensiva contra chamadas com ponteiro nulo (`nullptr`).
+## 4. Automated Test Suite (`multiserver_fix_checks.cpp`)
+The suite performs **222 automated checks**, including:
+* Strict search and matching of binary signatures with masks (`QunaFindPattern`).
+* Validation of safe writes with `VirtualProtect` and `FlushInstructionCache`.
+* Buffer-integrity checks against adjacent memory corruption.
+* Idempotence checks (repeated calls do not corrupt state).
+* Defensive checks for calls with a null pointer (`nullptr`).
 
-### Como Executar os Testes
-Para compilar e rodar a suíte no Visual Studio / MSVC x64:
+### Running the Tests
+To build and run the suite with Visual Studio / MSVC x64:
 ```cmd
 cd "Doc and Tools (Also some Scripts)\Bin64 Binaries (Source Codes)\Version.dll\tests"
 msbuild multiserver_fix_checks.vcxproj /p:Configuration=Release /p:Platform=x64
 x64\Release\multiserver_fix_checks.exe
 ```
-Resultado: **222 assertions passed with 0 errors.**
+Result: **222 assertions passed with 0 errors.**
