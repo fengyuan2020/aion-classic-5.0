@@ -1,61 +1,63 @@
-# Guia Técnico Oficial — Daeva Pass & Aion Look Shop 100% em `static_data`
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](pt-BR/Documenta%C3%A7%C3%A3o/guia_daeva_pass_e_aion_look_static_data.md)
 
-Este documento descreve a arquitetura definitiva (Single Source of Truth) do **Daeva Pass** e do **Aion Look Shop (SHIFT+R -> SHOP)** nos três GameServers do emulador Aion Classic 5.0 (`game-server-gameforge`, `game-server-remake` e `game-server-battleroyale`) e sua integração com a `Version.dll`.
+# Official Technical Guide — Daeva Pass & Aion Look Shop 100% in `static_data`
 
-Todo conteúdo estático (temporadas, missões, Actions, recompensas, categorias da loja, catálogo de itens e parâmetros de rotação/exclusividade) reside **exclusivamente em XML validado por W3C XSD dentro de `data/static_data/`**. O banco de dados armazena **estritamente** o estado individual de progresso, missões e resgates dos jogadores.
+This document describes the definitive Single Source of Truth architecture for **Daeva Pass** and the **Aion Look Shop (SHIFT+R -> SHOP)** across all three Aion Classic 5.0 emulator GameServers (`game-server-gameforge`, `game-server-remake`, and `game-server-battleroyale`) and its integration with `Version.dll`.
+
+All static content (seasons, missions, Actions, rewards, shop categories, item catalog, and rotation/exclusivity settings) resides **exclusively in XML validated by W3C XSD under `data/static_data/`**. The database stores **only** each player's individual progress, missions, and claims.
 
 ---
 
-## 1. Estrutura Completa de Pastas
+## 1. Complete Directory Structure
 
 ### 1.1. Daeva Pass (`data/static_data/battle_pass/`)
 
-```text
+~~~text
 data/static_data/battle_pass/
-├── battle_pass.xsd          # Schema W3C XSD compartilhado (valida raiz e temporadas)
-├── policy.xml               # Politica global do servidor (MMORPG ou BATTLE_ROYALE, fuso, regras)
-├── actions.xml              # Catalogo documentado de Actions reutilizaveis
-├── temporada_01/            # Janeiro
+├── battle_pass.xsd          # Shared W3C XSD schema (validates root and seasons)
+├── policy.xml               # Global server policy (MMORPG or BATTLE_ROYALE, timezone, rules)
+├── actions.xml              # Documented catalog of reusable Actions
+├── temporada_01/            # January
 │   ├── season.xml
 │   ├── missions.xml
 │   └── rewards.xml
-├── temporada_02/            # Fevereiro
+├── temporada_02/            # February
 │   ├── season.xml
 │   ├── missions.xml
 │   └── rewards.xml
 ...
-└── temporada_12/            # Dezembro
+└── temporada_12/            # December
     ├── season.xml
     ├── missions.xml
     └── rewards.xml
-```
+~~~
 
 ### 1.2. Aion Look Shop (`data/static_data/aion_look_shop/`)
 
-```text
+~~~text
 data/static_data/aion_look_shop/
-├── aion_look_shop.xsd       # Schema W3C XSD da loja
-├── categories.xml           # 5 categorias, cotas por rotacao (15 Skins / 5 Candies / 5 Pets) e seed salts
-├── rotation.xml             # Ciclo de 12h em America/Sao_Paulo e janela de exclusividade de 3 meses
+├── aion_look_shop.xsd       # W3C XSD schema for the shop
+├── categories.xml           # 5 categories, per-rotation quotas (15 Skins / 5 Candies / 5 Pets), and seed salts
+├── rotation.xml             # 12-hour cycle in America/Sao_Paulo and 3-month exclusivity window
 └── items/
-    ├── fashion.xml          # Trajes e roupas cosmeticas (270 itens)
-    ├── skins.xml            # Skins especiais / escudos / visuais (30 itens)
-    ├── wings.xml            # Asas cosmeticas (64 itens)
-    ├── stigmas.xml          # Estigmas de classe (487 itens)
-    ├── candies.xml          # Doces de transformacao (283 itens)
-    ├── pets.xml             # Pets (156 itens)
-    └── consumables.xml      # Comidas (249) e Pergaminhos (101) — 350 itens
-```
+    ├── fashion.xml          # Outfits and cosmetic clothing (270 items)
+    ├── skins.xml            # Special skins / shields / appearances (30 items)
+    ├── wings.xml            # Cosmetic wings (64 items)
+    ├── stigmas.xml          # Class stigmas (487 items)
+    ├── candies.xml          # Transformation candies (283 items)
+    ├── pets.xml             # Pets (156 items)
+    └── consumables.xml      # Food (249) and Scrolls (101) — 350 items
+~~~
 
-Ambos os diretórios são importados automaticamente por `data/static_data/static_data.xml` via `XmlMerger` com `singleRootTag="true"` e `recursiveImport="true"`, e validados na inicialização em `DataManager` (`BattlePassData.linkAndValidate(ITEM_DATA)` e `AionLookShopData.linkAndValidate(ITEM_DATA)`).
+Both directories are imported automatically by `data/static_data/static_data.xml` through `XmlMerger` with `singleRootTag="true"` and `recursiveImport="true"`, and validated at startup in `DataManager` (`BattlePassData.linkAndValidate(ITEM_DATA)` and `AionLookShopData.linkAndValidate(ITEM_DATA)`).
 
 ---
 
-## 2. Esquema dos XMLs e XSDs
+## 2. XML and XSD Schemas
 
 ### 2.1. `policy.xml` (Daeva Pass)
 
-```xml
+~~~xml
 <battle_pass_data xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                   xsi:noNamespaceSchemaLocation="battle_pass.xsd">
     <policy profile="MMORPG"
@@ -67,41 +69,43 @@ Ambos os diretórios são importados automaticamente por `data/static_data/stati
             wings_only_final_tier="false"
             exclusivity_months="3"/>
 </battle_pass_data>
-```
+~~~
 
-No `game-server-battleroyale`, `policy.xml` ativa as salvaguardas obrigatórias de boot:
+In `game-server-battleroyale`, `policy.xml` enables the mandatory startup safeguards:
+
 - `profile="BATTLE_ROYALE"`
-- `allow_same_race_pvp="true"` (combate todos-contra-todos / equipes mistas)
-- `required_context="BR_MATCH"` (ignora eventos fora de partida ativa, impedindo qualquer farm no Lobby)
-- `forbidden_triggers="PVE_KILL,QUEST_COMPLETE,CRAFT,GATHER,NPC_BUY"` (falha no boot caso qualquer Action/missão utilize gatilhos tradicionais de MMORPG)
-- `min_unique_skins_per_season="5"` (falha no boot se alguma temporada tiver menos de 5 skins únicas ou repetir skins entre temporadas)
-- `wings_only_final_tier="true"` (falha no boot se o nível 40 não for Asa ou se houver Asa nos níveis 1..39)
-- `exclusivity_months="3"` (alimenta dinamicamente o `CosmeticExclusivityIndex`)
+- `allow_same_race_pvp="true"` (everyone-versus-everyone combat / mixed teams)
+- `required_context="BR_MATCH"` (ignores events outside an active match, preventing Lobby farming)
+- `forbidden_triggers="PVE_KILL,QUEST_COMPLETE,CRAFT,GATHER,NPC_BUY"` (startup fails if any Action/mission uses conventional MMORPG triggers)
+- `min_unique_skins_per_season="5"` (startup fails if any season has fewer than 5 unique skins or repeats skins across seasons)
+- `wings_only_final_tier="true"` (startup fails if level 40 is not Wings or if Wings appear at levels 1–39)
+- `exclusivity_months="3"` (dynamically feeds `CosmeticExclusivityIndex`)
 
 ### 2.2. `temporada_XX/season.xml`
 
-```xml
+~~~xml
 <battle_pass_data xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                   xsi:noNamespaceSchemaLocation="../battle_pass.xsd">
     <season month="12" client_season_id="2031" category="STANDARD" min_level="1" max_level="40"
             theme_en="Solorius Festival" theme_pt="Festival de Solorius"
             name_en="Season 12: Solorius Festival" name_pt="Temporada 12: Festival de Solorius"/>
 </battle_pass_data>
-```
+~~~
 
-Regras validadas pelo XSD e pelo boot:
-- `month`: inteiro `1..12` (exatamente 1 temporada por mês, sem omissões nem duplicatas).
-- `category`: estritamente `STANDARD` (nenhuma categoria Premium/Deluxe é aceita).
-- `min_level`: `1` (acessível desde o nível 1 do personagem).
-- `client_season_id`: `2020..2031` (slots nativos da `BattlePassSeasonTable` no cliente 5.0).
+Rules validated by XSD and at startup:
+
+- `month`: integer `1..12` (exactly one season per month, no gaps or duplicates).
+- `category`: strictly `STANDARD` (no Premium/Deluxe category is accepted).
+- `min_level`: `1` (available from character level 1).
+- `client_season_id`: `2020..2031` (native slots in the 5.0 client's `BattlePassSeasonTable`).
 
 ### 2.3. `temporada_XX/missions.xml`
 
-```xml
+~~~xml
 <battle_pass_data xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                   xsi:noNamespaceSchemaLocation="../battle_pass.xsd">
     <season_missions month="12">
-        <!-- Missao simples com filtro contextual (<bind>) -->
+        <!-- Simple mission with a contextual filter (<bind>) -->
         <mission event_id="199" category="DAILY" action_id="1102" target="3" exp="35"
                  title_en="Heart of Tiamaranta Brawler"
                  desc_en="Eliminate 3 enemy players inside Heart of Tiamaranta."
@@ -110,7 +114,7 @@ Regras validadas pelo XSD e pelo boot:
             <bind zone_names="TIAMARANTA_HEART"/>
         </mission>
 
-        <!-- Missao composta (exige todas as <sub_action> na mesma partida) -->
+        <!-- Composite mission (requires all <sub_action> entries in the same match) -->
         <mission event_id="216" category="SEASON" action_id="1501" target="3" exp="150"
                  reset_on="MATCH_END"
                  title_en="Ultimate Match: Solorius"
@@ -123,181 +127,175 @@ Regras validadas pelo XSD e pelo boot:
         </mission>
     </season_missions>
 </battle_pass_data>
-```
+~~~
 
 ### 2.4. `temporada_XX/rewards.xml`
 
-```xml
+~~~xml
 <battle_pass_data xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                   xsi:noNamespaceSchemaLocation="../battle_pass.xsd">
     <season_rewards month="12">
         <reward reward_id="1441" level="1" item_id="186000462" count="15"/>
-        <!-- Skin exclusiva: automaticamente bloqueada no Aion Look Shop por 3 meses -->
+        <!-- Exclusive skin: automatically blocked in the Aion Look Shop for 3 months -->
         <reward reward_id="1448" level="8" item_id="110901234" count="1" exclusive="true" is_skin="true"/>
-        <!-- Nivel 40: Asa exclusiva (obrigatoria no Battle Royale) -->
+        <!-- Level 40: exclusive Wings (required in Battle Royale) -->
         <reward reward_id="1480" level="40" item_id="187060110" count="1" exclusive="true" is_wings="true"/>
     </season_rewards>
 </battle_pass_data>
-```
+~~~
 
 ---
 
-## 3. Catálogo Oficial de Actions (`actions.xml`)
+## 3. Official Action Catalog (`actions.xml`)
 
-O motor de missões (`BattlePassEventDispatcher`) é 100% ortogonal e orientado a dados: cada `<action>` combina um **Trigger** (evento real de gameplay), um **Modo de Acumulação** (`SUM`, `SLIDING_WINDOW`, `DISTINCT`, `COMPOSITE`), um **Reset opcional** (`NONE`, `TRUE_DEATH`, `MATCH_END`, `MATCH_LOSS`, `ZONE_LEAVE`) e filtros opcionais (`<filter>` na Action + `<bind>` na missão).
+The mission engine (`BattlePassEventDispatcher`) is fully orthogonal and data-driven: each `<action>` combines a **Trigger** (real gameplay event), an **Accumulation Mode** (`SUM`, `SLIDING_WINDOW`, `DISTINCT`, `COMPOSITE`), an optional **Reset** (`NONE`, `TRUE_DEATH`, `MATCH_END`, `MATCH_LOSS`, `ZONE_LEAVE`), and optional filters (`<filter>` on the Action + `<bind>` on the mission).
 
-Toda Action não utilizada em nenhuma temporada causa erro de boot (zero Actions mortas ou fictícias).
+Any Action unused by every season causes a startup error (no dead or fictitious Actions).
 
-### 3.1. Actions MMORPG (`game-server-gameforge` — 27 Actions; `game-server-remake` — 26 Actions)
+### 3.1. MMORPG Actions (`game-server-gameforge` and `game-server-remake` — 26 Actions)
 
-| Action ID | Código | Trigger | Mode | Reset | Parâmetros / Filtros | Utilização |
-|---:|---|---|---|---|---|---|
-| 101 | `PVP_KILL_ANY` | `PVP_KILL` | `SUM` | `NONE` | Anti-feed 300s, facção oposta, sem duelo/mesma conta/grupo | Abates PvP legítimos em qualquer mapa |
-| 102 | `PVP_KILL_MAP` | `PVP_KILL` | `SUM` | `NONE` | `<bind map_ids="..."/>` | Abates PvP em mapas específicos (Reshanta, Inggison, Gelkmaros, etc.) |
-| 103 | `PVP_KILL_RACE` | `PVP_KILL` | `SUM` | `NONE` | `<bind target_race="OPPOSING\|ELYOS\|ASMODIANS"/>` | Abates PvP filtrados por raça alvo |
-| 104 | `PVP_KILL_STREAK` | `PVP_KILL` | `SUM` | `TRUE_DEATH` | `target` (sequência sem morrer) | Sequência de abates PvP consecutivos sem morrer |
-| 105 | `PVP_TIMED_HUNT` | `PVP_KILL` | `SLIDING_WINDOW` | `NONE` | `window_sec="600"` (10 minutos) | Múltiplos abates PvP dentro de janela deslizante |
-| 106 | `PVP_UNIQUE_VICTIMS` | `PVP_KILL` | `DISTINCT` | `NONE` | `distinct_by="VICTIM_ID"` | Eliminar jogadores inimigos distintos (sem repetir vítima) |
-| 107 | `PVP_DAMAGE_DEALT` | `DAMAGE_DEALT` | `SUM` | `NONE` | `<filter damage_source="PVP"/>` | Dano direto acumulado em combate PvP |
-| 108 | `PVP_KILL_WITH_SKIN` | `PVP_KILL` | `SUM` | `NONE` | `<bind required_skins="..."/>` | Abates PvP vestindo/remodelando skin da temporada |
-| 201 | `PVE_KILL_ANY` | `PVE_KILL` | `SUM` | `NONE` | `target` (abates; ignora pets/flags/housing) | Caça PvE geral em qualquer mapa |
-| 202 | `PVE_KILL_MAP` | `PVE_KILL` | `SUM` | `NONE` | `<bind map_ids="..."/>` | Expedições PvE em mapas específicos |
-| 203 | `PVE_KILL_RATING` | `PVE_KILL` | `SUM` | `NONE` | `<bind npc_ratings="ELITE,HERO,LEGENDARY"/>` | Caça a monstros Elite, Hero ou Legendary |
-| 204 | `PVE_FAST_CLEAR` | `PVE_KILL` | `SLIDING_WINDOW` | `NONE` | `window_sec="300"` (5 minutos) | Abates rápidos de monstros dentro de janela curta |
-| 205 | `PVE_KILL_WITH_SKIN` | `PVE_KILL` | `SUM` | `NONE` | `<bind required_skins="..."/>` | Caça PvE vestindo skin temática da temporada |
-| 301 | `ITEM_COLLECT_GAMEPLAY` | `ITEM_ACQUIRE` | `SUM` | `NONE` | `<filter sources="MONSTER_DROP,CRAFT,GATHER,QUEST"/>` | Coleta de itens de gameplay legítimo (exclui Shop/Trade/Broker/Mail) |
-| 302 | `ITEM_COLLECT_QUALITY` | `ITEM_ACQUIRE` | `SUM` | `NONE` | `<filter sources="MONSTER_DROP,CRAFT,QUEST"/>` + `<bind item_qualities="..."/>` | Obtenção de itens por raridade em gameplay |
-| 303 | `NPC_MERCHANT_BUY` | `NPC_BUY` | `SUM` | `NONE` | `<filter sources="NPC_MERCHANT"/>` | Compras legítimas em mercadores NPC (`TradeService`) |
-| 401 | `EXPLORE_MAP` | `ZONE_ENTER` | `SUM` | `NONE` | `<bind map_ids="..."/>` | Chegada a um mapa específico de Atreia |
-| 402 | `EXPLORE_DISTINCT_MAPS` | `ZONE_ENTER` | `DISTINCT` | `NONE` | `distinct_by="MAP_ID"` | Exploração de múltiplos mapas distintos de Atreia |
-| 403 | `STAY_IN_MAP` | `TIME_TICK` | `SUM` | `NONE` | `<bind map_ids="..."/>` | Minutos permanecidos ativo dentro de um mapa específico |
-| 404 | `EXPLORE_WITH_SKIN` | `ZONE_ENTER` | `SUM` | `NONE` | `<bind map_ids="..." required_skins="..."/>` | Visitar território vestindo skin comemorativa da temporada |
-| 405 | `INSTANCE_ENTER` | `INSTANCE_ENTER` | `SUM` | `NONE` | Validação estrita em `BattlePassService.isValidDaevaPassInstance` (exclui cidades, mundo aberto, tutoriais, salas de campanha solo e prisões; deduplicado por `(mapId, instanceId)` na sessão) | Entrada efetiva em instâncias/masmorras válidas PvE/PvP (ex.: missão `201` da Temporada 12) |
-| 501 | `CRAFT_ITEMS` | `CRAFT` | `SUM` | `NONE` | `target` (itens fabricados via `CraftService`) | Criação de itens por Crafting |
-| 502 | `GATHER_NODES` | `GATHER` | `SUM` | `NONE` | `target` (coletas Essencetapping/Aethertapping) | Coleta de recursos em nódulos de Gathering |
-| 503 | `QUEST_COMPLETE` | `QUEST_COMPLETE` | `SUM` | `NONE` | `target` (quests concluídas via `QuestService`) | Conclusão legítima de quests em Atreia |
-| 504 | `ONLINE_TIME` | `TIME_TICK` | `SUM` | `NONE` | `target` (minutos vivo e online) | Tempo ativo conectado em Atreia |
-| 505 | `EQUIP_SEASON_SKIN` | `EQUIP_SKIN` | `SUM` | `NONE` | `<bind required_skins="..."/>` | Equipar ou remodelar (Wardrobe/Remodel) skin da temporada |
-| 601 | `COMPOSITE_SEASONAL_ALL` | — | `COMPOSITE` (`ALL`) | `NONE` | Filhos `<sub_action>` com `action_id`, `target` e `<bind>` próprios | Desafios compostos semanais/sazonais multi-etapa |
+| Action ID | Code | Trigger | Mode | Reset | Parameters / Filters | Usage |
+|---|---|---|---|---|---|---|
+| 101 | `PVP_KILL_ANY` | `PVP_KILL` | `SUM` | `NONE` | Anti-feed 300s, opposing faction, no duel/same account/group | Legitimate PvP kills on any map |
+| 102 | `PVP_KILL_MAP` | `PVP_KILL` | `SUM` | `NONE` | `<bind map_ids="..."/>` | PvP kills on specific maps (Reshanta, Inggison, Gelkmaros, etc.) |
+| 103 | `PVP_KILL_RACE` | `PVP_KILL` | `SUM` | `NONE` | `<bind target_race="OPPOSING\|ELYOS\|ASMODIANS"/>` | PvP kills filtered by target race |
+| 104 | `PVP_KILL_STREAK` | `PVP_KILL` | `SUM` | `TRUE_DEATH` | `target` (streak without dying) | Consecutive PvP kills without dying |
+| 105 | `PVP_TIMED_HUNT` | `PVP_KILL` | `SLIDING_WINDOW` | `NONE` | `window_sec="600"` (10 minutes) | Multiple PvP kills in a sliding window |
+| 106 | `PVP_UNIQUE_VICTIMS` | `PVP_KILL` | `DISTINCT` | `NONE` | `distinct_by="VICTIM_ID"` | Eliminate distinct enemy players (do not repeat a victim) |
+| 107 | `PVP_DAMAGE_DEALT` | `DAMAGE_DEALT` | `SUM` | `NONE` | `<filter damage_source="PVP"/>` | Accumulate direct damage in PvP combat |
+| 108 | `PVP_KILL_WITH_SKIN` | `PVP_KILL` | `SUM` | `NONE` | `<bind required_skins="..."/>` | PvP kills while wearing/remodeling with a season skin |
+| 201 | `PVE_KILL_ANY` | `PVE_KILL` | `SUM` | `NONE` | `target` (kills; ignores pets/flags/housing) | General PvE hunting on any map |
+| 202 | `PVE_KILL_MAP` | `PVE_KILL` | `SUM` | `NONE` | `<bind map_ids="..."/>` | PvE expeditions on specific maps |
+| 203 | `PVE_KILL_RATING` | `PVE_KILL` | `SUM` | `NONE` | `<bind npc_ratings="ELITE,HERO,LEGENDARY"/>` | Hunt Elite, Hero, or Legendary monsters |
+| 204 | `PVE_FAST_CLEAR` | `PVE_KILL` | `SLIDING_WINDOW` | `NONE` | `window_sec="300"` (5 minutes) | Fast monster kills within a short window |
+| 205 | `PVE_KILL_WITH_SKIN` | `PVE_KILL` | `SUM` | `NONE` | `<bind required_skins="..."/>` | PvE hunting while wearing a themed season skin |
+| 301 | `ITEM_COLLECT_GAMEPLAY` | `ITEM_ACQUIRE` | `SUM` | `NONE` | `<filter sources="MONSTER_DROP,CRAFT,GATHER,QUEST"/>` | Collect items through legitimate gameplay (excludes Shop/Trade/Broker/Mail) |
+| 302 | `ITEM_COLLECT_QUALITY` | `ITEM_ACQUIRE` | `SUM` | `NONE` | `<filter sources="MONSTER_DROP,CRAFT,QUEST"/>` + `<bind item_qualities="..."/>` | Acquire items of a given rarity through gameplay |
+| 303 | `NPC_MERCHANT_BUY` | `NPC_BUY` | `SUM` | `NONE` | `<filter sources="NPC_MERCHANT"/>` | Legitimate purchases from NPC merchants (`TradeService`) |
+| 401 | `EXPLORE_MAP` | `ZONE_ENTER` | `SUM` | `NONE` | `<bind map_ids="..."/>` | Arrive at a specific Atreia map |
+| 402 | `EXPLORE_DISTINCT_MAPS` | `ZONE_ENTER` | `DISTINCT` | `NONE` | `distinct_by="MAP_ID"` | Explore multiple distinct Atreia maps |
+| 403 | `STAY_IN_MAP` | `TIME_TICK` | `SUM` | `NONE` | `<bind map_ids="..."/>` | Minutes spent active inside a specific map |
+| 404 | `EXPLORE_WITH_SKIN` | `ZONE_ENTER` | `SUM` | `NONE` | `<bind map_ids="..." required_skins="..."/>` | Visit territory while wearing a commemorative season skin |
+| 501 | `CRAFT_ITEMS` | `CRAFT` | `SUM` | `NONE` | `target` (items crafted through `CraftService`) | Craft items |
+| 502 | `GATHER_NODES` | `GATHER` | `SUM` | `NONE` | `target` (Essencetapping/Aethertapping gathers) | Gather resources from nodes |
+| 503 | `QUEST_COMPLETE` | `QUEST_COMPLETE` | `SUM` | `NONE` | `target` (quests completed through `QuestService`) | Legitimately complete quests in Atreia |
+| 504 | `ONLINE_TIME` | `TIME_TICK` | `SUM` | `NONE` | `target` (minutes alive and online) | Active connected time in Atreia |
+| 505 | `EQUIP_SEASON_SKIN` | `EQUIP_SKIN` | `SUM` | `NONE` | `<bind required_skins="..."/>` | Equip or remodel with a season skin (Wardrobe/Remodel) |
+| 601 | `COMPOSITE_SEASONAL_ALL` | — | `COMPOSITE` (`ALL`) | `NONE` | Child `<sub_action>` entries with their own `action_id`, `target`, and `<bind>` | Multi-stage weekly/seasonal composite challenges |
 
-### 3.2. Actions Exclusivas do Battle Royale (`game-server-battleroyale` — 27 Actions)
+### 3.2. Battle Royale-Exclusive Actions (`game-server-battleroyale` — 27 Actions)
 
-Zero gatilhos de PvE, quests, craft, coleta ou mercadores. Todas exigem `context="BR_MATCH"` em Tiamaranta Mesa (`800040000`).
+There are no PvE, quest, crafting, gathering, or merchant triggers. All require `context="BR_MATCH"` in Tiamaranta Mesa (`800040000`).
 
-| Action ID | Código | Trigger | Mode | Reset | Parâmetros / Filtros | Utilização |
-|---:|---|---|---|---|---|---|
-| 1001 | `BR_PLAY_MATCH` | `BR_MATCH_END` | `SUM` | `NONE` | `target` (partidas) | Concluir partidas de Battle Royale |
-| 1002 | `BR_TOP_PLACEMENT` | `BR_MATCH_END` | `SUM` | `NONE` | `<bind max_placement="5"/>` | Terminar no Top N |
-| 1003 | `BR_WIN_MATCH` | `BR_MATCH_END` | `SUM` | `NONE` | `max_placement="1"` | Vitória Royale (1º lugar) |
-| 1004 | `BR_WIN_STREAK` | `BR_MATCH_END` | `SUM` | `MATCH_LOSS` | `max_placement="1"` | Vitórias consecutivas sem derrota |
-| 1005 | `BR_WIN_NO_TRUE_DEATH` | `BR_MATCH_END` | `SUM` | `NONE` | `max_placement="1" no_true_death="true"` | Vencer sem morte definitiva (revive de aliado em Duo/Trio/Squad permitido!) |
-| 1006 | `BR_SURVIVE_MINUTES` | `TIME_TICK` | `SUM` | `NONE` | `target` (minutos vivo na partida) | Tempo sobrevivido em partida ativa |
-| 1007 | `BR_SURVIVE_ROUNDS` | `BR_PHASE_SURVIVE` | `SUM` | `NONE` | `target` (fases sobrevividas) | Sobreviver a fechamentos de fase |
-| 1101 | `BR_PVP_KILL` | `PVP_KILL` | `SUM` | `NONE` | `target` (eliminações) | Eliminações PvP no Battle Royale |
-| 1102 | `BR_PVP_KILL_REGION` | `PVP_KILL` | `SUM` | `NONE` | `<bind zone_names="..."/>` | Abates em setor específico de Tiamaranta |
-| 1103 | `BR_PVP_KILL_SINGLE_MATCH` | `PVP_KILL` | `SUM` | `MATCH_END` | `target` (abates na mesma partida) | Desempenho explosivo em 1 partida |
-| 1104 | `BR_PVP_KILL_STREAK` | `PVP_KILL` | `SUM` | `TRUE_DEATH` | `target` (abates sem morte definitiva) | Sequência de abates sem eliminação permanente |
-| 1105 | `BR_PVP_FAST_KILLS` | `PVP_KILL` | `SLIDING_WINDOW` | `NONE` | `window_sec="180"` (3 minutos) | Abates rápidos em confronto frenético |
-| 1106 | `BR_PVP_DAMAGE_DEALT` | `DAMAGE_DEALT` | `SUM` | `NONE` | `damage_source="PVP"` | Dano PvP acumulado no BR |
-| 1107 | `BR_PVP_KILL_WITH_SKIN` | `PVP_KILL` | `SUM` | `NONE` | `<bind required_skins="..."/>` | Abates vestindo skin/asa da temporada |
-| 1108 | `BR_WIN_WITH_SKIN` | `BR_MATCH_END` | `SUM` | `NONE` | `max_placement="1"` + `<bind required_skins="..."/>` | Vitória Royale vestindo skin da temporada |
-| 1201 | `BR_VISIT_REGION` | `ZONE_ENTER` | `SUM` | `NONE` | `<bind zone_names="..."/>` | Alcançar setor específico de Tiamaranta |
-| 1202 | `BR_VISIT_DISTINCT_REGIONS_MATCH` | `ZONE_ENTER` | `DISTINCT` | `MATCH_END` | `distinct_by="REGION_NAME"` | Visitar N setores distintos na mesma partida |
-| 1203 | `BR_STAY_IN_REGION` | `TIME_TICK` | `SUM` | `NONE` | `<bind zone_names="..."/>` | Permanecer N minutos em setor de Tiamaranta |
-| 1204 | `BR_EQUIP_SEASON_SKIN` | `EQUIP_SKIN` | `SUM` | `NONE` | `<bind required_skins="..."/>` | Entrar/equipar skin comemorativa da temporada |
-| 1301 | `BR_OPEN_CHEST` | `CHEST_OPEN` | `SUM` | `NONE` | `target` (baús) | Abrir baús de suprimentos |
-| 1302 | `BR_OPEN_CHEST_TIER` | `CHEST_OPEN` | `SUM` | `NONE` | `<bind chest_tiers="TIER_3,TIER_4,TIER_5"/>` | Abrir baús de tier específico |
-| 1303 | `BR_LOOT_RESOURCES` | `ITEM_ACQUIRE` | `SUM` | `NONE` | `sources="BR_LOOT,CHEST"` | Coletar itens de baús ou corpos derrotados |
-| 1304 | `BR_LOOT_RARITY` | `ITEM_ACQUIRE` | `SUM` | `NONE` | `sources="BR_LOOT,CHEST"` + `<bind item_qualities="..."/>` | Coletar itens de raridade específica |
-| 1401 | `BR_STORM_DAMAGE_TAKEN` | `DAMAGE_TAKEN` | `SUM` | `NONE` | `damage_source="STORM"` | Suportar dano acumulado da tempestade/gás |
-| 1402 | `BR_SURVIVE_STORM_PHASE` | `BR_PHASE_SURVIVE` | `SUM` | `NONE` | `<bind storm_phase_min="3"/>` | Alcançar fase avançada da tempestade |
-| 1403 | `BR_SAFE_ZONE_MINUTES` | `TIME_TICK` | `SUM` | `NONE` | `in_safe_zone="true"` | Permanecer N minutos dentro da Safe Zone |
-| 1501 | `BR_COMPOSITE_MATCH` | — | `COMPOSITE` (`ALL`) | `MATCH_END` | Filhos `<sub_action>` | Desafio composto de partida única |
-
----
-
-## 4. Como Criar ou Editar Temporadas, Missões e Recompensas (Somente XML)
-
-Nenhuma alteração em código Java, SQL ou `.properties` é necessária para ajustar conteúdo futuro:
-
-1. **Alterar missões de um mês (`temporada_MM/missions.xml`)**:
-   - Edite `target`, `exp`, `title_en/pt`, `desc_en/pt`, `action_id` ou `<bind .../>` diretamente no XML.
-   - Para adicionar uma nova missão, utilize um `event_id` único (entre os slots disponíveis em `ScheduledMissionEventTable`) referenciando um `action_id` existente em `actions.xml`.
-   - Para criar uma nova variação sem alterar código, declare uma nova `<action>` em `actions.xml` combinando qualquer `trigger` + `mode` + `reset_on` + `<filter>`.
-2. **Alterar recompensas de um mês (`temporada_MM/rewards.xml`)**:
-   - Edite `item_id` e `count` (níveis `1..40`). Todo `item_id` é validado no boot contra `item_templates.xml`.
-   - Marque `exclusive="true"` e `is_skin="true"` (ou `is_wings="true"` no nível 40) em cosméticos sazonais: o servidor atualiza **automaticamente** o bloqueio de 3 meses no Aion Look Shop sem editar nenhuma lista no código.
-3. **Aplicar em produção**:
-   - Copie os XMLs alterados para a pasta `data/static_data/` do GameServer correspondente em `Emulador Compilado - Compiled Emulator (For Use)`, remova o cache de merge (`cache/`) ou deixe o `XmlMerger` detectar a mudança pelo timestamp/CRC32, e reinicie o servidor.
-   - Qualquer erro de XSD, ID de item inexistente, Action órfã ou violação de política BR aborta o boot com mensagem diagnóstica explícita.
+| Action ID | Code | Trigger | Mode | Reset | Parameters / Filters | Usage |
+|---|---|---|---|---|---|---|
+| 1001 | `BR_PLAY_MATCH` | `BR_MATCH_END` | `SUM` | `NONE` | `target` (matches) | Complete Battle Royale matches |
+| 1002 | `BR_TOP_PLACEMENT` | `BR_MATCH_END` | `SUM` | `NONE` | `<bind max_placement="5"/>` | Finish in the Top N |
+| 1003 | `BR_WIN_MATCH` | `BR_MATCH_END` | `SUM` | `NONE` | `max_placement="1"` | Victory Royale (1st place) |
+| 1004 | `BR_WIN_STREAK` | `BR_MATCH_END` | `SUM` | `MATCH_LOSS` | `max_placement="1"` | Consecutive wins without a loss |
+| 1005 | `BR_WIN_NO_TRUE_DEATH` | `BR_MATCH_END` | `SUM` | `NONE` | `max_placement="1" no_true_death="true"` | Win without permanent death (ally revive in Duo/Trio/Squad allowed!) |
+| 1006 | `BR_SURVIVE_MINUTES` | `TIME_TICK` | `SUM` | `NONE` | `target` (minutes alive in the match) | Time survived in an active match |
+| 1007 | `BR_SURVIVE_ROUNDS` | `BR_PHASE_SURVIVE` | `SUM` | `NONE` | `target` (phases survived) | Survive storm phase closures |
+| 1101 | `BR_PVP_KILL` | `PVP_KILL` | `SUM` | `NONE` | `target` (eliminations) | PvP eliminations in Battle Royale |
+| 1102 | `BR_PVP_KILL_REGION` | `PVP_KILL` | `SUM` | `NONE` | `<bind zone_names="..."/>` | Kills in a specific Tiamaranta sector |
+| 1103 | `BR_PVP_KILL_SINGLE_MATCH` | `PVP_KILL` | `SUM` | `MATCH_END` | `target` (kills in the same match) | High-elimination performance in one match |
+| 1104 | `BR_PVP_KILL_STREAK` | `PVP_KILL` | `SUM` | `TRUE_DEATH` | `target` (kills without permanent death) | Kill streak without permanent elimination |
+| 1105 | `BR_PVP_FAST_KILLS` | `PVP_KILL` | `SLIDING_WINDOW` | `NONE` | `window_sec="180"` (3 minutes) | Fast kills during a hectic fight |
+| 1106 | `BR_PVP_DAMAGE_DEALT` | `DAMAGE_DEALT` | `SUM` | `NONE` | `damage_source="PVP"` | Accumulated PvP damage in BR |
+| 1107 | `BR_PVP_KILL_WITH_SKIN` | `PVP_KILL` | `SUM` | `NONE` | `<bind required_skins="..."/>` | Kills while wearing a season skin/wings |
+| 1108 | `BR_WIN_WITH_SKIN` | `BR_MATCH_END` | `SUM` | `NONE` | `max_placement="1"` + `<bind required_skins="..."/>` | Victory Royale while wearing a season skin |
+| 1201 | `BR_VISIT_REGION` | `ZONE_ENTER` | `SUM` | `NONE` | `<bind zone_names="..."/>` | Reach a specific Tiamaranta sector |
+| 1202 | `BR_VISIT_DISTINCT_REGIONS_MATCH` | `ZONE_ENTER` | `DISTINCT` | `MATCH_END` | `distinct_by="REGION_NAME"` | Visit N distinct sectors in the same match |
+| 1203 | `BR_STAY_IN_REGION` | `TIME_TICK` | `SUM` | `NONE` | `<bind zone_names="..."/>` | Spend N minutes in a Tiamaranta sector |
+| 1204 | `BR_EQUIP_SEASON_SKIN` | `EQUIP_SKIN` | `SUM` | `NONE` | `<bind required_skins="..."/>` | Enter/equip the commemorative season skin |
+| 1301 | `BR_OPEN_CHEST` | `CHEST_OPEN` | `SUM` | `NONE` | `target` (chests) | Open supply chests |
+| 1302 | `BR_OPEN_CHEST_TIER` | `CHEST_OPEN` | `SUM` | `NONE` | `<bind chest_tiers="TIER_3,TIER_4,TIER_5"/>` | Open chests of a specific tier |
+| 1303 | `BR_LOOT_RESOURCES` | `ITEM_ACQUIRE` | `SUM` | `NONE` | `sources="BR_LOOT,CHEST"` | Collect items from chests or defeated bodies |
+| 1304 | `BR_LOOT_RARITY` | `ITEM_ACQUIRE` | `SUM` | `NONE` | `sources="BR_LOOT,CHEST"` + `<bind item_qualities="..."/>` | Collect items of a specific rarity |
+| 1401 | `BR_STORM_DAMAGE_TAKEN` | `DAMAGE_TAKEN` | `SUM` | `NONE` | `damage_source="STORM"` | Withstand accumulated storm/gas damage |
+| 1402 | `BR_SURVIVE_STORM_PHASE` | `BR_PHASE_SURVIVE` | `SUM` | `NONE` | `<bind storm_phase_min="3"/>` | Reach an advanced storm phase |
+| 1403 | `BR_SAFE_ZONE_MINUTES` | `TIME_TICK` | `SUM` | `NONE` | `in_safe_zone="true"` | Spend N minutes inside the Safe Zone |
+| 1501 | `BR_COMPOSITE_MATCH` | — | `COMPOSITE` (`ALL`) | `MATCH_END` | Child `<sub_action>` entries | Single-match composite challenge |
 
 ---
 
-## 5. Calendário Automático em `America/Sao_Paulo`
+## 4. Creating or Editing Seasons, Missions, and Rewards (XML Only)
 
-Implementado em `BattlePassSeasonCalendar`:
-- Fuso horário real `America/Sao_Paulo` (`java.time.ZoneId`), independente do relógio UTC ou fuso do sistema operacional.
-- Cada temporada inicia no **dia 01 às `00:00:00` BRT** do mês correspondente (`Janeiro = temporada_01` ... `Dezembro = temporada_12`) e encerra na transição exata para o dia 01 às `00:00:00` BRT do mês seguinte (respeitando meses de 28/29/30/31 dias, anos bissextos e eventuais regras de horário de verão).
-- Virada automática `temporada_12 -> temporada_01` na passagem de ano sem necessidade de reinicialização manual (`BattlePassService` verifica a cada minuto e sincroniza jogadores online instantaneamente).
-- **Isolamento absoluto entre temporadas e anos**: toda persistência individual usa `season_cycle = year * 100 + month` (ex.: `202612` em Dezembro/2026, `202701` em Janeiro/2027), garantindo que progresso, missões e resgates nunca se misturem.
+No Java, SQL, or `.properties` changes are needed to adjust future content:
 
----
-
-## 6. Regras Gerais (Standard-Only) e Integração com `Version.dll`
-
-- **Disponível desde o Nível 1** (`min_level="1"`, `Start_Limit_Lv=0`).
-- **Exclusivamente categoria `STANDARD`**:
-  - `S_BATTLEPASS_LIST` (`0x0117`) e `S_BATTLEPASS_UPDATED` (`0x0118`) enviam `STANDARD_PASS_TYPE = 1` (confirmado via desmontagem de `Game.dll` em `0x18048D27D` e `0x18048E617`: `passType=1` habilita exclusivamente a trilha Standard e bloqueia a trilha Premium no cliente) e zeram os 100 bytes de unlock.
-  - `SM_DAEVAPASS_SYNC` (`0x01E5` / wire `0x027D`) zera incondicionalmente os 4 campos de recompensa Premium (`unlockItem1/2`, `unlockCount1/2`).
-  - `Version.dll` (`daevapass_sync.h`) intercepta `DlgBattlePass::Refresh` (`0x48B5A0`) e percorre recursivamente toda a árvore de widgets via `UIWidget::GetChildren()` (vtable `+0x2F8`), ocultando e desabilitando `btn_open_advanced`, `STR_DEVAPASS_DIALOG_UNLOCK_ACTIVATION`, `reward_list_p`, `buy_level_popup_btn`, `buy_personalpass_popup_btn`, `bp_charge`, `end_buypass_*`, `bp_tab_2..6`, `path_tab_new_2..6`, `badge_event_2..6`, `badge_hot_2..6` e popups de compra (`popup_buyexp`, `popup_advanced`, `popup_buypersonalpass`), centralizando `receiv_all` em `x = 166`.
-  - **Sincronização de textos de missões e integridade wire (GameForge 2026-12-11):**
-    - `Version.dll` (`daevapass_sync.h`) também intercepta via AOB único `ScheduledMissionAction::GetTitle` (`0xA00630`), `GetDesc` (`0xA00770`) e `GetIndicatorDesc` (`0xA008B0`) em `Game.dll`, garantindo que títulos/descrições enviados em `SM_DAEVAPASS_SYNC` sobrescrevam com precisão os textos fixos do cliente e sejam limpos na troca de servidor.
-    - `S_PROGRESS_ACHIEVEMENT` (`0x0110`) serializa exatamente **34 bytes por entrada** (`36 bytes` para 1 missão: `u16 count`, `u32 objId`, `u32 eventId`, `u32 step`, `u8 state`, `u64 start`, `u64 end`, `u8 unknown`, `u8 completedFlag`, alinhado a `Game.dll @ 0x8C7810`), e `S_REWARD_ACHIEVEMENT_EVENT_RESULT` serializa **15 bytes** (`Game.dll @ 0x8C83E0`).
-    - Contabilização de eliminações PvP (`onKillPlayer` -> trigger `PVP_KILL`) ocorre **exclusivamente** em `PvpService.java` (dentro de `updateKillQuests`, após validação de jogador atacante/vítima e regras PvP válidas), nunca por listeners genéricos de morte.
-    - Progresso de acumuladores `SLIDING_WINDOW` é persistido em `player_battle_pass_quest.meta` (prefixo `w:<ts1>,<ts2>,...`) e reidratado na reconexão sem reset indevido; o evento `CM_LEVEL_READY` chama `BattlePassService.onLevelReady` para sincronizar a sessão sem contar login como entrada de instância.
+1. **Edit a month's missions (`temporada_MM/missions.xml`):**
+   - Edit `target`, `exp`, `title_en/pt`, `desc_en/pt`, `action_id`, or `<bind .../>` directly in XML.
+   - To add a mission, use a unique `event_id` (from available `ScheduledMissionEventTable` slots) that references an existing `action_id` in `actions.xml`.
+   - To create a new variation without code changes, declare a new `<action>` in `actions.xml` combining any `trigger` + `mode` + `reset_on` + `<filter>`.
+2. **Edit a month's rewards (`temporada_MM/rewards.xml`):**
+   - Edit `item_id` and `count` (levels `1..40`). Every `item_id` is validated at startup against `item_templates.xml`.
+   - For seasonal cosmetics, set `exclusive="true"` and `is_skin="true"` (or `is_wings="true"` at level 40). The server automatically updates the 3-month block in the Aion Look Shop without editing any code lists.
+3. **Apply in production:**
+   - Copy changed XML files to the corresponding GameServer's `data/static_data/` folder under `Emulador Compilado - Compiled Emulator (For Use)`; remove the merge cache (`cache/`) or let `XmlMerger` detect the change by timestamp/CRC32, then restart the server.
+   - Any XSD error, nonexistent item ID, orphan Action, or BR policy violation aborts startup with an explicit diagnostic message.
 
 ---
 
-## 7. Particularidades do Battle Royale (`game-server-battleroyale`)
+## 5. Automatic Calendar in `America/Sao_Paulo`
 
-1. **9 Setores Canônicos de Tiamaranta Mesa (`800040000`, 3072×3072)**:
-   `br.map.TiamarantaRegionResolver` particiona deterministicamente o mapa nos 9 códigos referenciados em `missions.xml`: `TIAMARANTA_HEART`, `TIAMARANTA_NORTH_BASTION`, `TIAMARANTA_SOUTH_PLAINS`, `TIAMARANTA_EAST_CITADEL`, `TIAMARANTA_WEST_HIGHLANDS`, `TIAMARANTA_NW_COAST`, `TIAMARANTA_NE_VOLCANO`, `TIAMARANTA_SW_RUINS`, `TIAMARANTA_SE_CRYSTALS`.
-2. **Regra de Revive de Grupo (`BR_WIN_NO_TRUE_DEATH` e `TRUE_DEATH`)**:
-   - Em modos de equipe (`Duo`, `Trio`, `Squad`), quando um membro cai enquanto ainda há pelo menos 1 aliado em pé (`MatchTeam.hasOtherStandingMember`), o jogador entra em estado **derrubado (`downed`)** — NÃO é eliminado permanentemente, não dropa baú de corpo e NÃO dispara `onPlayerPermanentDeath`.
-   - Aliados podem revivê-lo via habilidade de ressurreição (`ResurrectEffect` + `CM_REVIVE(SKILL_REVIVE)` + `PlayerReviveService.skillRevive` -> `MatchManager.onPlayerRevivedByTeammate`), removendo o estado `downed` com `wasPermanentlyEliminated == false`.
-   - Se o último aliado em pé cair (eliminação total da equipe), em modo `Solo`, ou em desconexão, todos os membros recebem eliminação permanente (`recordElimination` -> `onPlayerPermanentDeath`), zerando sequências `TRUE_DEATH` e marcando `noTrueDeath = false`.
-3. **Recompensas Exclusivas do BR**:
-   - 60 skins únicas (5 por temporada, níveis 8, 16, 24, 32 e 36) com **zero repetição** entre as 12 temporadas.
-   - 12 Asas únicas **estritamente no nível 40** (zero asas nos níveis 1..39).
-   - Quna nos demais níveis (zero Kinah no Battle Royale).
+Implemented in `BattlePassSeasonCalendar`:
+
+- Uses the real `America/Sao_Paulo` timezone (`java.time.ZoneId`), independent of the UTC clock or operating-system timezone.
+- Each season begins on the **1st day at `00:00:00 BRT`** of its month (`January = temporada_01` ... `December = temporada_12`) and ends exactly when the next month begins at `00:00:00 BRT` (respecting 28/29/30/31-day months, leap years, and applicable daylight-saving rules).
+- Automatically rolls over `temporada_12 -> temporada_01` at the new year without manual restart (`BattlePassService` checks every minute and instantly syncs online players).
+- **Absolute isolation between seasons and years:** all individual persistence uses `season_cycle = year * 100 + month` (e.g. `202612` for December 2026, `202701` for January 2027), ensuring progress, missions, and claims never mix.
 
 ---
 
-## 8. Aion Look Shop e Regra Dinâmica de Exclusividade de 3 Meses
+## 6. General Rules (Standard-Only) and `Version.dll` Integration
 
-- **Motor unificado (`com.aionemu.gameserver.services.shop.AionLookShopService`)**: código idêntico nos 3 GameServers, alimentado 100% por `data/static_data/aion_look_shop/`.
-- **Rotação determinística de 12h** (`America/Sao_Paulo`, ciclos `00:00..11:59` e `12:00..23:59` BRT): 15 Skins/Fashion/Wings, todos os Stigmas da classe, 5 Candies, 5 Pets e todos os Consumíveis (Foods & Scrolls).
-- **Exclusividade Dinâmica de 3 Meses (`CosmeticExclusivityIndex`)**:
-  - Construído automaticamente na inicialização a partir dos itens marcados `exclusive="true"` / `is_skin="true"` / `is_wings="true"` em `temporada_01..12/rewards.xml` (zero listas fixas no código!).
-  - Para um cosmético da temporada `M` (`1..12`) no mês atual `C` (`1..12` em `America/Sao_Paulo`), permanece bloqueado enquanto:
+- **Available from Level 1** (`min_level="1"`, `Start_Limit_Lv=0`).
+- **`STANDARD` category only:**
+  - `S_BATTLEPASS_LIST` (`0x0117`) and `S_BATTLEPASS_UPDATED` (`0x0118`) send `STANDARD_PASS_TYPE = 1` (confirmed by disassembly of `Game.dll` at `0x18048D27D` and `0x18048E617`: `passType=1` enables only the Standard track and blocks the Premium track in the client) and zero the 100 unlock bytes.
+  - `SM_DAEVAPASS_SYNC` (`0x01E5` / wire `0x027D`) unconditionally zeroes the 4 Premium reward fields (`unlockItem1/2`, `unlockCount1/2`).
+  - `Version.dll` (`daevapass_sync.h`) intercepts `DlgBattlePass::Refresh` (`0x48B5A0`) and recursively traverses the entire widget tree through `UIWidget::GetChildren()` (vtable `+0x2F8`), hiding and disabling `btn_open_advanced`, `STR_DEVAPASS_DIALOG_UNLOCK_ACTIVATION`, `reward_list_p`, `buy_level_popup_btn`, `buy_personalpass_popup_btn`, `bp_charge`, `end_buypass_*`, `bp_tab_2..6`, `path_tab_new_2..6`, `badge_event_2..6`, `badge_hot_2..6`, and purchase popups (`popup_buyexp`, `popup_advanced`, `popup_buypersonalpass`), while centering `receiv_all` at `x = 166`.
+
+---
+
+## 7. Battle Royale Specifics (`game-server-battleroyale`)
+
+1. **9 canonical Tiamaranta Mesa sectors (`800040000`, 3072×3072):** `br.map.TiamarantaRegionResolver` deterministically partitions the map into the 9 codes referenced in `missions.xml`: `TIAMARANTA_HEART`, `TIAMARANTA_NORTH_BASTION`, `TIAMARANTA_SOUTH_PLAINS`, `TIAMARANTA_EAST_CITADEL`, `TIAMARANTA_WEST_HIGHLANDS`, `TIAMARANTA_NW_COAST`, `TIAMARANTA_NE_VOLCANO`, `TIAMARANTA_SW_RUINS`, `TIAMARANTA_SE_CRYSTALS`.
+2. **Team revive rule (`BR_WIN_NO_TRUE_DEATH` and `TRUE_DEATH`):**
+   - In team modes (`Duo`, `Trio`, `Squad`), when a member falls while at least one ally is still standing (`MatchTeam.hasOtherStandingMember`), the player enters the **downed** state — they are NOT permanently eliminated, do NOT drop a corpse chest, and do NOT trigger `onPlayerPermanentDeath`.
+   - Allies can revive them through a resurrection skill (`ResurrectEffect` + `CM_REVIVE(SKILL_REVIVE)` + `PlayerReviveService.skillRevive` -> `MatchManager.onPlayerRevivedByTeammate`), clearing the `downed` state with `wasPermanentlyEliminated == false`.
+   - If the last standing ally falls (the entire team is eliminated), in `Solo` mode, or on disconnect, all members receive permanent elimination (`recordElimination` -> `onPlayerPermanentDeath`), resetting `TRUE_DEATH` streaks and setting `noTrueDeath = false`.
+3. **BR-exclusive rewards:**
+   - 60 unique skins (5 per season, levels 8, 16, 24, 32, and 36) with **no repeats** across the 12 seasons.
+   - 12 unique Wings **strictly at level 40** (no Wings at levels 1–39).
+   - Quna at the other levels (no Kinah in Battle Royale).
+
+---
+
+## 8. Aion Look Shop and Dynamic 3-Month Exclusivity Rule
+
+- **Unified engine (`com.aionemu.gameserver.services.shop.AionLookShopService`):** identical code in all 3 GameServers, fed 100% by `data/static_data/aion_look_shop/`.
+- **Deterministic 12-hour rotation** (`America/Sao_Paulo`, cycles `00:00..11:59` and `12:00..23:59` BRT): 15 Skins/Fashion/Wings, all class stigmas, 5 Candies, 5 Pets, and all Consumables (Foods & Scrolls).
+- **Dynamic 3-month exclusivity (`CosmeticExclusivityIndex`):**
+  - Built automatically at startup from items marked `exclusive="true"` / `is_skin="true"` / `is_wings="true"` in `temporada_01..12/rewards.xml` (no fixed code lists!).
+  - A cosmetic from season `M` (`1..12`) in current month `C` (`1..12` in `America/Sao_Paulo`) remains blocked while:
     `((C - M + 12) % 12) < 3`
-  - Exemplos práticos:
-    - Temporada 01 (Jan): bloqueado em **Jan, Fev, Mar** -> liberado automaticamente em **Abril**.
-    - Temporada 11 (Nov): bloqueado em **Nov, Dez, Jan** -> liberado automaticamente em **Fevereiro**.
-    - Temporada 12 (Dez): bloqueado em **Dez, Jan, Fev** -> liberado automaticamente em **Março**.
-  - Aplicada em **duas camadas**: ocultação na listagem (`getActiveCatalogFor`) e rejeição server-side na compra (`handlePurchase`).
+  - Examples:
+    - Season 01 (Jan): blocked in **Jan, Feb, Mar** -> automatically available in **April**.
+    - Season 11 (Nov): blocked in **Nov, Dec, Jan** -> automatically available in **February**.
+    - Season 12 (Dec): blocked in **Dec, Jan, Feb** -> automatically available in **March**.
+  - Enforced in **two layers**: hidden from catalog listings (`getActiveCatalogFor`) and rejected server-side at purchase (`handlePurchase`).
 
 ---
 
-## 9. Persistência, Migração de Banco e Troubleshooting
+## 9. Persistence, Database Migration, and Troubleshooting
 
-- **Tabelas mantidas (estritamente estado individual dos jogadores)**:
+- **Tables retained (strictly individual player state):**
   - `player_battle_pass` (`PK: id, player_id, season_cycle`)
   - `player_battle_pass_reward` (`PK: id, player_id, season_id, season_cycle`)
-  - `player_battle_pass_quest` (`PK: object_id`, colunas `season_cycle` e `meta`)
-- **Tabelas aposentadas e removidas**: `daeva_pass_seasons`, `daeva_pass_missions`, `daeva_pass_rewards`, `daeva_pass_season_state`, `aionlook_shop`, `aionlook_shop_rotation`.
-- **Migração idempotente**: `sql/update_static_data_daevapass_shop.sql` (MariaDB/MySQL), `PlayerBattlePassDAO.ensurePlayerTables()` e `SqliteSchemaBootstrap.migratePlayerBattlePassTables()` (SQLite HA em `commons`), preservando integralmente os registros históricos dos jogadores.
-- **Erros comuns no boot**:
-  - `Unknown item_id=...`: o item listado em `rewards.xml` ou `aion_look_shop/items/*.xml` não existe em `item_templates.xml`. Corrija o XML.
-  - `Dead/unused Action id=...`: uma Action em `actions.xml` não foi referenciada por nenhuma temporada. Remova ou utilize-a.
-  - `Forbidden trigger ...`: uma missão do Battle Royale tentou usar gatilho proibido (`PVE_KILL`, `NPC_BUY`, `CRAFT`, `GATHER`, `QUEST_COMPLETE`). Substitua por Action BR (`1001..1501`).
+  - `player_battle_pass_quest` (`PK: object_id`, columns `season_cycle` and `meta`)
+- **Retired and removed tables:** `daeva_pass_seasons`, `daeva_pass_missions`, `daeva_pass_rewards`, `daeva_pass_season_state`, `aionlook_shop`, `aionlook_shop_rotation`.
+- **Idempotent migration:** `sql/update_static_data_daevapass_shop.sql` (MariaDB/MySQL), `PlayerBattlePassDAO.ensurePlayerTables()`, and `SqliteSchemaBootstrap.migratePlayerBattlePassTables()` (SQLite HA in `commons`), preserving all player historical records.
+- **Common startup errors:**
+  - `Unknown item_id=...`: the item listed in `rewards.xml` or `aion_look_shop/items/*.xml` does not exist in `item_templates.xml`. Fix the XML.
+  - `Dead/unused Action id=...`: an Action in `actions.xml` is not referenced by any season. Remove it or use it.
+  - `Forbidden trigger ...`: a Battle Royale mission attempted to use a prohibited trigger (`PVE_KILL`, `NPC_BUY`, `CRAFT`, `GATHER`, `QUEST_COMPLETE`). Replace it with a BR Action (`1001..1501`).
