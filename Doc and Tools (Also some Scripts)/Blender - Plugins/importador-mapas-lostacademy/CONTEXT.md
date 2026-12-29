@@ -1,227 +1,224 @@
-# Aion Blender Toolkit: Referência Técnica de Arquitetura e Desenvolvimento (CONTEXT.md)
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Blender%20-%20Plugins/importador-mapas-lostacademy/CONTEXT.md)
 
-**Versão do Documento:** 2.2.0 (Versão do Toolkit: 2.2.0 — 100% do Mapa 60+ FPS / Rotas PT-BR / Toggle ao Vivo)  
-**Ambiente Alvo:** Blender 4.0 - 5.2+ LTS, Python 3.11+ (nativo do Blender)  
-**Repositório:** [`kamidaki/aion-classic-5.0`](https://github.com/kamidaki/aion-classic-5.0/)  
-**Localização no Repositório:** `Doc and Tools (Also some Scripts)/Blender - Plugins/importador-mapas-lostacademy`  
-**Pacote Instalável (.ZIP):** `Doc and Tools (Also some Scripts)/Blender - Plugins/importador-mapas-lostacademy.zip`  
-**Modalidades de Instalação Suportadas:** Instalação via arquivo comprimido `.zip` ou seleção direta da pasta fonte no Blender.
+# Aion Blender Toolkit: Architecture and Development Reference (`CONTEXT.md`)
 
----
-
-## 1. Objetivo e Escopo do Projeto
-
-O **Aion Blender Toolkit (Map Editor & Importer)** é um addon modular em Python de nível profissional para o Blender, fornecendo ferramentas completas de ponta a ponta para recursos 3D e mapas mundiais da CryEngine 1 / Aion Classic:
-1. **Importador de Recursos (Assets):** Importa malhas estáticas `.cgf` e entidades animadas `.cga` com fidelidade total de materiais e texturas.
-2. **Importador de Mapas (Levels):** Carrega mapas de múltiplos quilômetros quadrados diretamente de arquivos oficiais `Level.pak` ou de estruturas de pastas já extraídas.
-3. **Interpretador de Shaders e Materiais PBR:** Converte técnicas de shaders fixos e programáveis da CryEngine em árvores de nós modernas `Principled BSDF` do Blender 4.0 - 5.2, incluindo mapas de relevo normal, brilho especular, emissão de brilho e recorte de transparência alfa bifacial.
-4. **Sombras de Terreno (Baked Lightmaps):** Integração automática de `cover_low_shadow.dds` (ou de `terrainlm.pak`) via nós `ShaderNodeMix` em modo `MULTIPLY` na mesclagem multicamada do relevo.
-5. **Spawning Autoritativo de NPCs e Monstros:** Extração e posicionamento tridimensional de criaturas e NPCs a partir de `world.pak` (`client_world_*.xml`) e `npcs.pak` (`client_npcs.xml`) com instanciamento leve por hardware (GPU Indirect Draw).
-6. **Controles Granulares de Importação:** Toggles independentes para Terreno, Prédios, Props, Vegetação, Água, Efeitos, Luzes, Sombras, Colisão e NPCs, além de filtragem de LOD 0 a 3.
-7. **Animação Ambiental em Tempo Real:** Anima o balanço da vegetação pelo vento, deslocamento de ondas em corpos d'água e fluxo de coordenadas UV em tempo real na reprodução da timeline da viewport.
-8. **Ambiente Interativo de Autoria de Mapas:** Permite editar estruturas do mundo, dispersar vegetação com rotação/escala naturais e esculpir o relevo do terreno diretamente no Modo Escultura do Blender.
-9. **Exportador com Salvamento Direto (Pronto para o Jogo):** Serializa objetos de cena modificados de volta para os formatos binários oficiais (`brush.lst`, `objects.lst`, `land_map.h32`, `mission_mission0.xml`) e repacota o arquivo `Level.pak` do cliente com criação automática de backups `.pak.bak`.
+**Document Version:** 2.2.0 (Toolkit Version: 2.2.0 — Full Map at 60+ FPS / PT-BR Routes / Live Toggle)
+**Target Environment:** Blender 4.0–5.2+ LTS, Python 3.11+ (native Blender Python)
+**Repository:** [`kamidaki/aion-classic-5.0`](https://github.com/kamidaki/aion-classic-5.0/)
+**Repository Location:** `Doc and Tools (Also some Scripts)/Blender - Plugins/importador-mapas-lostacademy`
+**Installable Package (.ZIP):** `Doc and Tools (Also some Scripts)/Blender - Plugins/importador-mapas-lostacademy.zip`
+**Supported Installation Methods:** Install from a `.zip` archive or select the source folder directly in Blender.
 
 ---
 
-## 2. Arquitetura de Diretórios e Módulos
+## 1. Project Purpose and Scope
+
+The **Aion Blender Toolkit (Map Editor & Importer)** is a professional, modular Python add-on for Blender, providing end-to-end tools for CryEngine 1 / Aion Classic 3D assets and world maps:
+1. **Asset Importer:** Imports static `.cgf` meshes and animated `.cga` entities with full material and texture fidelity.
+2. **Level Importer:** Loads maps spanning multiple square kilometers directly from official `Level.pak` files or extracted folder structures.
+3. **Shader and PBR Material Interpreter:** Converts CryEngine fixed-function and programmable shader techniques into modern Blender 4.0–5.2 `Principled BSDF` node trees, including normal maps, specular gloss, glow emission, and two-sided alpha clipping.
+4. **Terrain Shadows (Baked Lightmaps):** Automatically integrates `cover_low_shadow.dds` (or data from `terrainlm.pak`) using `ShaderNodeMix` nodes in `MULTIPLY` mode within multi-layer terrain blending.
+5. **Authoritative NPC and Monster Spawning:** Extracts and places creatures and NPCs from `world.pak` (`client_world_*.xml`) and `npcs.pak` (`client_npcs.xml`) with lightweight GPU Indirect Draw instancing.
+6. **Granular Import Controls:** Independent toggles for Terrain, Buildings, Props, Vegetation, Water, Effects, Lights, Shadows, Collision, and NPCs, plus LOD 0–3 filtering.
+7. **Real-Time Environmental Animation:** Animates wind-swaying vegetation, waves on bodies of water, and UV coordinate flow during viewport timeline playback.
+8. **Interactive Map Authoring:** Supports editing world structures, scattering vegetation with natural rotation/scale, and sculpting terrain directly in Blender Sculpt Mode.
+9. **Direct-Save Exporter (Game-Ready):** Serializes modified scene objects back to official binary formats (`brush.lst`, `objects.lst`, `land_map.h32`, `mission_mission0.xml`) and repacks the client `Level.pak`, automatically creating `.pak.bak` backups.
+
+---
+
+## 2. Directory and Module Architecture
 
 ```text
 importador-mapas-lostacademy/
-├── __init__.py                 # Ponto de entrada do addon; registra propriedades, operadores, UI e menus
-├── README.md                   # Tutorial de uso, guia de fluxo de trabalho e manual de resolução de problemas
-├── CONTEXT.md                  # Especificação técnica para desenvolvedores e agentes de IA (este documento)
+├── __init__.py                 # Add-on entry point; registers properties, operators, UI, and menus
+├── README.md                   # Usage tutorial, workflow guide, and troubleshooting manual
+├── CONTEXT.md                  # Technical specification for developers and AI agents (this document)
 │
-├── config/                     # Configurações, constantes e perfis de desempenho 60+ FPS
+├── config/                     # Settings, constants, and 60+ FPS performance profiles
 │   ├── __init__.py
-│   ├── performance_profiles.py # Perfis LOW/BALANCED/HIGH e tuning Eevee/Viewport 60 FPS
-│   └── settings.py             # Caminhos padrão, constantes de vento e escalas
+│   ├── performance_profiles.py # LOW/BALANCED/HIGH profiles and Eevee/Viewport 60 FPS tuning
+│   └── settings.py             # Default paths, wind constants, and scales
 │
-├── core/                       # Motor central de arquivos PAK e resolução de recursos em baixo nível
+├── core/                       # Core PAK engine and low-level asset resolution
 │   ├── __init__.py
-│   ├── pak_engine.py           # AionPakArchive, desofuscação XOR-32, AionCatalogIndex, Descompactador e Repacotador
-│   └── resource_resolver.py    # Resolvedor multi-nível de CGF (arquivos soltos -> cache do mapa -> common -> PAKs)
+│   ├── pak_engine.py           # AionPakArchive, XOR-32 deobfuscation, AionCatalogIndex, unpacker, and repacker
+│   └── resource_resolver.py    # Multi-level CGF resolver (loose files -> map cache -> common -> PAKs)
 │
-├── formats/                    # Parsers e serializadores binários e XML puros (sem dependências do Blender)
+├── formats/                    # Pure binary and XML parsers/serializers (no Blender dependencies)
 │   ├── __init__.py
-│   ├── cgf/                    # Formato binário CGF/CGA da CryEngine
+│   ├── cgf/                    # CryEngine CGF/CGA binary format
 │   │   ├── __init__.py
-│   │   ├── parser.py           # Leitor da tabela de chunks (Nós, Geometrias, Materiais, Controladores, Hitboxes)
-│   │   ├── diagnostics.py      # Diagnósticos de cobertura de chunks do formato
-│   │   ├── shader_semantics.py # Parser de técnicas .csl e includes .csi direto do shaders.pak
-│   │   └── texture_sequences.py# Decodifica sequências de quadros de texturas difusas
-│   └── level/                  # Parsers e serializadores dos formatos de mapa do Aion / CryEngine
+│   │   ├── parser.py           # Chunk-table reader (Nodes, Geometries, Materials, Controllers, Hitboxes)
+│   │   ├── diagnostics.py      # Format chunk-coverage diagnostics
+│   │   ├── shader_semantics.py # Parses .csl techniques and .csi includes directly from shaders.pak
+│   │   └── texture_sequences.py# Decodes diffuse texture frame sequences
+│   └── level/                  # Aion / CryEngine map-format parsers and serializers
 │       ├── __init__.py
-│       ├── brush.py            # Leitor e gravador binário de brush.lst (estruturas, edifícios, pontes, props)
-│       ├── objects.py          # Leitor e gravador binário de objects.lst (posicionamento de vegetação e folhagens)
-│       ├── terrain.py          # Leitor e gravador binário de land_map.h32 (heightfield de 16 bits do terreno)
-│       ├── leveldata.py        # Parser de leveldata.xml (dimensões, nível da água, lista de materiais)
-│       ├── npc_spawns.py       # Parser BXML auto-alinhado de client_world_*.xml e client_npcs.xml
-│       ├── mission_placeables.py # Parser e serializador de atualizações do mission_mission0.xml
+│       ├── brush.py            # Binary brush.lst reader/writer (structures, buildings, bridges, props)
+│       ├── objects.py          # Binary objects.lst reader/writer (vegetation and foliage placement)
+│       ├── terrain.py          # Binary land_map.h32 reader/writer (16-bit terrain heightfield)
+│       ├── leveldata.py        # leveldata.xml parser (dimensions, water level, material list)
+│       ├── npc_spawns.py       # Self-aligned BXML parser for client_world_*.xml and client_npcs.xml
+│       ├── mission_placeables.py # Parser and serializer for mission_mission0.xml updates
 │       └── ...
 │
-├── materials/                  # Gerenciamento de materiais e construção de grafos de shaders
+├── materials/                  # Material management and shader-graph construction
 │   ├── __init__.py
-│   ├── texture_loader.py       # Carregador DDS com inspeção de cabeçalho (128 bytes) e deduplicação O(1)
-│   ├── shader_interpreter.py   # Gerador de nós CryEngine -> Principled BSDF (difuso, relevo, especular, alfa)
-│   ├── material_manager.py     # Desduplicação, cache de materiais e atribuição de slots CGF
-│   ├── terrain_materials.py    # Shaders de mesclagem multi-camada para o terreno
-│   └── water_materials.py      # Shaders de superfícies líquidas (água e lava)
+│   ├── texture_loader.py       # DDS loader with header inspection (128 bytes) and O(1) deduplication
+│   ├── shader_interpreter.py   # CryEngine -> Principled BSDF node generator (diffuse, normal, specular, alpha)
+│   ├── material_manager.py     # Deduplication, material cache, and CGF slot assignment
+│   ├── terrain_materials.py    # Multi-layer terrain blend shaders
+│   └── water_materials.py      # Liquid surface shaders (water and lava)
 │
-├── animations/                 # Sistemas de animação ambiental em tempo real
+├── animations/                 # Real-time environmental animation systems
 │   ├── __init__.py
-│   ├── wind_system.py          # Deformação harmônica senoidal dupla para vegetação com troncos fixos
-│   ├── water_animation.py      # Modificadores de deslocamento procedural WAVE para corpos d'água
-│   ├── uv_scroll.py            # Drivers scriptados para rolagem de coordenadas UV baseadas em TexShift
-│   ├── cga_animator.py         # Extrapolação de quadros-chave para controladores rotacionais CGA
-│   └── environment_animation.py# Coordenador mestre de animação da cena
+│   ├── wind_system.py          # Dual-sine harmonic deformation of vegetation with fixed trunks
+│   ├── water_animation.py      # Procedural WAVE displacement modifiers for bodies of water
+│   ├── uv_scroll.py            # Scripted drivers for TexShift-based UV coordinate scrolling
+│   ├── cga_animator.py         # Keyframe extrapolation for CGA rotation controllers
+│   └── environment_animation.py# Master scene-animation coordinator
 │
-├── editing/                    # Ferramentas de autoria, rastreamento de metadados e serialização de cena
+├── editing/                    # Authoring tools, metadata tracking, and scene serialization
 │   ├── __init__.py
-│   ├── roundtrip_tracker.py    # Rastreia procedência, índices e matrizes dos objetos (collect_scene_changes)
-│   ├── terrain_editor.py       # Sincroniza elevações Z esculpidas no Blender de volta para o land_map.h32
-│   ├── object_editor.py        # Alinhamento vertical por raycast no terreno e dispersão com jitter aleatório
-│   └── level_serializer.py     # Serializa alterações da cena do Blender de volta para os arquivos do mapa
+│   ├── roundtrip_tracker.py    # Tracks object provenance, indices, and matrices (collect_scene_changes)
+│   ├── terrain_editor.py       # Syncs Blender-sculpted Z elevations back to land_map.h32
+│   ├── object_editor.py        # Terrain raycast vertical alignment and random scattering with jitter
+│   └── level_serializer.py     # Serializes Blender scene changes back to map files
 │
-├── exporters/                  # Pipeline de empacotamento e exportação para o cliente
+├── exporters/                  # Client packaging and export pipeline
 │   ├── __init__.py
-│   └── level_exporter.py       # Salvamento Direto em um clique: serializa cena -> empacota Level.pak -> backup
+│   └── level_exporter.py       # One-click Direct Save: serialize scene -> pack Level.pak -> backup
 │
-├── importers/                  # Construtores de cena de alto nível no Blender
+├── importers/                  # High-level Blender scene builders
 │   ├── __init__.py
-│   ├── cgf_importer.py         # Construtor de malha CGF, mapeador UV e atribuidor de materiais
-│   ├── level_importer.py       # Orquestrador do mapa (terreno, brushes, objetos, água, iluminação, NPCs)
-│   ├── level_instances.py      # Instanciamento de malhas por hardware (GPU Indirect Draw)
-│   ├── level_jobs.py           # Classificação e desduplicação de tarefas por categoria (Buildings, FX, Props, etc.)
-│   ├── level_templates.py      # Agrupamento e gestão de templates CGF na coleção oculta .Level_Templates
-│   ├── npc_importer.py         # Instanciador de NPCs com carregamento de CGF e raycast snap ao terreno
-│   ├── terrain_blend_nodes.py  # Árvore de nós de mesclagem do terreno com lightmap de sombra (Multiply RGB)
-│   └── level_summary.py        # Relatório de execução e estatísticas de importação
+│   ├── cgf_importer.py         # CGF mesh builder, UV mapper, and material assigner
+│   ├── level_importer.py       # Map orchestrator (terrain, brushes, objects, water, lighting, NPCs)
+│   ├── level_instances.py      # GPU Indirect Draw mesh instancing
+│   ├── level_jobs.py           # Categorizes and deduplicates jobs (Buildings, FX, Props, etc.)
+│   ├── level_templates.py      # Groups and manages CGF templates in the hidden .Level_Templates collection
+│   ├── npc_importer.py         # NPC instancing with CGF loading and terrain raycast snapping
+│   ├── terrain_blend_nodes.py  # Terrain blend node tree with shadow lightmap (Multiply RGB)
+│   └── level_summary.py        # Run report and import statistics
 │
-├── properties/                 # Propriedades customizadas do Blender e configurações da cena
+├── properties/                 # Custom Blender properties and scene settings
 │   ├── __init__.py
-│   └── scene_properties.py     # bpy.types.Scene.aion_settings (toggles granulares, LODs, caminhos)
+│   └── scene_properties.py     # bpy.types.Scene.aion_settings (granular toggles, LODs, paths)
 │
-├── operators/                  # Operadores do Blender (ações de interface e importação/exportação)
+├── operators/                  # Blender operators (UI actions and import/export)
 │   ├── __init__.py
 │   ├── import_cgf.py           # AION_OT_import_cgf
 │   ├── import_level.py         # AION_OT_import_level_folder
 │   ├── export_level.py         # AION_OT_direct_save, AION_OT_export_level, AION_OT_repack_level
 │   └── editing_operators.py    # AION_OT_snap_to_terrain, AION_OT_randomize_transforms, AION_OT_sync_terrain
 │
-├── ui/                         # Interface da barra lateral na Viewport 3D (N-panel)
+├── ui/                         # 3D Viewport sidebar UI (N-panel)
 │   ├── __init__.py
 │   └── panels.py               # AION_PT_main_panel, level_io, granular_options, direct_save, live_environment
 │
-└── validation/                 # Suíte de testes automatizados e scripts de benchmark
+└── validation/                 # Automated test suite and benchmark scripts
     ├── __init__.py
-    ├── run_tests.py            # Executor automatizado com 10 validações em modo headless
-    └── benchmark_import.py     # Script de benchmark para medição de carregamento e contagem de datablocks
+    ├── run_tests.py            # Automated runner with 10 headless validations
+    └── benchmark_import.py     # Benchmark script for load time and datablock counts
 ```
 
 ---
 
-## 3. Formatos de Dados Suportados do Aion
+## 3. Supported Aion Data Formats
 
-| Formato | Função no Jogo | Módulo Leitor (Parser) | Módulo Serializador / Exportador |
+| Format | In-Game Role | Reader Module (Parser) | Serializer / Exporter Module |
 | :--- | :--- | :--- | :--- |
-| **`Level.pak`** | Pacote compactado do mapa | `core.pak_engine.AionPakArchive` | `core.pak_engine.pack_level_directory` |
-| **`brush.lst`** | Estruturas fixas, pontes, prédios | `formats.level.brush.parse_brush_lst` | `formats.level.brush.write_brush_lst` |
-| **`objects.lst`** | Instâncias de folhagem/vegetação | `formats.level.objects.parse_objects_lst`| `formats.level.objects.write_objects_lst`|
-| **`land_map.h32`** | Heightfield de 16 bits do relevo | `formats.level.terrain.parse_land_map_h32` | `formats.level.terrain.write_land_map_h32` |
-| **`leveldata.xml`**| Limites do mapa, água, materiais | `formats.level.leveldata.parse_leveldata` | Preservação direta sem modificação |
-| **`mission_mission0.xml`** | Entidades de missão posicionadas | `formats.level.mission_placeables` | `update_mission_placeables_xml` |
-| **`staticdeferredlights.lst`** | Luzes pontuais e marcadores | `formats.level.static_lights` | Preservação direta sem modificação |
-| **`client_world_*.xml`** | Spawns tridimensionais de NPCs | `formats.level.npc_spawns.parse_world_spawns_bxml` | Consulta somente leitura |
-| **`client_npcs.xml`** | Metadados e modelos de NPCs | `formats.level.npc_spawns.parse_npc_templates_bxml` | Consulta somente leitura |
-| **`cover_low_shadow.dds`** | Lightmap de sombras do terreno | `importers.terrain_blend_nodes` | Nó Multiply RGB |
-| **`.cgf`** | Geometria e materiais CryEngine | `formats.cgf.parser.get_cgf` | Construção de malhas na cena |
-| **`.cga`** | Entidade animada e controladores | `formats.cgf.parser.get_cgf` | `animations.cga_animator` |
-| **`.csl` / `.csi`**| Definições de shaders do cliente | `formats.cgf.shader_semantics` | `materials.shader_interpreter` |
-| **`.dds`** | Texturas DirectDraw Surface | `materials.texture_loader` | `bpy.data.images.load` |
+| **`Level.pak`** | Compressed map archive | `core.pak_engine.AionPakArchive` | `core.pak_engine.pack_level_directory` |
+| **`brush.lst`** | Fixed structures, bridges, buildings | `formats.level.brush.parse_brush_lst` | `formats.level.brush.write_brush_lst` |
+| **`objects.lst`** | Foliage/vegetation instances | `formats.level.objects.parse_objects_lst` | `formats.level.objects.write_objects_lst` |
+| **`land_map.h32`** | 16-bit terrain heightfield | `formats.level.terrain.parse_land_map_h32` | `formats.level.terrain.write_land_map_h32` |
+| **`leveldata.xml`** | Map bounds, water, materials | `formats.level.leveldata.parse_leveldata` | Direct preservation without modification |
+| **`mission_mission0.xml`** | Placed mission entities | `formats.level.mission_placeables` | `update_mission_placeables_xml` |
+| **`staticdeferredlights.lst`** | Point lights and markers | `formats.level.static_lights` | Direct preservation without modification |
+| **`client_world_*.xml`** | 3D NPC spawns | `formats.level.npc_spawns.parse_world_spawns_bxml` | Read-only query |
+| **`client_npcs.xml`** | NPC metadata and models | `formats.level.npc_spawns.parse_npc_templates_bxml` | Read-only query |
+| **`cover_low_shadow.dds`** | Terrain shadow lightmap | `importers.terrain_blend_nodes` | Multiply RGB node |
+| **`.cgf`** | CryEngine geometry and materials | `formats.cgf.parser.get_cgf` | Build scene meshes |
+| **`.cga`** | Animated entity and controllers | `formats.cgf.parser.get_cgf` | `animations.cga_animator` |
+| **`.csl` / `.csi`** | Client shader definitions | `formats.cgf.shader_semantics` | `materials.shader_interpreter` |
+| **`.dds`** | DirectDraw Surface textures | `materials.texture_loader` | `bpy.data.images.load` |
 
 ---
 
-## 4. Funcionamento dos Subsistemas
+## 4. Subsystem Behavior
 
-### 4.1. Motor PAK e Desofuscação XOR
-Os arquivos `.pak` do Aion utilizam uma variante do formato ZIP com:
-- Assinaturas customizadas de 4 bytes: Cabeçalho Local (`0xafb4fcfb`), Diretório Central (`0xafb4fefd`), Fim do Diretório Central / EOCD (`0xafb4faf9`).
-- Criptografia de fluxo: Os dados são comprimidos em Deflate cru (Método 8, `wbits=-15`) ou armazenados sem compressão (Método 0) e em seguida sofrem operação XOR contra uma janela cíclica de 32 bytes gerada a partir de uma tabela mestra estática de 1056 bytes (`AION_XOR_TABLE`).
-- O método `deobfuscate_stream(data)` no módulo `core.pak_engine` utiliza laços rápidos desempacotando inteiros de 64 bits (`struct.unpack_from("<Q")`), processando mais de 100 MB/s por núcleo em Python puro.
+### 4.1. PAK Engine and XOR Deobfuscation
+Aion `.pak` files use a ZIP-format variant with:
+- Custom 4-byte signatures: Local Header (`0xafb4fcfb`), Central Directory (`0xafb4fefd`), and End of Central Directory / EOCD (`0xafb4faf9`).
+- Stream obfuscation: Data is compressed using raw Deflate (Method 8, `wbits=-15`) or stored without compression (Method 0), then XORed against a cyclic 32-byte window generated from a static 1056-byte master table (`AION_XOR_TABLE`).
+- The `deobfuscate_stream(data)` method in `core.pak_engine` uses fast loops that unpack 64-bit integers (`struct.unpack_from("<Q")`), processing more than 100 MB/s per core in pure Python.
 
-### 4.2. Indexador Global de Catálogo (`AionCatalogIndex`)
-No cliente do Aion, os recursos são distribuídos em centenas de arquivos PAK distintos:
-- `levels/common/Mesh_Textures_000.pak` até `106.pak`
+### 4.2. Global Catalog Index (`AionCatalogIndex`)
+Aion client assets are distributed across hundreds of separate PAK files:
+- `levels/common/Mesh_Textures_000.pak` through `106.pak`
 - `Textures/*.pak`
 - `objects/*.pak`
-- `Data/World/world.pak` e `Data/NPCs/npcs.pak`
+- `Data/World/world.pak` and `Data/NPCs/npcs.pak`
 - `Shaders/shaders.pak`
 
-O `AionCatalogIndex` lê apenas os cabeçalhos do Diretório Central (64 bytes por entrada) sem descompactar o conteúdo interno, construindo tabelas de dispersão em memória:
-1. `_path_to_pak_entry`: Caminho relativo minúsculo completo -> `(pak_path, entry)`.
-2. `_basename_to_pak_entry`: Nome base do arquivo (`cliff_01.dds`) -> `(pak_path, entry)`.
+`AionCatalogIndex` reads only Central Directory headers (64 bytes per entry), without decompressing entry contents, and builds in-memory hash tables:
+1. `_path_to_pak_entry`: Complete lowercase relative path -> `(pak_path, entry)`.
+2. `_basename_to_pak_entry`: File basename (`cliff_01.dds`) -> `(pak_path, entry)`.
 
-Mais de 1.800 arquivos PAK são indexados em menos de 2 segundos, possibilitando consultas imediatas em tempo constante $O(1)$.
+More than 1,800 PAK files are indexed in under 2 seconds, enabling immediate constant-time $O(1)$ lookups.
 
-### 4.3. Spawning Autoritativo de NPCs e Instanciamento Leve por Hardware
-- **Detecção de Limite BXML:** Arquivos BXML da CryEngine possuem cabeçalhos de tamanho variável (6 ou 7 bytes). A função `parse_npc_templates_bxml` e `parse_world_spawns_bxml` utilizam busca de padrão de tokens (`"npc_client".encode("utf-16le")` e `"npc_infos".encode("utf-16le")`) alinhando o cursor na fronteira par de 2 bytes, garantindo 100% de estabilidade na extração de tags UTF-16LE.
-- **Instanciamento por Hardware:** Em vez de instanciar coleções inteiras com `bpy.data.objects.new(name, None)` (o que gera sobrecarga no dependency graph e atrasa o Material Preview), cada objeto instanciado é criado como `bpy.data.objects.new(name, template_mesh.data)`. A GPU do Blender agrupa as instâncias sob uma única chamada de desenho indireta (Indirect Draw Call).
-- **Ajuste Vertical ao Terreno:** NPCs com Z de posicionamento suspenso são projetados verticalmente sobre a malha do terreno via raycast descendente, garantindo contato visual perfeito com o solo.
+### 4.3. Authoritative NPC Spawning and Lightweight Hardware Instancing
+- **BXML Boundary Detection:** CryEngine BXML files have variable-length headers (6 or 7 bytes). `parse_npc_templates_bxml` and `parse_world_spawns_bxml` search for token patterns (`"npc_client".encode("utf-16le")` and `"npc_infos".encode("utf-16le")`) and align the cursor to an even 2-byte boundary, ensuring 100% stable extraction of UTF-16LE tags.
+- **Hardware Instancing:** Instead of instancing entire collections with `bpy.data.objects.new(name, None)` (which burdens the dependency graph and slows Material Preview), each instance is created with `bpy.data.objects.new(name, template_mesh.data)`. Blender's GPU groups the instances into a single indirect draw call.
+- **Terrain Vertical Alignment:** NPCs with elevated Z positions are projected vertically onto the terrain mesh using a downward raycast, ensuring visual contact with the ground.
 
-### 4.4. Otimizações de Material Preview e Sombras de Terreno
-- **Deduplicação de Texturas:** `TextureLoader` mantém `_image_cache` mapeando caminhos canônicos para `bpy.data.images`, evitando carregamento redundante de DDS na memória de vídeo.
-- **Inspeção de Cabeçalho DDS (128 Bytes):** Inspeciona apenas a estrutura binária `DDS_HEADER` para extrair dimensões e FourCC sem decodificar desnecessariamente o fluxo completo de mipmaps do disco.
-- **Lightmap de Sombra (`cover_low_shadow.dds`):** No terreno, um nó `ShaderNodeMix` em modo `MULTIPLY` multiplica as texturas de detalhe do terreno pelo mapa de sombras estático, reproduzindo as sombras de relevo fiéis do CryEngine com zero impacto de cálculo de luz dinâmica em tempo real.
-- **Transparência Otimizada:** Folhagens e elementos transparentes são configurados para `HASHED` / `DITHERED`, eliminando os congelamentos provocados pelo cálculo de ordenação de profundidade no Eevee Next.
+### 4.4. Material Preview and Terrain Shadow Optimizations
+- **Texture Deduplication:** `TextureLoader` keeps `_image_cache`, mapping canonical paths to `bpy.data.images` and avoiding redundant DDS loads into video memory.
+- **DDS Header Inspection (128 Bytes):** Reads only the binary `DDS_HEADER` structure to obtain dimensions and FourCC without unnecessarily decoding the full mipmap stream from disk.
+- **Shadow Lightmap (`cover_low_shadow.dds`):** A `ShaderNodeMix` in `MULTIPLY` mode multiplies terrain detail textures by the static shadow map, reproducing CryEngine terrain shadows without real-time dynamic-light calculations.
+- **Optimized Transparency:** Foliage and transparent elements use `HASHED` / `DITHERED`, avoiding freezes caused by depth-sort calculations in Eevee Next.
 
 ---
 
-## 5. Padrões de Código e Diretrizes de Manutenção
+## 5. Coding Standards and Maintenance Guidelines
 
-Ao dar manutenção ou estender este projeto:
-1. **Separação Rígida de Responsabilidades:**
-   - Parsers e serializadores binários em `formats/` NUNCA devem importar módulos do Blender (`bpy`). Devem permanecer bibliotecas Python puras e testáveis isoladamente.
-   - Construção de objetos na cena pertence a `importers/`.
-   - Rastreamento e serialização de cena pertencem a `editing/` e `exporters/`.
-   - Menus e painéis visuais pertencem a `ui/`.
-2. **Zero Dependências Externas:** Não adicione pacotes pip ou bibliotecas compiladas externas. O addon deve funcionar imediatamente em qualquer instalação padrão do Blender LTS.
-3. **Preservação Sem Perdas (Lossless):** Nunca descarte bytes não compreendidos nos arquivos da CryEngine. Todos os parsers devem reter campos de cabeçalho desconhecidos e bytes finais (`trailing_bytes`).
-4. **Modificação Mínima (Non-destructive):** O exportador só deve reescrever os registros que o usuário alterou ativamente no Blender, preservando a identidade binária dos elementos não modificados.
-5. **Validação Contínua:** Após alterar qualquer parser, serializador ou interpretador de shaders, execute sempre a suíte de testes automatizada:
+When maintaining or extending this project:
+1. **Strict Separation of Responsibilities:**
+   - Binary parsers and serializers in `formats/` must NEVER import Blender modules (`bpy`). They must remain pure Python libraries that can be tested independently.
+   - Scene-object construction belongs in `importers/`.
+   - Scene tracking and serialization belong in `editing/` and `exporters/`.
+   - Visual menus and panels belong in `ui/`.
+2. **Zero External Dependencies:** Do not add pip packages or external compiled libraries. The add-on must work immediately in any standard Blender LTS installation.
+3. **Lossless Preservation:** Never discard unknown bytes in CryEngine files. All parsers must retain unknown header fields and trailing bytes (`trailing_bytes`).
+4. **Minimal, Non-Destructive Changes:** The exporter should rewrite only records the user actively changed in Blender, preserving the binary identity of unchanged elements.
+5. **Continuous Validation:** After changing any parser, serializer, or shader interpreter, always run the automated test suite:
    ```powershell
-   $env:AION_CLIENT_ROOT = "<caminho-do-cliente-aion-classic>"
+   $env:AION_CLIENT_ROOT = "<path-to-aion-classic-client>"
    blender -b --python "validation/run_tests.py"
    ```
-   Certifique-se de que todos os testes passem antes de entregar alterações.
+   Ensure that all tests pass before delivering changes.
 
+## 11. Version 2.2.0 Updates (Full Map, PT-BR Routes, and No Post-Load Freeze)
 
+- **False Cancellation and Post-Import Freeze Fixed (`importers/level_importer.py`, `importers/terrain_importer.py`, `config/performance_profiles.py`):**
+  - Fixed a bug in `level_importer.py` where `finally:` unconditionally called `cancel_ev.set()` when the generator completed, producing a false “Import canceled by user.” message.
+  - Removed 28 unused materials from terrain preview slots after creating the unified graph (`1 single shader`), eliminating an approximately 2-minute Eevee shader-compilation freeze.
+  - `apply_viewport_60fps_optimization()` and `frame_viewport_on_map()` now iterate over all `window_managers` with `clip_end = 50000.0`, including when called from `bpy.app.timers`.
+- **Full Map at 60+ FPS (`core/pak_engine.py`, `importers/level_instances.py`, `importers/liquid_surface_importer.py`, `importers/water_importer.py`, `importers/particle_effects_importer.py`):**
+  - Vegetation (`objects.lst`) is automatically instanced with Geometry Nodes (`AION_PointInstancer`) and separated into subcollections (`Trees & Forest`, `Bushes & Flowers`, `Grass & Cover`).
+  - Fixed translucent water (`BLEND`/`BLENDED`, real alpha and tint) and added support for multiple `<WaterVolume>` elements via `create_water_volumes()`.
+  - Extended indexing to `Effects/*.pak` and `Data/skybox/*.pak`, with sliced creation using shared sprite meshes and worker pre-staging (`prepare_particle_effects_stage_data`).
+- **Spawns, Walking Routes, and PT-BR Nameplates (`formats/level/npc_spawns.py`, `core/client_provider.py`, `importers/npc_importer.py`, `importers/armature_importer.py`):**
+  - Loads `l10n/<language>/data/z_Patch001.pak` and `data.pak` (default `BRA`) before falling back to Korean.
+  - Reads spawns and routes (`walker_id` -> `npc_walker.xml`) from emulator `static_data` (or client XML), applying continuous `Linear + CYCLES` cycles and CAF `walk`/`idle` NLA cycles with vertical PT-BR text plates by category.
+- **Instant Live Toggle (`properties/scene_properties.py`, `ui/panels.py`):**
+  - All visual categories are enabled by default (`import_collision=False`), with `update=` callbacks that hide/show collections and adjust the `AION_TerrainShadowMultiply` factor in real time without reloading the map.
 
----
+## 10. Architecture Updates (Versions 2.0.0–2.1.0 — Linear Pipeline, Thread Safety, and No Freezes)
 
-## 11. Atualizações da Versão 2.2.0 (100% do Mapa, Rotas PT-BR & Zero Congelamento Pós-Carga)
-
-- **Fim do Falso Cancelamento & Congelamento Pós-Importação (`importers/level_importer.py`, `importers/terrain_importer.py`, `config/performance_profiles.py`):**
-  - Corrigido bug em `level_importer.py` onde `finally:` disparava `cancel_ev.set()` incondicionalmente ao concluir o gerador, causando falsa mensagem `"Importação cancelada pelo usuário."`.
-  - Removidos os 28 materiais não utilizados dos slots de preview do terreno após a criação do grafo unificado (`1 único shader`), eliminando o congelamento de ~2 minutos de compilação no Eevee.
-  - `apply_viewport_60fps_optimization()` e `frame_viewport_on_map()` agora percorrem todos os `window_managers` com `clip_end = 50000.0`, funcionando inclusive dentro de `bpy.app.timers`.
-- **100% do Mapa a 60+ FPS (`core/pak_engine.py`, `importers/level_instances.py`, `importers/liquid_surface_importer.py`, `importers/water_importer.py`, `importers/particle_effects_importer.py`):**
-  - Vegetação (`objects.lst`) instanciada automaticamente via Geometry Nodes (`AION_PointInstancer`) e separada em subcoleções (`Trees & Forest`, `Bushes & Flowers`, `Grass & Cover`).
-  - Água translúcida corrigida (`BLEND`/`BLENDED`, alpha real e tintura) + suporte a múltiplos `<WaterVolume>` via `create_water_volumes()`.
-  - Indexação estendida a `Effects/*.pak` e `Data/skybox/*.pak`, com criação fatiada por `mesh` compartilhado de sprites cruzados e preparo prévio em worker (`prepare_particle_effects_stage_data`).
-- **Spawns, Rotas de Caminhada & Nameplates PT-BR (`formats/level/npc_spawns.py`, `core/client_provider.py`, `importers/npc_importer.py`, `importers/armature_importer.py`):**
-  - Tabelas `l10n/<idioma>/data/z_Patch001.pak` + `data.pak` (padrão `BRA`) carregadas antes do fallback coreano.
-  - Leitura de spawns e rotas (`walker_id` -> `npc_walker.xml`) via `static_data` do emulador (ou XML do cliente), aplicando ciclos contínuos `Linear + CYCLES` e ciclos NLA CAF `walk`/`idle` com placas de texto verticais PT-BR por categoria.
-- **Toggle Instantâneo ao Vivo (`properties/scene_properties.py`, `ui/panels.py`):**
-  - Todas as categorias visuais habilitadas por padrão (`import_collision=False`), com callbacks `update=` que ocultam/exibem coleções e fator `AION_TerrainShadowMultiply` em tempo real sem recarregar o mapa.
-
-
-## 10. Atualizações de Arquitetura (Versões 2.0.0 – 2.1.0 - Pipeline Linear, Thread-Safety & Zero Congelamentos)
-
-- **Execução Não-Bloqueante via `bpy.app.timers` (`operators/import_level.py`, `properties/scene_properties.py`, `ui/panels.py`):**
-  - Eliminados `RUNNING_MODAL` e `wm.progress_begin` (que podiam capturar entrada/cursor durante importações pelo `ImportHelper`). `_LevelImportRunner` executa fatias <= 6 ms em `bpy.app.timers` com botão **Cancelar Importação** (`aion.cancel_level_import`), progresso ao vivo no painel `Aion Map` e limpeza garantida em erro, cancelamento e troca de cena (`load_pre`).
-- **Thread-Safety, Escrita Atômica e Zero Vazamentos (`core/pak_engine.py`, `core/client_provider.py`, `formats/cgf/shader_semantics.py`, `materials/texture_loader.py`):**
-  - `AionPakArchive`, `AionCatalogIndex` (com LRU limitado a 16 PAKs abertos), `AionClientPakResolver`, `get_pak_resolver()`, `_DIAGNOSTICS_TLS` em `formats/cgf/parser.py` e `_SHADER_BLOCK_INDEX` protegidos por `RLock`/TLS; arquivos em `.aion_cache` gravados atomicamente (`.tmp` + `os.replace`); leitura de assinatura `OADTENC1` limitada a 8 bytes; handles fechados ao fim do estágio e na saída.
-- **Fim de Travamentos na Thread Principal & Correção de Falsos Erros `NoDraw`:**
-  - `importers/cgf_importer.py` & `importers/level_instances.py`: `_LAST_IMPORT_REPORT` sempre atualizado (`no_geometry_for_mode` / `empty_mesh`), leitura fatiada `iter_load_cgf` (incluindo pré-aquecimento fatiado por sub-material em nós multi-material) sem vínculos transitórios em `context.scene.collection`, atribuição em lote via `foreach_set` e fusão de templates estáticos (`iter_merge_static_template_meshes`) com `bpy.data.batch_remove`.
-  - `importers/terrain_importer.py`, `terrain_blend_nodes.py`, `environment_importer.py`, `cga_entities_importer.py`, `npc_importer.py`, `level_importer.py`: construção `foreach_set` do terreno e leitura de `mission_mission0.xml` em segundo plano, posicionamento de NPCs por interpolação bilinear $O(1)$ sobre a grade de altura do terreno (sem `BVHTree`/`ray_cast` bloqueantes), instâncias planas sob `.TEMPLATES` sem 300+ subcoleções extras, e relatório resumido na barra sem popup gigante.
+- **Non-Blocking Execution via `bpy.app.timers` (`operators/import_level.py`, `properties/scene_properties.py`, `ui/panels.py`):**
+  - Removed `RUNNING_MODAL` and `wm.progress_begin` (which could capture input/cursor during imports through `ImportHelper`). `_LevelImportRunner` executes slices <= 6 ms in `bpy.app.timers`, with a **Cancel Import** button (`aion.cancel_level_import`), live progress in the `Aion Map` panel, and guaranteed cleanup on errors, cancellation, and scene changes (`load_pre`).
+- **Thread Safety, Atomic Writes, and No Leaks (`core/pak_engine.py`, `core/client_provider.py`, `formats/cgf/shader_semantics.py`, `materials/texture_loader.py`):**
+  - Protects `AionPakArchive`, `AionCatalogIndex` (LRU capped at 16 open PAKs), `AionClientPakResolver`, `get_pak_resolver()`, `_DIAGNOSTICS_TLS` in `formats/cgf/parser.py`, and `_SHADER_BLOCK_INDEX` with `RLock`/TLS. Files in `.aion_cache` are written atomically (`.tmp` + `os.replace`); signature reads for `OADTENC1` are limited to 8 bytes; handles close at the end of each stage and on exit.
+- **Main-Thread Freezes Removed and False `NoDraw` Errors Fixed:**
+  - `importers/cgf_importer.py` and `importers/level_instances.py`: `_LAST_IMPORT_REPORT` is always updated (`no_geometry_for_mode` / `empty_mesh`); sliced `iter_load_cgf` reading (including sliced warm-up by sub-material in multi-material nodes) avoids transient links in `context.scene.collection`; assigns data in batches with `foreach_set` and merges static templates (`iter_merge_static_template_meshes`) with `bpy.data.batch_remove`.
+  - `importers/terrain_importer.py`, `terrain_blend_nodes.py`, `environment_importer.py`, `cga_entities_importer.py`, `npc_importer.py`, `level_importer.py`: builds terrain with `foreach_set` and reads `mission_mission0.xml` in the background; places NPCs using $O(1)$ bilinear interpolation over the terrain height grid (without blocking `BVHTree`/`ray_cast`); keeps flat instances under `.TEMPLATES` instead of creating 300+ extra subcollections; and writes a concise report to the status bar instead of a large popup.
