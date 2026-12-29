@@ -1,148 +1,150 @@
-# Lost Academy — Importador de Modelos 3D (Aion Model Library)
+[![Português (Brasil)](https://img.shields.io/badge/Leia_em-Portugu%C3%AAs_%28Brasil%29-009c3b?style=for-the-badge)](../../Documenta%C3%A7%C3%A3o/pt-BR/Doc%20and%20Tools%20%28Also%20some%20Scripts%29/Blender%20-%20Plugins/importador-modelos3d-lostacademy/README.md)
 
-Biblioteca visual de ativos, visualizador 3D, reprodutor de animações esqueléticas e editor transacional de modelos CryEngine `.cgf` / `.cga` / `.cal` / `.caf` nativo para **Blender 4.0 a 5.2+ LTS**, integrado ao projeto **[Aion Classic 5.0 — Lost Academy Group](https://github.com/kamidaki/aion-classic-5.0/)**.
+# Lost Academy — 3D Model Importer (Aion Model Library)
+
+Native asset library, 3D viewer, skeletal-animation player, and transactional editor for CryEngine `.cgf` / `.cga` / `.cal` / `.caf` models, built for **Blender 4.0–5.2+ LTS** and integrated with **[Aion Classic 5.0 — Lost Academy Group](https://github.com/kamidaki/aion-classic-5.0/)**.
 
 ---
-Alguns prints durante os testes (LEMBRANDO QUE O PLUGIN ESTÁ LONGE DE FICAR PRONTO, estimo que esteja em uns 60%, os outros 40% são animações, estados, efeitos visuais e sonoros, entre outras coisas)
+Screenshots captured during testing (the plugin is far from complete; estimated at about 60%. The remaining 40% covers animations, states, visual and sound effects, and other work.)
 <img width="1907" height="1042" alt="image" src="https://github.com/user-attachments/assets/893abccd-854d-479e-bbc7-4583d3743cbd" />
 <img width="3839" height="1041" alt="image" src="https://github.com/user-attachments/assets/2f18896d-2440-49fc-897c-4663063c8c7a" />
 <img width="1916" height="1016" alt="image" src="https://github.com/user-attachments/assets/e8918550-e040-448a-9732-6ef76ce8df28" />
 <img width="1897" height="963" alt="image" src="https://github.com/user-attachments/assets/84663423-b5b3-443a-b3b7-f2743b3ac377" />
 
-## Visão Geral: Pipeline Bidirecional Completo
+## Overview: Complete Bidirectional Pipeline
 
-O **Importador de Modelos 3D (Aion Model Library)** transforma o Blender em uma estação de trabalho para inspeção visual, rigging, animação e edição transacional de modelos do Aion no ciclo completo:
+The **3D Model Importer (Aion Model Library)** turns Blender into a workstation for visual inspection, rigging, animation, and transactional editing of Aion models across the complete cycle:
 
-$$\mathbf{CLIENTE} \longrightarrow \mathbf{INDEXA\c{C}\tilde{A}O} \longrightarrow \mathbf{VISUALIZA\c{C}\tilde{A}O} \longrightarrow \mathbf{EDI\c{C}\tilde{A}O} \longrightarrow \mathbf{SALVAMENTO} \longrightarrow \mathbf{CLIENTE}$$
+$$\mathbf{CLIENT} \longrightarrow \mathbf{INDEXING} \longrightarrow \mathbf{VIEWING} \longrightarrow \mathbf{EDITING} \longrightarrow \mathbf{SAVING} \longrightarrow \mathbf{CLIENT}$$
 
-Seja para inspecionar e ajustar personagens, monstros, armas, armaduras e asas oficiais, ou para criar e exportar novos NPCs e modelos do zero, o add-on oferece visualização com iluminação de estúdio, reprodução de animações em tempo real e gravação segura com backups automáticos `.bak` / `.pak.bak`.
-
----
-
-## Principais Recursos
-
-### 1. Indexador de Ativos e Busca Rápida
-- **Varredura Recursiva (`indexer/scanner.py`):** Descobre modelos (`.cgf`, `.cga`), esqueletos, listas de animação (`.cal`) e sequências de quadros-chave (`.caf`) em pastas soltas e arquivos `.pak` (ZIP padrão e XOR-32), sem carregar as malhas inteiras na memória.
-- **Classificação por Categorias:** Organiza ativos em categorias como `NPC`, `MONSTER`, `CHARACTER`, `WEAPON`, `ARMOR`, `WINGS`, `PET_MOUNT`, `BUILDING`, `PROP`, `VEGETATION`, `OBJECT` e `EFFECT`.
-- **Busca Instantânea e Cache em Disco:** Suporta filtros por nome, ID, caminho e categoria, salvando metadados em `.aion_model_index.json` e miniaturas PNG em `.aion_model_thumbs/`.
-
-### 2. Suporte Multi-Client
-Detecta e adapta automaticamente diferentes gerações de clientes Aion:
-- **GameForge Classic (EU) / Classic 5.0:** Templates BXML e pacotes `.pak` com ofuscação XOR-32.
-- **Clientes Retail 4.8 / Estruturas Híbridas:** XML UTF-8/UTF-16 e pacotes `.pak` ZIP padrão.
-- **Clientes 3.9 Legacy:** XML UTF-16LE com BOM e estruturas CryEngine legadas.
-
-### 3. Visualizador 3D, Áudio, VFX e Reprodutor de Animações
-- **Palco Isolado (`Aion_Model_Viewer`):** Gerencia objetos carregados com iluminação de estúdio de 3 pontos (Key, Fill e Rim) e suporte a alinhamento de múltiplos modelos (`stage_layout.py`).
-- **Predefinições de Câmera e Viewport:** Atalhos de visão Frontal, Lateral, Topo, Perspectiva/Ortográfica e enquadramento automático.
-- **Sequenciador `.cal` e Transporte:** Lista animações associadas ao modelo (`idle`, `walk`, `run`, `attack`, etc.) com controles de reproduzir, pausar, parar e avanço quadro a quadro.
-- **Áudio e Efeitos Visuais:** Suporte experimental a descoberta de áudios (`sound_provider.py`) e aplicação de efeitos visuais elementais em cena (`effect_provider.py`).
-
-### 4. Editores Integrados
-- **Malha e Geometria (`mesh_editor.py`):** Acesso rápido a *Edit Mode*, *Sculpt Mode* e recálculo de normais externas.
-- **Coordenadas UV (`uv_editor.py`):** Abertura de UV por ângulo e empacotamento de ilhas.
-- **Esqueleto e Armature (`skeleton_editor.py`):** Adição, renomeação e reparentamento de ossos com sincronização dos grupos de vértices.
-- **Materiais e Texturas (`material_editor.py`):** Ajustes de *Principled BSDF* (*roughness*, emissão, *backface culling*) e reatribuição de slots de textura.
-- **Criador e Clonador de Modelos (`model_creator.py`, `model_cloner.py`):** Converte malhas do Blender em `.cgf` com UVs, materiais e pesos de skinning ou clona ativos existentes.
-
-### 5. Pipeline de Salvamento Seguro e Integração com o Emulador
-- **Modo Seguro por Padrão (`allow_client_write = False`):** Alterações são gravadas em diretório seguro de exportação, protegendo os arquivos do cliente contra gravações acidentais.
-- **Staging Atômico e Backups:** Valida cabeçalhos antes de gravar, cria backups `.bak` / `.pak.bak` automaticamente e permite restauração (*rollback*) a partir do backup.
-- **Exportador de Metadados de NPC (`emulator_exporter.py` / `client_exporter.py`):** Auxilia na geração de entradas de `npc_templates.xml` para o emulador (`AION_EMULATOR_ROOT` ou árvore local do repositório em `Código Fonte - Source Code/game-server-gameforge/data/static_data/npcs/npc_templates.xml`).
+Whether you are inspecting and adjusting official characters, monsters, weapons, armor, and wings, or creating and exporting new NPCs and models from scratch, the add-on provides studio-lit viewing, real-time animation playback, and safe writes with automatic `.bak` / `.pak.bak` backups.
 
 ---
 
-## Instalação e Configuração
+## Key Features
 
-O add-on suporta **duas formas de instalação no Blender (4.0 a 5.2+ LTS)**:
+### 1. Asset Indexer and Fast Search
+- **Recursive Scanning (`indexer/scanner.py`):** Finds models (`.cgf`, `.cga`), skeletons, animation lists (`.cal`), and keyframe sequences (`.caf`) in loose folders and `.pak` files (standard ZIP and XOR-32), without loading entire meshes into memory.
+- **Category Classification:** Organizes assets into categories such as `NPC`, `MONSTER`, `CHARACTER`, `WEAPON`, `ARMOR`, `WINGS`, `PET_MOUNT`, `BUILDING`, `PROP`, `VEGETATION`, `OBJECT`, and `EFFECT`.
+- **Instant Search and Disk Cache:** Supports filters by name, ID, path, and category, saving metadata to `.aion_model_index.json` and PNG thumbnails to `.aion_model_thumbs/`.
 
-### Método A: Instalação via Arquivo `.zip` (Recomendado)
-1. Localize o pacote distribuível no repositório:
+### 2. Multi-Client Support
+Automatically detects and adapts to different generations of Aion clients:
+- **GameForge Classic (EU) / Classic 5.0:** BXML templates and `.pak` archives with XOR-32 obfuscation.
+- **Retail 4.8 / Hybrid Layouts:** UTF-8/UTF-16 XML and standard ZIP `.pak` archives.
+- **3.9 Legacy Clients:** UTF-16LE XML with BOM and legacy CryEngine layouts.
+
+### 3. 3D Viewer, Audio, VFX, and Animation Player
+- **Isolated Stage (`Aion_Model_Viewer`):** Manages loaded objects with three-point studio lighting (Key, Fill, and Rim) and support for aligning multiple models (`stage_layout.py`).
+- **Camera and Viewport Presets:** Shortcuts for Front, Side, Top, Perspective/Orthographic views, and automatic framing.
+- **`.cal` Sequencer and Transport:** Lists animations associated with a model (`idle`, `walk`, `run`, `attack`, etc.) with play, pause, stop, and frame-step controls.
+- **Audio and Visual Effects:** Experimental support for discovering audio (`sound_provider.py`) and applying elemental visual effects in the scene (`effect_provider.py`).
+
+### 4. Integrated Editors
+- **Mesh and Geometry (`mesh_editor.py`):** Quick access to *Edit Mode*, *Sculpt Mode*, and recalculation of outward-facing normals.
+- **UV Coordinates (`uv_editor.py`):** Angle-based UV unwrapping and island packing.
+- **Skeleton and Armature (`skeleton_editor.py`):** Add, rename, and reparent bones while synchronizing vertex groups.
+- **Materials and Textures (`material_editor.py`):** Adjust *Principled BSDF* settings (*roughness*, emission, *backface culling*) and reassign texture slots.
+- **Model Creator and Cloner (`model_creator.py`, `model_cloner.py`):** Converts Blender meshes to `.cgf` with UVs, materials, and skinning weights, or clones existing assets.
+
+### 5. Safe Save Pipeline and Emulator Integration
+- **Safe by Default (`allow_client_write = False`):** Changes are written to a safe export directory, protecting client files from accidental writes.
+- **Atomic Staging and Backups:** Validates headers before writing, creates `.bak` / `.pak.bak` backups automatically, and supports restoration (*rollback*) from a backup.
+- **NPC Metadata Exporter (`emulator_exporter.py` / `client_exporter.py`):** Helps generate `npc_templates.xml` entries for the emulator (`AION_EMULATOR_ROOT` or the repository-local tree at `Código Fonte - Source Code/game-server-gameforge/data/static_data/npcs/npc_templates.xml`).
+
+---
+
+## Installation and Setup
+
+The add-on supports **two installation methods in Blender 4.0–5.2+ LTS**:
+
+### Method A: Install from a `.zip` File (Recommended)
+1. Find the distributable package in the repository:
    ```text
    Doc and Tools (Also some Scripts)/Blender - Plugins/importador-modelos3d-lostacademy.zip
    ```
-2. No Blender, acesse **Editar (Edit)** > **Preferências (Preferences)** > **Extensões / Add-ons**.
-3. Clique no menu superior direito de opções e escolha **Instalar a partir do disco... (Install from Disk...)**.
-4. Selecione o arquivo `importador-modelos3d-lostacademy.zip`.
-5. Na busca de add-ons, localize e marque:
-   `Import-Export: Lost Academy - Importador de Modelos 3D (Aion Model Library)`
+2. In Blender, open **Edit** > **Preferences** > **Extensions / Add-ons**.
+3. Open the options menu in the upper-right and choose **Install from Disk...**.
+4. Select `importador-modelos3d-lostacademy.zip`.
+5. Search for the add-on and enable:
+   `Import-Export: Lost Academy - 3D Model Importer (Aion Model Library)`
 
-### Método B: Instalação via Pasta Descompactada ou Cópia Direta
-1. Copie a pasta `importador-modelos3d-lostacademy` (de `Doc and Tools (Also some Scripts)/Blender - Plugins/`) para o diretório de add-ons do seu Blender:
+### Method B: Install from an Extracted Folder or Direct Copy
+1. Copy the `importador-modelos3d-lostacademy` folder from `Doc and Tools (Also some Scripts)/Blender - Plugins/` into your Blender add-ons directory:
    ```text
-   %APPDATA%\Blender Foundation\Blender\<versao>\scripts\addons\importador-modelos3d-lostacademy
+   %APPDATA%\Blender Foundation\Blender\<version>\scripts\addons\importador-modelos3d-lostacademy
    ```
-2. Ou crie um link simbólico apontando para a pasta do repositório, reinicie o Blender e ative o add-on em **Preferências > Add-ons**.
+2. Or create a symbolic link to the repository folder, restart Blender, and enable the add-on in **Preferences > Add-ons**.
 
 ---
 
-## Guia de Uso Passo a Passo
+## Step-by-Step Usage Guide
 
-1. **Detecção e Varredura do Cliente:**
-   - Abra a aba **Modelos Aion** na barra lateral direita (`N`) da Viewport 3D.
-   - Em **Configuração do Cliente**, selecione a pasta raiz da sua instalação do Aion (ou clique em detectar) e execute **Scan Client Assets**.
-2. **Busca e Carregamento:**
-   - Selecione uma categoria (`NPC`, `MONSTER`, `WEAPON`, etc.) e filtre pelo nome ou ID.
-   - Clique em **Load in Viewer** para carregar o modelo no palco `Aion_Model_Viewer`.
-3. **Animações:**
-   - Expanda o subpainel de animações, escolha uma sequência `.cal` e utilize **Play / Pause** e **Stop**.
-4. **Edição e Salvamento:**
-   - Edite malha, ossos, UVs ou materiais normalmente no Blender.
-   - Mantenha `Allow Client Write` desmarcado para exportar para a pasta segura, ou habilite-o explicitamente quando desejar gravar com backup automático `.bak` / `.pak.bak`.
+1. **Detect and Scan the Client:**
+   - Open the **Aion Models** tab in the 3D Viewport's right sidebar (`N`).
+   - Under **Client Setup**, select your Aion installation root (or click Detect), then run **Scan Client Assets**.
+2. **Search and Load:**
+   - Select a category (`NPC`, `MONSTER`, `WEAPON`, etc.) and filter by name or ID.
+   - Click **Load in Viewer** to load the model on the `Aion_Model_Viewer` stage.
+3. **Animations:**
+   - Expand the animation subpanel, choose a `.cal` sequence, and use **Play / Pause** and **Stop**.
+4. **Edit and Save:**
+   - Edit the mesh, bones, UVs, or materials in Blender as usual.
+   - Leave `Allow Client Write` unchecked to export to the safe folder, or explicitly enable it when you want to write with automatic `.bak` / `.pak.bak` backups.
 
 ---
 
-## Suíte de Testes Automatizados
+## Automated Test Suite
 
-Os scripts de validação headless devem ser executados com a variável de ambiente `AION_CLIENT_ROOT` apontando para o diretório do cliente Aion:
+Run the headless validation scripts with `AION_CLIENT_ROOT` set to the Aion client directory:
 
 ```powershell
-$env:AION_CLIENT_ROOT = "<caminho-do-cliente-aion-classic>"
+$env:AION_CLIENT_ROOT = "<path-to-aion-classic-client>"
 blender -b --python "validation/run_model_tests.py"
 ```
 
-### Principais Testes Cobertos em `validation/`
-- `run_model_tests.py`: suíte principal cobrindo registro do add-on, descoberta de cliente, scanner, cache/database, miniaturas, carregamento de modelo/rig/animações, controles de câmera, editores de malha/esqueleto/material, salvamento seguro e rollback.
-- `test_roundtrip.py`: validação de escrita e leitura binária (`.cal`, `.caf`, `.cgf`).
-- `test_npc_export.py`: validação de metadados de NPC, exportação e layout de múltiplos modelos.
+### Main Tests Covered in `validation/`
+- `run_model_tests.py`: Main suite covering add-on registration, client discovery, scanner, cache/database, thumbnails, model/rig/animation loading, camera controls, mesh/skeleton/material editors, safe saves, and rollback.
+- `test_roundtrip.py`: Binary write/read validation (`.cal`, `.caf`, `.cgf`).
+- `test_npc_export.py`: NPC metadata, export, and multi-model layout validation.
 - `test_shugo_walk.py`, `test_sound_and_vfx.py`, `test_indexer.py`, `test_fixes.py`, `audit_client_coverage.py`.
 
 ---
 
-## Arquitetura de Diretórios
+## Directory Architecture
 
 ```text
 importador-modelos3d-lostacademy/
-├── __init__.py                    # Registro do add-on e bl_info
-├── README.md                      # Guia de instalação e uso
-├── CONTEXT.md                     # Especificação técnica e formatos binários
+├── __init__.py                    # Add-on registration and bl_info
+├── README.md                      # Installation and usage guide
+├── CONTEXT.md                     # Technical specification and binary formats
 ├── config/
 │   ├── __init__.py
-│   └── settings.py                # Categorias, caches e configuração via AION_CLIENT_ROOT
+│   └── settings.py                # Categories, caches, and AION_CLIENT_ROOT configuration
 ├── core/
 │   ├── __init__.py
-│   ├── change_tracker.py          # Rastreamento de modificações e hashes SHA-256
-│   ├── client_detector.py         # Detecção de geração/flavor do cliente
-│   ├── client_provider.py         # Camada unificada de acesso a ativos e PAKs
-│   ├── pak_engine.py              # Leitura/atualização atômica ZIP e XOR-32
-│   └── transaction_manager.py     # Staging temporário, backups .bak/.pak.bak e rollback
+│   ├── change_tracker.py          # Change tracking and SHA-256 hashes
+│   ├── client_detector.py         # Client generation/flavor detection
+│   ├── client_provider.py         # Unified access layer for assets and PAKs
+│   ├── pak_engine.py              # ZIP and XOR-32 reading/atomic updates
+│   └── transaction_manager.py     # Temporary staging, .bak/.pak.bak backups, and rollback
 ├── formats/
-│   ├── cgf/                       # Parsers e writers para CGF, CGA, CAL, CAF e esqueleto
-│   └── dds/                       # Inspetor de cabeçalho DDS (128 bytes)
-├── indexer/                       # Scanner, grafo de dependências, cache e thumbnails
-├── providers/                     # Construtores de modelo, rig, animação, shader, som e VFX
-├── viewers/                       # Palco de estúdio, lineup, câmera, display e player
-├── editors/                       # Editores de malha, UV, rig, animação, material, criador e clonador
-├── exporters/                     # Salvamento direto, exportação solta, NPC metadata e emulador
-├── properties/                    # Propriedades da cena e listas de UI
-├── operators/                     # Operadores do Blender (N-Panel)
-├── ui/                            # Painéis e menus da interface
-└── validation/                    # Scripts de validação headless no Blender
+│   ├── cgf/                       # Parsers and writers for CGF, CGA, CAL, CAF, and skeletons
+│   └── dds/                       # DDS header inspector (128 bytes)
+├── indexer/                       # Scanner, dependency graph, cache, and thumbnails
+├── providers/                     # Model, rig, animation, shader, sound, and VFX builders
+├── viewers/                       # Studio stage, lineup, camera, display, and player
+├── editors/                       # Mesh, UV, rig, animation, material, creator, and cloner editors
+├── exporters/                     # Direct save, loose export, NPC metadata, and emulator export
+├── properties/                    # Scene properties and UI lists
+├── operators/                     # Blender operators (N-Panel)
+├── ui/                            # Interface panels and menus
+└── validation/                    # Blender headless validation scripts
 ```
 
 ---
 
-## Créditos e Licença
+## Credits and License
 
-- Desenvolvido pela equipe **Lost Academy Group** no repositório [https://github.com/kamidaki/aion-classic-5.0/](https://github.com/kamidaki/aion-classic-5.0/).
-- Dependências Python externas: **nenhuma** (100% biblioteca padrão do Python + `bpy` / `mathutils` nativos do Blender).
+- Developed by the **Lost Academy Group** team in the [https://github.com/kamidaki/aion-classic-5.0/](https://github.com/kamidaki/aion-classic-5.0/) repository.
+- External Python dependencies: **none** (100% Python standard library + Blender's native `bpy` / `mathutils`).
